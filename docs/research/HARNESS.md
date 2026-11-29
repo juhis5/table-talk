@@ -33,6 +33,7 @@ These are the real forks. Everything else below has a clear recommendation.
 | F3  | **External AI reviewer**                     | **CodeRabbit Free** to start                                                          | $0 and no Actions minutes, but the free tier is summary-only, not line-by-line (§6.6).                                                                 |
 | F4  | **detekt 2.0 alpha vs stable**               | **detekt 2.0.0-alpha, pinned**                                                         | Stable detekt 1.23.8 (Feb 2025) can't parse Kotlin 2.4 well [D]; the alpha can, but may break on upgrade.                                              |
 | F5  | **Reword hard requirement 1 to allow deferred diagnostics** | "Works with no internet; **optional, opt-in** crash/error reports are sent later, when the phone is back online" | Sentry needs the internet, and today's requirement 1 says no servers at all (§10). |
+| F6  | **Owner approval on `main` releases**      | **Separate agent identity (GitHub App) before the first release PR**; until then 0 approvals and the owner merges | `docs/AI-WORKFLOW.md` requires 1 owner approval on `main`, but agents act as the owner, who can't approve their own PR (§6.6). Either set up the App or change that rule. |
 
 Alternatives to F1: make the repo **public** (everything is free, including Actions minutes on
 standard runners), or stay on Free and **merge by hand** (no auto-merge, CI is advisory only).
@@ -240,8 +241,10 @@ lefthook, Claude hooks and CI all call the same recipes, so "green locally" mean
 
 ### Affected detection
 
-`scripts/affected` (small, tested Python or Kotlin script) takes `git diff --name-only
-origin/develop...HEAD` and prints the areas and modules to check:
+`scripts/affected` (small, tested Python or Kotlin script) takes the changed paths and prints
+the areas and modules to check. In CI the paths are `git diff --name-only origin/develop...HEAD`;
+locally they also include uncommitted and untracked files (`git diff --name-only HEAD` plus
+`git ls-files --others --exclude-standard`), so `just check` covers work that isn't committed yet:
 
 1. **Path → area:** `ios/` → iOS, `android/` → Android, `docs/**/*.md` only → docs,
    `docs/test-vectors/**` or `docs/PROTOCOL.md` → protocol suites on **both** platforms.
@@ -323,7 +326,9 @@ Prebuilt libopus per platform is cached in CI keyed on the submodule commit.
 
 ### 6.3 Workflow design
 
-One workflow, `ci.yml`, on `pull_request` (types: opened, synchronize, reopened, ready_for_review)
+One workflow, `ci.yml`, on `pull_request` (types: opened, synchronize, reopened, ready_for_review, edited, labeled, unlabeled; `edited`
+re-runs the PR-title check, `labeled`/`unlabeled` re-run the gate when an approval label such as
+`approved-suppression` changes)
 to `develop` and `main`:
 
 ```
@@ -405,7 +410,10 @@ their own PR. A "1 approval" rule would make `main` unmergeable. Options:
 2. **Separate agent identity (recommended before the first release PR, end of Phase 2):** agents
    use a GitHub App (or a machine-user account) to push and open PRs. Then the owner is a real
    second person, "1 approval from a code owner" (CODEOWNERS `* @juhis5`) works server-side,
-   and the `main` ruleset can deny the App's merges. This is the only option that actually
+   and the `main` ruleset can deny the App's merges. The `main` ruleset must also enable
+   **"Dismiss stale pull request approvals when new commits are pushed"** (and "require approval
+   of the most recent push"), so a commit the agent pushes after the owner's approval is never
+   merged unreviewed. This is the only option that actually
    enforces the owner-only release gate in `docs/AI-WORKFLOW.md`. Costs: creating the App,
    handling its token in the loop on the Mac and in cloud sessions.
 
