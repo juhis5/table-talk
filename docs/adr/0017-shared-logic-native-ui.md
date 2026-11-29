@@ -29,6 +29,9 @@ and are built to the component spec doc. The design tool is chosen separately.
 - SwiftUI code can't build or run on Linux, so cloud sessions format and lint the iOS code but
   build and test it only on hosted macOS CI (ADR 0006) or the owner's Mac. Swift tooling stays as
   the owner chose: SwiftLint and swift-format for `ios/`, no Periphery.
+- Testing keeps what the owner chose: mutation testing (Pitest) on the shared logic, and snapshot
+  tests on each UI, Roborazzi for the Compose screens and SwiftUI snapshot tests on macOS CI.
+  Logic lives in Kotlin, so Swift needs no mutation testing.
 - The view-model API is the contract between shared code and both UIs, so it gets the same care
   as a public interface: small, documented, tested in shared code.
 - Changes the Phase 1 skeleton issues TAB-10 and TAB-11: each app gets one native screen driven

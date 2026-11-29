@@ -59,11 +59,12 @@ Each chosen rule must say **where it is enforced**: editor/Claude hook (instant)
 - What is tested where: unit (pure logic, strict test-first), integration (codec round-trip,
   loopback transport), device-only manual tests (latency, Bluetooth) with a checklist in
   `docs/TESTING.md`.
-- Optional: snapshot/UI tests — decide if worth it at this size.
+- Snapshot/UI tests are decided (owner, 2026-11-29): Roborazzi for Compose, SwiftUI snapshot
+  tests on macOS CI (ADR 0017).
 - **Pragmatic TDD is decided** (see `workflow/testing.md`): research how to make it stick
   with agents — test-list-in-issue format, a CI check that test count never drops and flags
-  changed/removed assertions, and **mutation testing** for core modules (Pitest for Kotlin,
-  Muter or alternatives for Swift — check maturity and CI cost).
+  changed/removed assertions, and **mutation testing** for core modules (Pitest on the shared
+  Kotlin logic; the Swift side holds no core logic, ADR 0017).
 
 ## 5. Build, dependencies, versions
 

@@ -19,5 +19,7 @@ Rules that keep agents honest:
   CI check (e.g. test count must not drop; changed assertions flagged) enforce this.
 - Bug fix = a failing test that reproduces the bug first.
 - Coverage gate on pure-logic modules only (Phase 1 sets the number). Coverage alone is gameable,
-  so Phase 1 also evaluates **mutation testing** for core modules (e.g. Pitest for Kotlin, Muter
-  for Swift) — it catches tests that execute code but assert nothing.
+  so core modules also get **mutation testing** (Pitest on the shared Kotlin logic) — it catches
+  tests that execute code but assert nothing.
+- Snapshot tests for each UI: Roborazzi for the Compose screens, SwiftUI snapshot tests on macOS
+  CI ([ADR 0017](../adr/0017-shared-logic-native-ui.md)).
