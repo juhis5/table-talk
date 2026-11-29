@@ -7,5 +7,8 @@ code is "all rights reserved"; choosing an open-source licence later stays possi
 
 ## Consequences
 
-- Fork PRs never see secrets, and workflow runs from outside collaborators need approval.
+- CI runs on `pull_request`, which gives fork PRs no secrets. `pull_request_target` is never
+  used to run code from a fork, because it runs with the repo's secrets.
+- The repo setting "Require approval for all outside collaborators" is on, so a fork PR's
+  workflows wait for the owner.
 - No self-hosted runners (see ADR 0006).
