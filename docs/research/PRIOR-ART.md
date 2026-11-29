@@ -269,8 +269,9 @@ The owner installed Undertone on an iPhone and an Android phone and tried a mixe
 **The phones never connected, and the Android app crashed.** Undertone's iPhone ↔ Android
 support therefore does not work in practice, at least on the owner's devices. The other checks
 (always-on vs PTT, latency, crosstalk, screen-locked behaviour) could not be run.
-Phone models, OS versions, the Undertone version and the network setup were not recorded, so
-this is a single unreproduced result, not a diagnosis of why Undertone fails.
+The phones were the latest iPhone Air and a recent Samsung (exact model not recorded). OS
+versions, the Undertone version and the network setup were not recorded, so this is a single
+unreproduced result, not a diagnosis of why Undertone fails.
 
 This means the hotspot path is **unproven**, not disproven: Undertone's failure says nothing
 about whether our own implementation can work. Proving the iOS join to an Android
