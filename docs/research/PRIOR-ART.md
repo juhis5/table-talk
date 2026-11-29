@@ -48,6 +48,32 @@ vendor claims or general Bluetooth measurements.
 | Bridgefy, Briar, BitChat                                                                                                    | Various                                                   | Yes                                                        | Bridgefy yes                                                           | **Text-first**, no live voice                                | —                     | BLE mesh                                    | Not voice products                                                                                   | [S]      |
 | HeardThat, Chatable                                                                                                         | iOS + Android                                             | Yes                                                        | n/a                                                                    | **Single phone** AI noise removal into earbuds               | 1                     | Phone mic                                   | Reviews cite latency and echo ([HearingTracker](https://www.hearingtracker.com/news/heardthat-app-and-remote-mic-review)) | [S]      |
 
+### Undertone in detail (follow-up research, 2026-11-29)
+
+All from search summaries of its [App Store listing](https://apps.apple.com/us/app/undertone-talk-through-noise/id6779034581)
+**[V]**. Developer: Likely Labs LTD.
+
+- **Two room types:**
+  - **Live rooms:** 2–8 people, continuous conversation (always-on), everyone within ~30 ft.
+  - **Push-to-talk rooms:** up to 16, one speaker at a time, longer range.
+- **Features:** noise suppression, per-person volume, audio presets (Balanced, Max Quality,
+  Loud Venue, Low Latency, Custom), "friend radar" (iPhone 11+), E2E encryption with per-person
+  keys, QR / 4-digit code join.
+- **Hardware:** AirPods recommended; any Bluetooth earbuds, wired headsets and MFi hearing aids
+  are listed.
+- **Platforms:**
+  - v1.x was iPhone-only (iOS 17+), with phones connected directly over local wireless.
+  - **v2.0 (dated "Oct 24")** added Android 8+ and PTT rooms. Mixed iPhone + Android rooms need
+    a shared Wi‑Fi network or a phone hotspot.
+  - The listing doesn't say whether mixed rooms can be Live (always-on) or only PTT.
+- **Privacy label:** "Data Not Collected". Price not shown in search summaries.
+- **User evidence: essentially none.** One rating (5.0). No independent reviews, Reddit/HN
+  threads or Product Hunt discussion found. Earlier mentions of a Product Hunt page could not be
+  re-found. The app is very new and unproven in the market.
+- **Still unknown:** measured latency, lock-screen behaviour, crosstalk handling, Android
+  availability on Google Play, whether mixed rooms are always-on, price. Only a hands-on test
+  (or direct store access) answers these.
+
 **Takeaways**
 
 - The App Store has a **wave of new offline-voice apps in 2025–2026**. Almost all are
