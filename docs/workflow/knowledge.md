@@ -17,7 +17,7 @@ forgotten. So nothing that must still be true next month may live only in an iss
 | Device test procedures | `docs/TESTING.md` | On demand |
 | Research findings | `docs/research/*.md` | On demand |
 | Tasks, acceptance criteria, progress, discussion, device-test results | **Linear issues (team TAB) / GitHub PRs** | When fetched |
-| Roadmap / phases | Linear projects and milestones (+ README status table) | When fetched |
+| Roadmap / phases | Linear projects and milestones | When fetched |
 | Releases | GitHub releases + CHANGELOG generated from commits | — |
 
 Rules:

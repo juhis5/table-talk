@@ -35,7 +35,7 @@ Issue template (paste into Linear: Settings, Teams, Table Talk, Templates):
 - <checkable outcome>
 
 **Tests to write first**
-- <test case> (pure logic only; delete for other work)
+- <test case> (pure logic, and a reproducing test for every bug fix; delete only when no test applies)
 
 **Scope**
 - May change: <files or modules>
