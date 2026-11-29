@@ -18,7 +18,9 @@ iOS ↔ Android is the primary case, not a later phase.
 
 ## Status and order of work
 
-**Nothing is built yet.** Work happens strictly in this order — each phase ends at a human gate:
+**Nothing is built yet.** Phase 0 is done: the owner decided to **build** (see
+[`docs/research/PRIOR-ART.md`](docs/research/PRIOR-ART.md#owner-teardown-result-and-decision-2026-11-29)).
+Phase 1 research is in [`docs/research/HARNESS.md`](docs/research/HARNESS.md). Work happens strictly in this order — each phase ends at a human gate:
 
 | Phase                        | What                                                                                                                                                        | Output                                                                                                                      | Gate                           |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
@@ -59,6 +61,9 @@ What the harness must cover: **[`docs/HARNESS-BRIEF.md`](docs/HARNESS-BRIEF.md)*
 ---
 
 ## Phase 0 — Prior-art research (do this first)
+
+> Done on 2026-11-29: the owner decided to build. Kept as the record of what Phase 0 covered;
+> don't redo it.
 
 Before building anything, find out whether this already exists and what we can learn from it.
 Write `docs/research/PRIOR-ART.md` covering:
@@ -179,6 +184,12 @@ battery/thermal test. Phase 4: Wi-Fi Aware on both platforms where supported, ho
 
 ## 🚀 Starting prompt — Session 1 (Phases 0 + 1 research)
 
+Session 1 ran on 2026-11-29: Phase 0 is done and the Phase 1 research is in
+[`docs/research/HARNESS.md`](docs/research/HARNESS.md), waiting for owner approval. The
+prompt below is kept as the record of what Session 1 was asked to do; where it says "private
+repo", the repo has since been made public, and where it says "GitHub issues", issues now go to
+Linear (team TAB). The next session starts at Step 3, after approval.
+
 Copy this into a new Claude Code session (Opus) opened on this repo, on your Mac:
 
 ```text
@@ -253,6 +264,9 @@ Later sessions (after Phase 1): use the loop prompt in
 
 ## Decided
 
+- **Phase 0 outcome: build** (2026-11-29). Undertone, the closest competitor, never connected
+  iPhone ↔ Android in the owner's test and its Android app crashed. A working cross-platform
+  link with measured latency is the gap we fill.
 - **Branching:** feature PRs auto-merge into `develop` on green CI + clean AI review;
   `develop` → `main` requires owner approval. See `docs/AI-WORKFLOW.md`.
 - **Testing:** pragmatic TDD — strict test-first for pure logic, device tests for audio.

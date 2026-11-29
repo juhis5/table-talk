@@ -19,7 +19,7 @@ with its evidence level.
 **Limitation:** the research sandbox could not open apps.apple.com, play.google.com or most
 vendor sites directly (the network policy blocked them). Store data such as ratings, prices,
 update dates and review text therefore comes from search summaries. The most important listings
-are in [Owner checks](#owner-checks-before-deciding) for a 10-minute manual look.
+are in [Open facts about other apps](#open-facts-about-other-apps) for a 10-minute manual look.
 
 No product anywhere publishes a **measured** mouth-to-ear latency. All latency figures below are
 vendor claims or general Bluetooth measurements.
@@ -80,7 +80,10 @@ All from search summaries of its [App Store listing](https://apps.apple.com/us/a
   iPhone-only, built on MultipeerConnectivity or Apple P2P Wi‑Fi, and push-to-talk.
 - **Undertone is a direct competitor.** Its positioning, use cases and group size match
   TableTalk's. v2.0 adds Android, using the same transport we planned for Phase 2: a shared
-  Wi‑Fi network or one phone's hotspot. Not verifiable from search alone:
+  Wi‑Fi network or one phone's hotspot. (Superseded: in the owner's test the iPhone and Android
+  phones never connected; see
+  [Owner teardown result](#owner-teardown-result-and-decision-2026-11-29).) Not verifiable from
+  search alone:
   - whether mixed iPhone + Android rooms are always-on or PTT-only,
   - its latency,
   - its lock-screen behaviour,
@@ -162,7 +165,8 @@ Mostly **[D]**, from Apple and Android developer documentation and Apple develop
      configuration was found **[V]**.
    - iOS cannot host a hotspot by API. Nearby Connections on iOS is Wi‑Fi LAN only.
    - So Phase 2's plan (Android `LocalOnlyHotspot` + QR + iOS joins) stays the only realistic
-     path. It is also what Undertone does.
+     path. It is also what Undertone claims to do (its mixed-room link failed in the owner's
+     test; see [Owner teardown result](#owner-teardown-result-and-decision-2026-11-29)).
 2. **The iOS join to an internet-less network is fragile.** An Apple engineer says iOS may
    leave a no-internet network, and recommends `NEHotspotConfiguration.joinOnce = true`
    ([thread 848895](https://developer.apple.com/forums/thread/848895)). A developer reports
@@ -201,7 +205,7 @@ Mostly **[D]**, from Apple and Android developer documentation and Apple develop
 | Requirement                                     | Undertone v2.0           | Other phone apps       | Hardware intercoms | Platform features |
 | ----------------------------------------------- | ------------------------ | ---------------------- | ------------------ | ----------------- |
 | Offline                                         | ✅                       | ✅ (most)              | ✅                 | ✅                |
-| iPhone ↔ Android                                | ✅ via shared Wi‑Fi/hotspot | ❌ (iOS-only or Android-only) | ❌ (own hardware) | ❌            |
+| iPhone ↔ Android                                | ❌ claimed, failed in owner test | ❌ (iOS-only or Android-only) | ❌ (own hardware) | ❌            |
 | Always-on full-duplex **group**                 | ✅ iOS; mixed rooms unclear | Mostly PTT          | ✅                 | ❌                |
 | Ordinary earbuds (AirPods etc.)                 | ✅                       | ✅                     | ❌                 | ✅ (1 user)       |
 | Measured low latency                            | ❓ ("Low Latency" preset) | ❓                    | ✅ (<35 ms pro)    | —                 |
@@ -210,7 +214,8 @@ Mostly **[D]**, from Apple and Android developer documentation and Apple develop
 | No hotspot step                                 | ❌                       | iOS-only P2P           | ✅                 | —                 |
 
 The gap identified at project start ("nobody does cross-platform offline group voice through
-earbuds") is **mostly closed by Undertone**, at least on paper. What remains:
+earbuds") is **mostly closed by Undertone**, at least on paper. (Written before the owner's test,
+in which Undertone's iPhone ↔ Android link failed, so the gap is open in practice.) What remains:
 
 - **Measured, honest low latency.** No product publishes numbers. A latency test mode is
   already in our Phase 2 plan.
@@ -223,8 +228,12 @@ earbuds") is **mostly closed by Undertone**, at least on paper. What remains:
 
 ## 6. Recommendation: **pivot-lite. Build only after a short validation step, with an adjusted target**
 
-Not "don't build": the technical path is real (Undertone shows the hotspot approach works across
-iOS and Android), demand signals exist, and no one has nailed latency, crosstalk or mixed-room
+> Written before the owner's teardown. The teardown settled the conditional below: the decision
+> is **build** (see [Owner teardown result](#owner-teardown-result-and-decision-2026-11-29)).
+> Items 2–5 still apply as inputs to later phases.
+
+Not "don't build": the technical path looks real (Undertone claims the hotspot approach works
+across iOS and Android, though it failed in the owner's test), demand signals exist, and no one has nailed latency, crosstalk or mixed-room
 full duplex. Not an unconditional "build" either: the original premise that nothing like this
 exists is no longer true. Two hard requirements are also unproven: ≤150 ms over Bluetooth, and an
 iPhone ↔ Android link with no hotspot.
@@ -258,9 +267,29 @@ Recommended next steps before Phase 1:
    buds. This bends the "no app code before Phase 1" rule, so it is only an option; the
    default is to follow the README order.
 
-## Owner checks before deciding
+## Owner teardown result and decision (2026-11-29)
 
-The research sandbox couldn't open store pages. A quick manual look settles the open facts:
+The owner installed Undertone on an iPhone and an Android phone and tried a mixed room.
+**The phones never connected, and the Android app crashed.** Undertone's iPhone ↔ Android
+support therefore does not work in practice, at least on the owner's devices. The other checks
+(always-on vs PTT, latency, crosstalk, screen-locked behaviour) could not be run.
+The phones were the latest iPhone Air and a recent Samsung (exact model not recorded). OS
+versions, the Undertone version and the network setup were not recorded, so this is a single
+unreproduced result, not a diagnosis of why Undertone fails.
+
+This means the hotspot path is **unproven**, not disproven: Undertone's failure says nothing
+about whether our own implementation can work. Proving the iOS join to an Android
+LocalOnlyHotspot stays the first thing to verify on devices in Phase 2.
+
+Per the recommendation in §6 ("if it falls short → build"), the owner decided to **build**,
+positioned on the gap this test exposed: a cross-platform offline link that actually works,
+with measured latency. The iPhone ↔ Android link is now treated as the project's main
+differentiator **and** its biggest technical risk.
+
+## Open facts about other apps
+
+Written before the decision and no longer blocking it. The research sandbox couldn't open store
+pages; a quick manual look would settle these if they become relevant:
 
 - [Undertone on the App Store](https://apps.apple.com/us/app/undertone-talk-through-noise/id6779034581):
   - price and subscription,
