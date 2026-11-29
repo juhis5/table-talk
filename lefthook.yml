@@ -1,0 +1,10 @@
+# Git hooks (ADR 0012): the same checks as CI, earlier. Install once with `lefthook install`.
+commit-msg:
+  commands:
+    conventional-subject:
+      run: python3 scripts/check_pr_title.py --commit "$(head -n1 {1})"
+
+pre-push:
+  commands:
+    check:
+      run: just check
