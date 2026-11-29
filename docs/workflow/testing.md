@@ -32,10 +32,9 @@ quality signal is the **mutation score** on core modules (Pitest on `main`), not
 or coverage alone.
 
 **Test at the lowest level that can see the behaviour.** Most tests are pure logic in the shared
-`commonTest`, which runs on the JVM in milliseconds and tests the logic both apps share. Platform
-code gets tests only for the logic it adds on top of the shared code. Keep about one snapshot
-test per screen state that matters and one behaviour test per key flow; don't test the same rule
-again through the UI.
+`commonTest`, which tests the logic both apps share and runs fastest on the JVM. Platform code
+gets tests only for the logic it adds on top of the shared code. UI tests stay as few as the
+table above says; don't test a rule again through the UI when a shared test already covers it.
 
 **Don't write tests for:**
 
@@ -48,18 +47,19 @@ again through the UI.
 **Write them this way:**
 
 - One behaviour per test, named for the behaviour ([CODE-COMMENTS.md](../CODE-COMMENTS.md#tests)).
-- Many inputs for one rule go in one parameterised test (`@ParameterizedTest` in JUnit, Swift
-  Testing `arguments:`), not a copy per input. Protocol cases go in the shared test vectors.
+- Many inputs for one rule go in one test over a list of cases, not a copy per input. In
+  `commonTest` that is a loop over a case list (kotlin-test has no parameterised tests); JVM
+  tests can use JUnit `@ParameterizedTest`, Swift `@Test(arguments:)`. Protocol cases go in the
+  shared test vectors.
 - Prefer real objects and small hand-written fakes over mocking libraries.
 - Fast and deterministic: no sleeps, real network or wall clock. Inject time and randomness. A
-  unit test that takes over about 100 ms is a smell; find out why.
+  slow unit test is a smell; find out why.
 - Helpers and builders are fine; a test still reads top to bottom without jumping to five files.
 
-**Pruning.** When a change makes a test redundant (two tests now fail for the same bug, or a
-parameterised test absorbs several), merge or delete it in its own `test:` PR that says which
-remaining test covers each removed case. That PR needs the `approved-test-change` label from the
-owner, because the test-count guard blocks deletions otherwise. Implementers still never delete
-tests inside a feature PR.
+**Pruning.** Removing a test is an owner decision, so implementers never delete tests. When a
+test turns redundant (two tests fail for the same bug, or one case-list test could replace
+several), say so in the PR. The lead may propose the removal in its own `test:` PR that names the
+remaining test covering each removed case; it merges only after the owner approves it.
 
 **Speed.** `just check` runs only the affected tests; run that, not `--all`, while working
 ([CI](ci.md)). The `retro` skill's test-loop check flags slow runs, full runs where an affected

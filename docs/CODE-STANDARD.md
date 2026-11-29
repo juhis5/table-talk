@@ -1,7 +1,8 @@
 # Code standard
 
 How production code in this repo should read, for the agents who write it and the reviewers who
-check it. Linters enforce the measurable limits; this file covers the judgement they can't make.
+check it. Linters will enforce the measurable limits once Phase 1 configures them; this file
+covers the judgement they can't make.
 Comments have their own rules in [CODE-COMMENTS.md](CODE-COMMENTS.md), and tests in
 [workflow/testing.md](workflow/testing.md).
 
@@ -18,7 +19,7 @@ When following a rule would make the code harder to read, don't follow it, and s
 ## Functions
 
 - **One job per function.** If you need "and" to name it, split it.
-- **Short, not tiny.** The limits in [HARNESS.md](research/HARNESS.md#complexity-limits-starting-values-tune-once-with-real-code)
+- **Short, not tiny.** The starting limits in [HARNESS.md](research/HARNESS.md#complexity-limits-starting-values-tune-once-with-real-code)
   (60 lines, complexity 10, 5 parameters, nesting 4) are ceilings, not targets. Most functions
   fit on a screen. Don't split a clear 15-line function into five 3-line ones that the reader
   has to jump between.
@@ -50,7 +51,8 @@ When following a rule would make the code harder to read, don't follow it, and s
 - **Errors:** handle them where something can be done; otherwise let them propagate. Expected
   outcomes (packet late, peer gone) are values, not exceptions.
 - **No speculative generality.** No parameters, options or abstractions for needs that don't
-  exist yet. Three copies of similar code is the point to extract, not two.
+  exist yet. Reuse an existing helper, but don't invent a shared abstraction from two similar
+  snippets.
 
 ## Kotlin
 
@@ -60,8 +62,7 @@ When following a rule would make the code harder to read, don't follow it, and s
 - Prefer expression bodies and `when` over `if` chains. Don't chain scope functions (`let`,
   `also`, `apply`) more than one deep.
 - No `!!` in production code. Nullable values get handled at the boundary where they appear.
-- Shared code in `commonMain` uses no platform API. Coroutines: structured concurrency only, no
-  `GlobalScope`.
+- Coroutines: structured concurrency only, no `GlobalScope`.
 
 ## Swift
 
@@ -75,5 +76,5 @@ When following a rule would make the code harder to read, don't follow it, and s
 
 ## Real-time audio code
 
-Code on the audio render thread doesn't allocate, lock, log or await. This overrides every
-readability rule above: preallocated buffers and index loops are fine there.
+The [audio-thread rules](REVIEW-CHECKLIST.md#3-correctness) override every readability rule
+above: preallocated buffers and index loops are fine there.
