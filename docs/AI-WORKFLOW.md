@@ -12,6 +12,7 @@ features, but keep the roles, gates and rules.
 | [Testing](workflow/testing.md) | writing or changing tests |
 | [CI](workflow/ci.md) | touching CI, `check`, or affected-detection |
 | [External AI review](workflow/ai-review.md) | handling CodeRabbit or cubic comments |
+| [Codacy](workflow/codacy.md) | running Codacy before a PR or handling its PR results |
 | [Where knowledge lives](workflow/knowledge.md) | deciding where a fact, decision or status belongs |
 | [Issues](workflow/issues.md) | writing or triaging Linear issues |
 | [Running the loop](workflow/running-the-loop.md) | starting a loop run |
@@ -71,6 +72,7 @@ plan, implement or review.
   skill and [`REVIEW-CHECKLIST.md`](REVIEW-CHECKLIST.md)) before the PR left draft, and every
   finding is fixed or answered with a reason.
 - **`check` (affected-only) is green locally and the required CI gate is green.**
+- Codacy findings on the change are fixed or explained in the PR ([Codacy](workflow/codacy.md)).
 - No deleted/weakened tests; no new suppressions without `approved-suppression`.
 - Docs/ADRs/skills updated if behaviour, a decision or a rule changed.
 - Conventional Commit title; PR links the issue; commit, PR and issue text follows

@@ -27,6 +27,8 @@ check *flags:
         esac
     done <<< "$areas"
     just check-scripts
+    # Advisory until the owner makes Codacy blocking (ADR 0020), so its findings don't fail check.
+    just codacy || echo "codacy: findings or tool errors above (advisory, not failing check)"
 
 # Markdown links resolve.
 check-docs:
@@ -41,6 +43,21 @@ check-scripts:
     else
         echo "$out"; echo "scripts: failed"; exit 1
     fi
+
+# Codacy's local analysis of files changed vs main, with the repo's Codacy cloud patterns (ADR 0020).
+codacy:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! command -v codacy-analysis >/dev/null; then echo "codacy: skipped, codacy-analysis not installed"; exit 0; fi
+    # Fetched each run, not committed, so local patterns never drift from the cloud's.
+    if [ -n "${CODACY_API_TOKEN:-}" ] && [ -f .codacy/codacy.config.json ]; then
+        codacy-analysis update-config --reset --no-update-notifier >/dev/null
+    elif [ -n "${CODACY_API_TOKEN:-}" ]; then
+        codacy-analysis init --remote gh juhis5 table-talk >/dev/null
+    elif [ ! -f .codacy/codacy.config.json ]; then
+        echo "codacy: skipped, set CODACY_API_TOKEN to fetch the repo's patterns"; exit 0
+    fi
+    codacy-analysis analyze --diff origin/main --install-dependencies --no-update-notifier
 
 # Shared Kotlin modules and the Android app on the JVM. --all checks every module.
 check-kotlin *flags:
