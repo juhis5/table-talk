@@ -41,17 +41,19 @@ const FONT_WEIGHTS = {
 const TYPOGRAPHY_FIELDS = ["fontFamily", "fontSize", "fontWeight", "letterSpacing", "lineHeight"];
 
 // Values use the DTCG 2025.10 shapes: dimensions are { value, unit } and colours are sRGB objects
-// whose optional hex the generators read.
+// whose components the generators read; a hex fallback, if present, must match them.
 const px = (token, dimension) =>
   dimension?.unit === "px" && typeof dimension.value === "number"
     ? dimension.value
     : unsupported(token, `the dimension ${JSON.stringify(dimension)} (only { value, unit: "px" })`);
 const hex = (token) => {
-  const { colorSpace, hex: value, alpha = 1 } = token.$value ?? {};
+  const { colorSpace, components, hex: fallback, alpha = 1 } = token.$value ?? {};
   if (alpha !== 1) unsupported(token, `the alpha ${alpha} (only opaque colours)`);
-  return colorSpace === "srgb" && /^#[0-9A-Fa-f]{6}$/.test(value)
-    ? value.slice(1)
-    : unsupported(token, `the colour ${JSON.stringify(token.$value)} (only sRGB with a #RRGGBB hex)`);
+  const valid = colorSpace === "srgb" && components?.length === 3 && components.every((c) => typeof c === "number" && c >= 0 && c <= 1);
+  if (!valid) unsupported(token, `the colour ${JSON.stringify(token.$value)} (only sRGB with three components from 0 to 1)`);
+  const rgb = components.map((c) => Math.round(c * 255).toString(16).padStart(2, "0").toUpperCase()).join("");
+  if (fallback !== undefined && fallback.toUpperCase() !== `#${rgb}`) unsupported(token, `the hex ${fallback}, which doesn't match its components (#${rgb})`);
+  return rgb;
 };
 
 // Each entry holds one token's output for both platforms, so a type can't be added to only one.
