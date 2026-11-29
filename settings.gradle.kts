@@ -19,3 +19,4 @@ rootProject.name = "table-talk"
 
 include(":shared:roster")
 include(":shared:table")
+include(":android:app")

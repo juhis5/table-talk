@@ -11,3 +11,8 @@ complexity:
     allowedConstructorParameters: 5
   NestedBlockDepth:
     allowedDepth: 4
+
+naming:
+  FunctionNaming:
+    # Compose names composables like types.
+    ignoreAnnotated: ["Composable"]

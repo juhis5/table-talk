@@ -15,7 +15,7 @@ extensions.configure<KotlinMultiplatformExtension> {
     jvm {
         compilerOptions.jvmTarget = JvmTarget.JVM_17
     }
-    androidLibrary {
+    android {
         namespace = "app.tabletalk.${project.name}"
         compileSdk = COMPILE_SDK
         minSdk = MIN_SDK

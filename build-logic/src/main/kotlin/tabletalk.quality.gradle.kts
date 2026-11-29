@@ -9,11 +9,11 @@ plugins {
 spotless {
     kotlin {
         target("src/**/*.kt")
-        ktlint(version("ktlint"))
+        ktlint(version("ktlint")).setEditorConfigPath(rootProject.file(".editorconfig"))
     }
     kotlinGradle {
         target("*.gradle.kts")
-        ktlint(version("ktlint"))
+        ktlint(version("ktlint")).setEditorConfigPath(rootProject.file(".editorconfig"))
     }
 }
 
