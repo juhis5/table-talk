@@ -71,6 +71,13 @@ features, but keep the roles, gates and rules.
   by agents. The lead writes exact test steps + numbers to report in the issue; the owner runs
   them and comments results.
 
+### Scope stays where the owner put it
+Build what the issue or the owner asked for, nothing more. No new tool, service, dependency,
+process, check, issue or requirement unless the owner asked for it. If you think one is worth
+adding, don't add it to the plan: ask the owner in a `needs-owner` issue or a direct question,
+with its setup and upkeep cost, its benefit, and what happens if we skip it. The same applies
+when a task turns out bigger than its issue says: stop and ask before growing it.
+
 ### Stop conditions (prevent runaway loops)
 - Max N issues per run (default 5) and max 3 fix rounds per PR — then the `blocked` label with a
   summary and move on.
