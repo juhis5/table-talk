@@ -242,9 +242,11 @@ lefthook, Claude hooks and CI all call the same recipes, so "green locally" mean
 ### Affected detection
 
 `scripts/affected` (small, tested Python or Kotlin script) takes the changed paths and prints
-the areas and modules to check. In CI the paths are `git diff --name-only origin/develop...HEAD`;
-locally they also include uncommitted and untracked files (`git diff --name-only HEAD` plus
-`git ls-files --others --exclude-standard`), so `just check` covers work that isn't committed yet:
+the areas and modules to check. In CI the paths are `git diff --no-renames --name-only origin/develop...HEAD`;
+locally they also include uncommitted and untracked files (`git diff --no-renames --name-only HEAD` plus
+`git ls-files --others --exclude-standard`), so `just check` covers work that isn't committed yet. `--no-renames` makes a moved file list both
+its old and new path, so the module it left is checked too; the script's tests include a
+cross-module move:
 
 1. **Path → area:** `ios/` → iOS, `android/` → Android, `docs/**/*.md` only → docs,
    `docs/test-vectors/**` or `docs/PROTOCOL.md` → protocol suites on **both** platforms.
