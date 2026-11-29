@@ -183,7 +183,8 @@ shared view models and design tokens ([ADR 0017](docs/adr/0017-shared-logic-nati
   screens locked.
 
 Phase 3: start/join UI, mute, per-person volume, talking indicator, reconnect, 3+ people, 2-hour
-battery/thermal test. Phase 4: Wi-Fi Aware on both platforms where supported, hotspot fallback.
+battery/thermal test. Phase 4: Wi-Fi Aware for mixed iPhone + Android tables
+where supported, hotspot fallback (iPhone-only tables use it from Phase 2, ADR 0018).
 
 ---
 
