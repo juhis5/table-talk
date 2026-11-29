@@ -16,8 +16,9 @@ target; it works once Phase 1 adds the `justfile`.
 The toolchains come from `scripts/cloud-setup.sh`, which the `SessionStart` hook in
 `.claude/settings.json` runs at the start of every cloud session: `just`, the Android SDK and
 Swift for Linux, at the versions pinned in that script. The first run in a fresh container takes
-about two minutes; later runs skip what is installed. Nothing for the owner to set up: the
-environment's network access must only allow `dl.google.com` and `download.swift.org`.
+about two minutes; later runs skip what is installed. Nothing for the owner to set up while the
+environment's network access is Full. On Limited access it also needs `dl.google.com` and
+`download.swift.org` allowed, with package managers (PyPI) left on.
 
 Doesn't work there:
 
