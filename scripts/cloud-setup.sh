@@ -1,6 +1,6 @@
 #!/bin/bash
 # Installs the Linux toolchains `just check` needs in a Claude Code cloud session:
-# just, the Android SDK (command-line tools, platform, build tools) and Swift for Linux.
+# just, lefthook, the Android SDK (command-line tools, platform, build tools) and Swift for Linux.
 # Safe to run again: each tool is skipped when the pinned version is already installed.
 # Versions are pinned here; change them in a PR, not by hand in a session.
 set -euo pipefail
@@ -10,6 +10,7 @@ ANDROID_PLATFORM="platforms;android-36"
 ANDROID_BUILD_TOOLS="build-tools;36.0.0"
 SWIFT_VERSION=6.4.3
 JUST_VERSION=1.59.0
+LEFTHOOK_VERSION=2.2.4
 
 TOOLS_DIR="${TABLE_TALK_TOOLS_DIR:-/opt/table-talk}"
 export ANDROID_HOME="$TOOLS_DIR/android-sdk"
@@ -37,6 +38,11 @@ fi
 if ! just --version 2>/dev/null | grep -qF "just $JUST_VERSION"; then
   log "installing just $JUST_VERSION"
   python3 -m pip install --quiet --break-system-packages "rust-just==$JUST_VERSION"
+fi
+
+if [ "$(lefthook version 2>/dev/null)" != "$LEFTHOOK_VERSION" ]; then
+  log "installing lefthook $LEFTHOOK_VERSION"
+  python3 -m pip install --quiet --break-system-packages "lefthook==$LEFTHOOK_VERSION"
 fi
 
 sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"

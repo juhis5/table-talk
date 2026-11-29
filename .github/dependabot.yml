@@ -1,0 +1,13 @@
+# Weekly version updates, one grouped PR per ecosystem, against main (the default branch).
+# Gradle, npm (design/) and Swift entries are added by the PRs that create those builds.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
