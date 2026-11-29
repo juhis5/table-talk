@@ -8,8 +8,8 @@ headphones / earbuds** (AirPods Pro etc.) — with **no internet** and **as low 
 hardware allows**.
 
 Each phone captures its owner's voice from the earbud mic, sends it over a local link to the
-phone hosting the table, which relays it to the others, and plays everyone else's voice into its owner's earbuds. ANC blocks the room
-noise; the app delivers only the voices.
+phone hosting the table, which relays it to the others, and plays everyone else's voice into its
+owner's earbuds. ANC blocks the room noise; the app delivers only the voices.
 
 **Cross-platform from day one:** the first test setup is **one iPhone + one Android phone**, so
 iOS ↔ Android is the primary case, not a later phase.
