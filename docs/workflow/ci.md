@@ -17,17 +17,17 @@ Speed and cost both matter, so checks are scoped to the change everywhere **exce
 
 ## How "affected" is decided
 
-- **By file path → platform/area:** `ios/` → iOS checks, `android/` → Android checks,
-  `docs/**/*.md` only → markdown checks, `docs/test-vectors/` or `docs/PROTOCOL.md` → protocol
-  test-vector suites on **both** platforms.
+- **By file path → area** (layout from ADRs 0014 and 0017): `android/` → Kotlin checks on the
+  JVM; `ios/` → the macOS iOS build; `shared/` and `design/` → both, because shared code
+  compiles into the iOS framework and the tokens generate both themes; markdown and `.claude/`
+  only → docs checks; `docs/test-vectors/` or `docs/PROTOCOL.md` → the protocol suites on both platforms.
 - **By module graph → tests:** changed module + every module that depends on it (Gradle
-  affected-module detection + build cache; Swift: changed packages + dependents).
-- **Changed files only** for format/lint; architecture tests run whenever any module of that
-  platform changes (they're cheap and catch cross-module violations).
-- **Conservative fallback — run the full suite for that platform** when detection can't be
-  trusted: build/tooling config changed (Gradle files, version catalog, `Package.swift`, Xcode
-  project/Tuist manifests, lint configs), CI workflows changed, or the toolchain version changed.
-  When in doubt, test more.
+  affected-module detection + build cache).
+- **Changed files only** for format/lint; architecture tests run whenever any Kotlin module
+  changes (they're cheap and catch cross-module violations).
+- **Conservative fallback.** Gradle build or tooling config (`*.gradle.kts`, `gradle/`,
+  `build-logic/`, `config/`) runs every Kotlin module and the iOS build. CI workflows, the
+  `justfile`, `scripts/` or toolchain versions run everything. When in doubt, test more.
 - The detection logic itself has tests (given changed paths → expected jobs/modules).
 
 ## What each affected check includes (when triggered)

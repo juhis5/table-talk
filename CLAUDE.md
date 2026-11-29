@@ -3,6 +3,9 @@
 Offline, low-latency voice between nearby headphones. Overview: [README.md](README.md). This file stays
 a list of pointers; Phase 1 adds harness and platform rules in their own files.
 
+Run `just check` before you push; `just check --all` runs everything. Git hooks come from
+`lefthook.yml`, and cloud sessions install them at start.
+
 **Don't grow scope on your own.** Anything beyond what the issue or the owner asked for goes to
 the owner as a question first: [the rule](docs/AI-WORKFLOW.md#scope-stays-where-the-owner-put-it).
 
