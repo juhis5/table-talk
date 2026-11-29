@@ -235,14 +235,14 @@ with scope, acceptance criteria and test list), then run the loop with Sonnet im
 deliver everything in docs/HARNESS-BRIEF.md §8: empty skeleton apps for ios/ and android/ where
 `check` and `check --all` are green locally and in CI, proof that each gate fails on a deliberate
 violation, proof that affected-detection runs only what it should, measured CI minutes and cache
-hit rates, docs organised per docs/AI-WORKFLOW.md, and ADRs for every decision. Until CI and
+hit rates, docs organised per docs/workflow/knowledge.md, and ADRs for every decision. Until CI and
 branch protection exist, I merge PRs manually; give me the exact GitHub settings to apply, then
 prove auto-merge with one trivial PR. Finish with the fresh-context review and a short report:
 what's done, what I must click/verify on GitHub and on my Mac, and open questions.
 ```
 
 Later sessions (after Phase 1): use the loop prompt in
-[`docs/AI-WORKFLOW.md`](docs/AI-WORKFLOW.md#running-the-loop).
+[`docs/workflow/running-the-loop.md`](docs/workflow/running-the-loop.md).
 
 ---
 
@@ -259,7 +259,7 @@ Later sessions (after Phase 1): use the loop prompt in
   iPhone ↔ Android in the owner's test and its Android app crashed. A working cross-platform
   link with measured latency is the gap we fill.
 - **Branching:** feature PRs auto-merge into `develop` on green CI + clean AI review;
-  `develop` → `main` requires owner approval. See `docs/AI-WORKFLOW.md`.
+  `develop` → `main` requires owner approval. See `docs/workflow/branching.md`.
 - **Testing:** pragmatic TDD — strict test-first for pure logic, device tests for audio.
 - **Knowledge:** durable knowledge in repo docs (CLAUDE.md, skills, ADRs); tasks and progress in
   GitHub issues.

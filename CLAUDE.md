@@ -11,4 +11,4 @@ Read the matching file before you write:
 | A Linear issue or comment | [docs/LINEAR-ISSUES.md](docs/LINEAR-ISSUES.md) |
 | Code comments or doc comments | [docs/CODE-COMMENTS.md](docs/CODE-COMMENTS.md) |
 | A review, or a self-review before opening a PR | [docs/REVIEW-CHECKLIST.md](docs/REVIEW-CHECKLIST.md) |
-| Anything for the agent loop (roles, branches, gates) | [docs/AI-WORKFLOW.md](docs/AI-WORKFLOW.md) |
+| Any work in the agent loop (roles, definition of done, gates) | [docs/AI-WORKFLOW.md](docs/AI-WORKFLOW.md), which links to the details |

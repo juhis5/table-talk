@@ -60,7 +60,7 @@ Each chosen rule must say **where it is enforced**: editor/Claude hook (instant)
   loopback transport), device-only manual tests (latency, Bluetooth) with a checklist in
   `docs/TESTING.md`.
 - Optional: snapshot/UI tests — decide if worth it at this size.
-- **Pragmatic TDD is decided** (see `AI-WORKFLOW.md` → Testing): research how to make it stick
+- **Pragmatic TDD is decided** (see `workflow/testing.md`): research how to make it stick
   with agents — test-list-in-issue format, a CI check that test count never drops and flags
   changed/removed assertions, and **mutation testing** for core modules (Pitest for Kotlin,
   Muter or alternatives for Swift — check maturity and CI cost).
@@ -70,7 +70,7 @@ Each chosen rule must say **where it is enforced**: editor/Claude hook (instant)
 - Command-line builds that agents can run headless: `xcodebuild` / Tuist and `./gradlew` tasks,
   wrapped in one entry point (e.g. `make check` or `just check`) with two modes: **affected-only**
   (default — detects what changed vs `develop` and runs only what it can affect) and `--all`
-  (everything; used on release PRs). See `AI-WORKFLOW.md` → CI: two tiers. Research the best
+  (everything; used on release PRs). See `workflow/ci.md`. Research the best
   current tooling for change detection and affected-module testing on Gradle and SwiftPM/Xcode.
 - Toolchain pinning (Xcode version, Swift, JDK, Gradle, AGP, Kotlin) and how it's documented.
 - Dependency management (SPM, Gradle version catalog) and updates (Renovate vs Dependabot).
@@ -80,7 +80,7 @@ Each chosen rule must say **where it is enforced**: editor/Claude hook (instant)
 
 - Conventional Commits + commitlint, branch naming, PR template.
 - Git hooks manager (lefthook vs pre-commit vs husky) — must run Swift and Kotlin tools.
-- **GitHub Actions, designed to be cheap** (hard requirement — see `AI-WORKFLOW.md` → CI must be
+- **GitHub Actions, designed to be cheap** (hard requirement — see `workflow/ci.md` → CI must be
   cheap). Research with current sources:
   - Current private-repo free quota, macOS vs Linux minute multipliers, cache storage limits,
     self-hosted runner pricing/terms; set spending limit to $0.
@@ -95,14 +95,14 @@ Each chosen rule must say **where it is enforced**: editor/Claude hook (instant)
     repo).
   - Deliver: the workflow design, an estimated minutes-per-PR table (docs / Android / iOS-logic /
     iOS-app / both) and monthly estimate vs the free quota, and a usage-report job.
-- **Branch model is decided** (see `AI-WORKFLOW.md` → Branches and merging): feature → `develop`
+- **Branch model is decided** (see `workflow/branching.md`): feature → `develop`
   auto-merge on green CI + clean review; `develop` → `main` needs owner approval. Research and
   document the exact GitHub rulesets / branch protection and auto-merge settings for both, and
   whether a GitHub App/token is needed for the lead to enable auto-merge.
-- The full CI gate list in `AI-WORKFLOW.md` → CI is the minimum: design the workflows, required
+- The full CI gate list in `workflow/ci.md` is the minimum: design the workflows, required
   status check names, affected-detection rules + conservative fallbacks, caching, the release-PR
   full run, and a flaky-test policy.
-- **External AI PR reviewer** (see `AI-WORKFLOW.md` → External AI PR review): compare current
+- **External AI PR reviewer** (see `workflow/ai-review.md`): compare current
   options for a **private repo** — free-tier limits, price, config against repo rules, Actions
   minutes consumed, data/privacy terms — and recommend one. Verify pricing on vendor sites; it
   changes often.
@@ -126,7 +126,7 @@ Research current Claude Code capabilities (they change fast — read the officia
 - Permissions: allowlist for build/test/lint commands so the loop doesn't stall on prompts;
   deny destructive git and edits outside the repo.
 - Headless/autonomous running options (CLI print mode, scheduled runs, GitHub Action) and their
-  limits — see `docs/AI-WORKFLOW.md`.
+  limits — see `docs/workflow/running-the-loop.md`.
 
 ## 8. Deliverable of Phase 1
 
@@ -141,4 +141,4 @@ Research current Claude Code capabilities (they change fast — read the officia
   `.github/` workflows + templates (with **measured** minutes for a docs-only, an Android-only
   and an iOS PR, plus cache hit rates on a second run), `develop` branch protection + auto-merge working (proven by
   one trivial PR that auto-merges), `main` protection requiring owner approval.
-- Docs organised per `AI-WORKFLOW.md` → Where knowledge lives.
+- Docs organised per `workflow/knowledge.md`.
