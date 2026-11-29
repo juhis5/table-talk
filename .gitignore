@@ -1,0 +1,13 @@
+# Build output
+build/
+.build/
+.gradle/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+local.properties
+
+# Tooling
+__pycache__/
+.idea/
+.DS_Store

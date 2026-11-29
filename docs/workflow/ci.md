@@ -17,17 +17,18 @@ Speed and cost both matter, so checks are scoped to the change everywhere **exce
 
 ## How "affected" is decided
 
-- **By file path → platform/area:** `ios/` → iOS checks, `android/` → Android checks,
-  `docs/**/*.md` only → markdown checks, `docs/test-vectors/` or `docs/PROTOCOL.md` → protocol
-  test-vector suites on **both** platforms.
+- **By file path → area** (layout from ADRs 0014 and 0017): `android/` → Kotlin checks on the
+  JVM; `ios/` → the macOS iOS build; `shared/` and `design/` → both, because shared code
+  compiles into the iOS framework and the tokens generate both themes; markdown anywhere and
+  `.claude/` → docs checks; `docs/test-vectors/` or `docs/PROTOCOL.md` → the protocol suites on both platforms.
 - **By module graph → tests:** changed module + every module that depends on it (Gradle
-  affected-module detection + build cache; Swift: changed packages + dependents).
-- **Changed files only** for format/lint; architecture tests run whenever any module of that
-  platform changes (they're cheap and catch cross-module violations).
-- **Conservative fallback — run the full suite for that platform** when detection can't be
-  trusted: build/tooling config changed (Gradle files, version catalog, `Package.swift`, Xcode
-  project/Tuist manifests, lint configs), CI workflows changed, or the toolchain version changed.
-  When in doubt, test more.
+  affected-module detection + build cache).
+- **Changed files only** for format/lint; architecture tests run whenever any Kotlin module
+  changes (they're cheap and catch cross-module violations).
+- **Conservative fallback.** Gradle build or tooling config (`*.gradle.kts`, `gradle/`,
+  `build-logic/`, `config/`) runs every Kotlin module and the iOS build; a build script under
+  `android/` runs every Kotlin module but not the iOS build. CI workflows, the
+  `justfile`, `scripts/` or toolchain versions run everything. When in doubt, test more.
 - The detection logic itself has tests (given changed paths → expected jobs/modules).
 
 ## What each affected check includes (when triggered)
@@ -60,7 +61,8 @@ $0 so CI can never cost money by accident. Principles (Phase 1 designs and measu
 2. **Linux for everything possible, macOS only when unavoidable.** Kotlin/Android, all format +
    lint tools (SwiftLint and swift-format run on Linux too), and **pure-logic Swift packages (no Apple
    frameworks) build and test on Linux**. macOS runs only the Xcode app build + Apple-framework
-   tests, and on feature PRs only when iOS app code is affected. Every push to `main` runs it.
+   tests, and on feature PRs only when the iOS area is affected ("How affected is decided" above).
+   Every push to `main` runs it.
 3. **Aggressive, correct caching.** Gradle (build cache, configuration cache, dependencies,
    wrapper), SPM / build products, tool binaries (SwiftLint etc.), prebuilt libopus per platform
    (built once, cached/stored as an artifact, rebuilt only when its version changes). Cache keys
@@ -76,7 +78,7 @@ $0 so CI can never cost money by accident. Principles (Phase 1 designs and measu
    the budget.
 8. **Measure:** a monthly CI-minutes report (Linux vs macOS, per workflow) in a Linear issue;
    budget per typical PR set in Phase 1 (e.g. docs PR ≈ 0–1 min, Android-only PR a few Linux
-   minutes, macOS only when iOS app code changed).
+   minutes, macOS only when the iOS area is affected).
 
 Evaluate a **self-hosted runner on the owner's Mac** for iOS jobs (free minutes but the Mac must
 be on, and check GitHub's current self-hosted runner pricing/terms) vs. hosted macOS runners.

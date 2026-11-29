@@ -9,6 +9,7 @@ fi
 
 cd "${CLAUDE_PROJECT_DIR:-.}"
 env_lines="$(./scripts/cloud-setup.sh)"
+lefthook install >/dev/null 2>&1 || echo "session-start: lefthook install failed" >&2
 if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
   echo "$env_lines" >> "$CLAUDE_ENV_FILE"
 fi
