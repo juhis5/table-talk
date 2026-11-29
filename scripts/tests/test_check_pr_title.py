@@ -32,7 +32,11 @@ class ProblemTest(unittest.TestCase):
                 self.assertIsNotNone(problem(title))
 
     def test_git_merge_and_revert_messages_pass_only_as_commits(self):
-        for message in ["Merge branch 'main' into feature/TAB-12-jitter", 'Revert "feat: add jitter buffer"']:
+        for message in [
+            "Merge branch 'main' into feature/TAB-12-jitter",
+            "Merge tags 'v1' and 'v2'",
+            'Revert "feat: add jitter buffer"',
+        ]:
             with self.subTest(message):
                 self.assertIsNone(problem(message, commit=True))
                 self.assertIsNotNone(problem(message))

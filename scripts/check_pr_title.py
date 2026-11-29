@@ -16,7 +16,7 @@ TITLE = re.compile(rf"^(?:{'|'.join(TYPES)})(?:\([a-z0-9-]+\))?!?: (?P<subject>\
 MAX_LENGTH = 72
 # The subjects git itself writes for `git merge`, `git pull` and `git revert`.
 GIT_GENERATED = re.compile(
-    r"^(?:Merge (?:branch|branches|remote-tracking branch|tag|commit|pull request) .+"
+    r"^(?:Merge (?:branch|branches|remote-tracking branches|remote-tracking branch|tags|tag|commit|pull request) .+"
     r"|Revert \".+\")$"
 )
 
