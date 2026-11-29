@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
@@ -25,7 +26,8 @@ fun TableScreen(
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Column(
-            modifier = Modifier.padding(Tokens.spaceMd),
+            // targetSdk 36 draws edge to edge, so keep the content clear of the status bar and cutouts.
+            modifier = Modifier.safeDrawingPadding().padding(Tokens.spaceMd),
             verticalArrangement = Arrangement.spacedBy(Tokens.spaceMd),
         ) {
             Text(
@@ -34,7 +36,7 @@ fun TableScreen(
                 color = MaterialTheme.colorScheme.primary,
             )
             LazyColumn(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f, fill = false),
                 verticalArrangement = Arrangement.spacedBy(Tokens.spaceMd),
             ) {
                 items(state.participantNames) { name ->
