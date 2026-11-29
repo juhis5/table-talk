@@ -68,7 +68,10 @@ Each chosen rule must say **where it is enforced**: editor/Claude hook (instant)
 ## 5. Build, dependencies, versions
 
 - Command-line builds that agents can run headless: `xcodebuild` / Tuist and `./gradlew` tasks,
-  wrapped in one entry point (e.g. `make check` or `just check`) that runs **every gate**.
+  wrapped in one entry point (e.g. `make check` or `just check`) with two modes: **affected-only**
+  (default — detects what changed vs `develop` and runs only what it can affect) and `--all`
+  (everything; used on release PRs). See `AI-WORKFLOW.md` → CI: two tiers. Research the best
+  current tooling for change detection and affected-module testing on Gradle and SwiftPM/Xcode.
 - Toolchain pinning (Xcode version, Swift, JDK, Gradle, AGP, Kotlin) and how it's documented.
 - Dependency management (SPM, Gradle version catalog) and updates (Renovate vs Dependabot).
 - How libopus is built/consumed on each platform.
@@ -97,7 +100,8 @@ Each chosen rule must say **where it is enforced**: editor/Claude hook (instant)
   document the exact GitHub rulesets / branch protection and auto-merge settings for both, and
   whether a GitHub App/token is needed for the lead to enable auto-merge.
 - The full CI gate list in `AI-WORKFLOW.md` → CI is the minimum: design the workflows, required
-  status check names, path filters, caching, nightly jobs, and a flaky-test policy.
+  status check names, affected-detection rules + conservative fallbacks, caching, the release-PR
+  full run, and a flaky-test policy.
 - **External AI PR reviewer** (see `AI-WORKFLOW.md` → External AI PR review): compare current
   options for a **private repo** — free-tier limits, price, config against repo rules, Actions
   minutes consumed, data/privacy terms — and recommend one. Verify pricing on vendor sites; it
@@ -127,7 +131,10 @@ Research current Claude Code capabilities (they change fast — read the officia
 ## 8. Deliverable of Phase 1
 
 - Empty `ios/` and `android/` skeleton apps (one placeholder screen, one trivial pure-logic unit
-  each) where **one command runs every gate locally and CI runs the same gates**, all green.
+  each) where `check` (affected-only) and `check --all` both work locally, CI runs the same two
+  tiers (feature PR vs release PR), and everything is green. Prove affected-detection: a change
+  in one module runs only that module's (and dependents') tests; a build-config change falls back
+  to the full platform suite.
 - Deliberately broken sample (e.g. a layer violation, a lint error) proven to **fail** each gate,
   then removed — evidence the gates actually bite.
 - `docs/adr/` (ADRs), `docs/ARCHITECTURE.md`, `CLAUDE.md` files, `.claude/` harness,
