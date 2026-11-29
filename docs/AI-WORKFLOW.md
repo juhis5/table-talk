@@ -43,7 +43,9 @@ features, but keep the roles, gates and rules.
  5. VERIFY   lead pulls each PR, runs `check` (affected) itself,     │
              reviews diff,                                           │
              sends fixes back to the SAME implementer                │
- 6. REVIEW   fresh-context reviewer → findings → fixes               │
+ 6. REVIEW   mandatory: a fresh-context reviewer subagent            │
+             checks the diff against the issue before the            │
+             PR leaves draft; findings fixed, then re-review         │
  7. MERGE    lead enables auto-merge → GitHub merges into develop    │
              when CI is green; issue closes                          │
  8. DISCOVER bugs found along the way become NEW issues,             │
@@ -57,6 +59,9 @@ features, but keep the roles, gates and rules.
 
 ### Definition of done (every PR)
 - Issue acceptance criteria met; tests written first for logic and passing.
+- **A fresh-context reviewer subagent reviewed the diff against the issue** (the `code-review`
+  skill and [`REVIEW-CHECKLIST.md`](REVIEW-CHECKLIST.md)) before the PR left draft, and every
+  finding is fixed or answered with a reason.
 - **`check` (affected-only) is green locally and the required CI gate is green.**
 - No deleted/weakened tests; no new suppressions without `approved-suppression`.
 - Docs/ADRs/skills updated if behaviour, a decision or a rule changed.
