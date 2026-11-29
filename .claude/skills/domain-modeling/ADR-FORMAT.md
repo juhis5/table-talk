@@ -28,7 +28,7 @@ Scan `docs/adr/` for the highest existing number and increment by one.
 
 ## When to offer an ADR
 
-This repo records every decision as an ADR ([docs/AI-WORKFLOW.md](../../../docs/AI-WORKFLOW.md)). The test below decides whether a choice that comes up mid-session is a decision worth one.
+This repo records every decision as an ADR ([docs/workflow/knowledge.md](../../../docs/workflow/knowledge.md)). The test below decides whether a choice that comes up mid-session is a decision worth one.
 
 All three of these must be true:
 
