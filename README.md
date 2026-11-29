@@ -62,6 +62,9 @@ What the harness must cover: **[`docs/HARNESS-BRIEF.md`](docs/HARNESS-BRIEF.md)*
 
 ## Phase 0 — Prior-art research (do this first)
 
+> Done on 2026-11-29: the owner decided to build. Kept as the record of what Phase 0 covered;
+> don't redo it.
+
 Before building anything, find out whether this already exists and what we can learn from it.
 Write `docs/research/PRIOR-ART.md` covering:
 
@@ -184,7 +187,8 @@ battery/thermal test. Phase 4: Wi-Fi Aware on both platforms where supported, ho
 Session 1 ran on 2026-11-29: Phase 0 is done and the Phase 1 research is in
 [`docs/research/HARNESS.md`](docs/research/HARNESS.md), waiting for owner approval. The
 prompt below is kept as the record of what Session 1 was asked to do; where it says "private
-repo", the repo has since been made public. The next session starts at Step 3, after approval.
+repo", the repo has since been made public, and where it says "GitHub issues", issues now go to
+Linear (team TAB). The next session starts at Step 3, after approval.
 
 Copy this into a new Claude Code session (Opus) opened on this repo, on your Mac:
 

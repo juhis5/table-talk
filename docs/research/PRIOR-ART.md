@@ -80,7 +80,10 @@ All from search summaries of its [App Store listing](https://apps.apple.com/us/a
   iPhone-only, built on MultipeerConnectivity or Apple P2P Wi‑Fi, and push-to-talk.
 - **Undertone is a direct competitor.** Its positioning, use cases and group size match
   TableTalk's. v2.0 adds Android, using the same transport we planned for Phase 2: a shared
-  Wi‑Fi network or one phone's hotspot. Not verifiable from search alone:
+  Wi‑Fi network or one phone's hotspot. (Superseded: in the owner's test the iPhone and Android
+  phones never connected; see
+  [Owner teardown result](#owner-teardown-result-and-decision-2026-11-29).) Not verifiable from
+  search alone:
   - whether mixed iPhone + Android rooms are always-on or PTT-only,
   - its latency,
   - its lock-screen behaviour,
@@ -211,7 +214,8 @@ Mostly **[D]**, from Apple and Android developer documentation and Apple develop
 | No hotspot step                                 | ❌                       | iOS-only P2P           | ✅                 | —                 |
 
 The gap identified at project start ("nobody does cross-platform offline group voice through
-earbuds") is **mostly closed by Undertone**, at least on paper. What remains:
+earbuds") is **mostly closed by Undertone**, at least on paper. (Written before the owner's test,
+in which Undertone's iPhone ↔ Android link failed, so the gap is open in practice.) What remains:
 
 - **Measured, honest low latency.** No product publishes numbers. A latency test mode is
   already in our Phase 2 plan.

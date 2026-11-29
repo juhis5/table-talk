@@ -6,7 +6,8 @@ Kotlin/Android tooling, and Claude Code mechanics. For each area: options, compa
 recommendation, and **where the rule is enforced** (Claude hook, git hook, CI).
 
 This document is a proposal. Once the owner approves (or changes) it, the
-choices become ADRs in `docs/adr/` and the setup becomes GitHub issues (README Phase 1, step 3).
+choices become ADRs in `docs/adr/` and the setup becomes Linear issues in team TAB, written per
+`docs/LINEAR-ISSUES.md` (README Phase 1, step 3).
 
 ## How to read the evidence
 
@@ -28,9 +29,9 @@ These are the real forks. Everything else below has a clear recommendation.
 
 | #   | Question                                     | Recommendation                                                                        | Why it matters                                                                                                                                         |
 | --- | -------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| F1  | **GitHub plan for this private repo**        | **Upgrade to GitHub Pro** (~$4/month [U])                                             | On GitHub Free, **private repos get no branch protection, no rulesets and no auto-merge** [D]. The whole `develop` auto-merge design depends on them. |
-| F2  | **Where iOS app builds run in CI**           | **Self-hosted runner on your Mac** for the macOS job; hosted macOS as fallback        | macOS minutes cost ~10× Linux. A typical month of iOS app PRs alone would use most of the free credit (§6.3).                                          |
-| F3  | **External AI reviewer**                     | **CodeRabbit Free** to start                                                          | $0 and no Actions minutes, but the free tier is summary-only, not line-by-line (§6.6).                                                                 |
+| F1  | **GitHub plan for this private repo** (decided: public, see update below) | **Upgrade to GitHub Pro** (~$4/month [U])                                             | On GitHub Free, **private repos get no branch protection, no rulesets and no auto-merge** [D]. The whole `develop` auto-merge design depends on them. |
+| F2  | **Where iOS app builds run in CI** (superseded: hosted macOS, see update below) | **Self-hosted runner on your Mac** for the macOS job; hosted macOS as fallback        | macOS minutes cost ~10× Linux. A typical month of iOS app PRs alone would use most of the free credit (§6.3).                                          |
+| F3  | **External AI reviewer** (decided: CodeRabbit, enabled) | **CodeRabbit** (Free for a private repo; the public repo gets the Advanced plan at no cost) | $0 and no Actions minutes. On a private repo the free tier is summary-only (§6.7).                                                                     |
 | F4  | **detekt 2.0 alpha vs stable**               | **detekt 2.0.0-alpha, pinned**                                                         | Stable detekt 1.23.8 (Feb 2025) can't parse Kotlin 2.4 well [D]; the alpha can, but may break on upgrade.                                              |
 | F5  | **Reword hard requirement 1 to allow deferred diagnostics** | "Works with no internet; **optional, opt-in** crash/error reports are sent later, when the phone is back online" | Sentry needs the internet, and today's requirement 1 says no servers at all (§10). |
 | F6  | **Owner approval on `main` releases**      | **Separate agent identity (GitHub App) before the first release PR**; until then 0 approvals and the owner merges | `docs/AI-WORKFLOW.md` requires 1 owner approval on `main`, but agents act as the owner, who can't approve their own PR (§6.6). Either set up the App or change that rule. |
@@ -41,7 +42,9 @@ standard runners), or stay on Free and **merge by hand** (no auto-merge, CI is a
 ### Update 2026-11-29: owner chose F1 = make the repo public
 
 This changes several recommendations below. Where this block and a later section disagree,
-this block wins; the ADRs will record the final state.
+this block wins; the ADRs will record the final state. Superseded by it: the private-repo cost
+model and $0 budget setting (§6.2, §6.4), the self-hosted runner (§6.5, the `ios-app` job in
+§6.3), and the private-repo pricing column in §6.7.
 
 - **CI cost:** standard GitHub-hosted runners, **including macOS**, are free for public repos
   [U, verify on the billing page]. The cost model in §6.2–6.4 then only matters as a speed
@@ -54,8 +57,8 @@ this block wins; the ADRs will record the final state.
   tier that uploads symbols runs only on `develop` → `main` PRs from the same repo.
 - **Branch protection, rulesets and auto-merge** are available for public repos on Free [D], so
   §6.6 applies as written. Merge queue is still unavailable for personal-account repos [D].
-- **F3:** CodeRabbit offers its paid features free for public/open-source repos [U, verify]; if so,
-  that gives line-by-line review instead of summaries.
+- **F3:** CodeRabbit is installed and reports the **Advanced plan** for this public repo at no
+  cost, so reviews are line-by-line rather than summary-only.
 - **Secret scanning and push protection** are free for public repos [U, verify] → enable both.
 - **Licence:** a public repo with no `LICENSE` file is "all rights reserved": people can read it
   but not reuse it. Choosing an open-source licence later is possible; taking one back is not.
@@ -310,6 +313,9 @@ Prebuilt libopus per platform is cached in CI keyed on the submodule commit.
 
 ### 6.2 GitHub plan facts that shape everything [D]
 
+> Private-repo facts. For the public repo, see the update after §0: Actions on standard runners
+> are free and branch protection is available on Free.
+
 - **Actions billing is now a dollar credit:** Free $12/month, Pro $18/month. Linux 2-core
   $0.006/min, arm64 Linux $0.005/min, **macOS $0.062/min** (≈10× Linux). So Free ≈ 2,000 Linux or
   ≈ 190 macOS minutes; Pro ≈ 3,000 Linux or ≈ 290 macOS minutes.
@@ -340,7 +346,7 @@ changes  (Linux, ~10 s)   scripts/affected → outputs: docs, android, ios_core,
   ├─ android     (Linux)  spotlessCheck → detekt → lint → affected unit tests → Kover    if android|protocol
   ├─ ios-core    (Linux, swift container)  swift-format lint, SwiftLint, Periphery,
   │                                         swift test on affected Core packages        if ios_core|protocol
-  ├─ ios-app     (macOS: self-hosted, fallback hosted)  xcodebuild build + Apple-framework tests  if ios_app
+  ├─ ios-app     (macOS: hosted macos-latest)  xcodebuild build + Apple-framework tests  if ios_app
   └─ gate        (Linux, if: always())  re-actors/alls-green over all jobs  ← the ONLY required check
 release tier (base = main): same jobs with full=true, plus release builds, mutation tests, full coverage,
                              Dependabot/licence audit
@@ -365,6 +371,9 @@ release tier (base = main): same jobs with full=true, plus release builds, mutat
 
 ### 6.4 Estimated cost per PR type (to be measured in Phase 1)
 
+> Private-repo prices. On the public repo these runners cost $0; the minutes still matter as a
+> speed budget.
+
 | PR type                         | Jobs                                | Est. minutes        | Est. cost |
 | ------------------------------- | ----------------------------------- | ------------------- | --------- |
 | Docs only                       | changes, hygiene, docs, gate        | ~1 Linux            | $0.006    |
@@ -374,11 +383,16 @@ release tier (base = main): same jobs with full=true, plus release builds, mutat
 | iOS app code, **self-hosted**   | + ios-app                           | ~2 Linux            | ~$0.01    |
 | Release PR (full, hosted macOS) | everything                          | ~20 Linux + ~25 macOS | ~$1.70  |
 
-Example month (40 docs, 40 Android, 30 iOS core, 15 iOS app, 2 releases): **≈ $15 with hosted
-macOS** (over the Free $12, most of Pro's $18), **≈ $3 with a self-hosted Mac runner**. macOS is
-the whole budget question → decision F2.
+Example month (40 docs, 40 Android, 30 iOS core, 15 iOS app, 2 releases), from the table above:
+docs $0.24 + Android $2.00 + iOS core $0.90 + iOS app $10.50 + releases $3.40 = **≈ $17 with
+hosted macOS** (over the Free $12, most of Pro's $18). With a self-hosted Mac runner the iOS app
+PRs drop to $0.15: **≈ $7 if release PRs still use hosted macOS, ≈ $3.50 if they also run on the
+Mac** (~20 Linux minutes each). macOS is the whole budget question → decision F2.
 
 ### 6.5 Self-hosted runner on the owner's Mac (F2)
+
+> Superseded: the repo is public, so the `ios-app` job runs on hosted macOS (see the update
+> after §0). Kept for the record.
 
 Pros: free, fast (warm DerivedData), same Xcode as local. Cons: the Mac must be on and awake for
 iOS PRs to merge; a runner executes repo code with the owner's user rights. Mitigations [U]:
@@ -426,6 +440,9 @@ Auto-merge is enabled per PR by the lead (`gh pr merge --auto --squash`) after i
 review is clean, using the owner's own credentials; no extra App needed.
 
 ### 6.7 External AI PR reviewer (F3)
+
+> Researched for a private repo. Decided: CodeRabbit, now on the Advanced plan at no cost because
+> the repo is public (see the update after §0).
 
 | Option                         | Cost for a private repo                                                                          | Actions minutes | Verdict                                                   |
 | ------------------------------ | ------------------------------------------------------------------------------------------------ | --------------- | --------------------------------------------------------- |
