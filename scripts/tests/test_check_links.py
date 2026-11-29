@@ -51,3 +51,9 @@ class BrokenLinksTest(unittest.TestCase):
     def test_shorter_fence_inside_a_longer_block_does_not_close_it(self):
         page = self.write("````md\n```\n[b](docs/b.md)\n```\n````\n[c](docs/c.md)\n")
         self.assertEqual(broken_links(page), ["docs/c.md"])
+
+    def test_angle_bracket_destination_is_checked_without_brackets(self):
+        self.assertEqual(broken_links(self.write("[a](<docs/a.md>) [b](<docs/b.md>)")), ["docs/b.md"])
+
+    def test_inline_code_with_three_backticks_does_not_open_a_block(self):
+        self.assertEqual(broken_links(self.write("```example```\n[b](docs/b.md)\n")), ["docs/b.md"])

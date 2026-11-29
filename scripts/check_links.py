@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 # A link destination, optionally followed by a title: [text](path "title").
-LINK = re.compile(r"\]\(\s*([^)\s]+)(?:\s+(?:\"[^\"]*\"|'[^']*'|\([^)]*\)))?\s*\)")
+LINK = re.compile(r"\]\(\s*(<[^>\n]*>|[^)\s]+)(?:\s+(?:\"[^\"]*\"|'[^']*'|\([^)]*\)))?\s*\)")
 FENCE = re.compile(r"^[ \t]*(`{3,}|~{3,})")
 
 
@@ -23,7 +23,8 @@ def without_code_blocks(text):
     for line in text.splitlines():
         fence = FENCE.match(line)
         if opener is None:
-            if fence:
+            # A backtick in a backtick fence's info string makes the line inline code instead.
+            if fence and not (fence[1][0] == "`" and "`" in line[fence.end():]):
                 opener = fence[1]
             else:
                 kept.append(line)
@@ -37,6 +38,7 @@ def broken_links(page):
     text = without_code_blocks(page.read_text(encoding="utf-8"))
     broken = []
     for target in LINK.findall(text):
+        target = target.removeprefix("<").removesuffix(">")
         if target.startswith(("#", "http://", "https://", "mailto:")):
             continue
         path = re.split(r"[#?]", target, maxsplit=1)[0]
