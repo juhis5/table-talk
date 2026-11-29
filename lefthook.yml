@@ -3,8 +3,7 @@ pre-commit:
   commands:
     format-kotlin:
       glob: "*.{kt,kts}"
-      run: just fix
-      stage_fixed: true
+      run: scripts/format-staged.sh {staged_files}
 
 commit-msg:
   commands:
