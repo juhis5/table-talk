@@ -23,7 +23,7 @@ iOS ↔ Android is the primary case, not a later phase.
 | Phase                        | What                                                                                                                                                        | Output                                                                                                                      | Gate                           |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
 | **0. Prior art**             | Research every existing app/product that does this                                                                                                          | `docs/research/PRIOR-ART.md` + go / pivot / no-go recommendation                                                            | Owner decides whether to build |
-| **1. Engineering harness**   | Research, decide and set up lint, format, static analysis, architecture rules, folder structure, tests, CI, git hooks, and the AI harness + autonomous loop | `docs/research/HARNESS.md`, `docs/DECISIONS.md`, `CLAUDE.md`, `.claude/`, empty skeleton apps where **every gate is green** | Owner approves the harness     |
+| **1. Engineering harness**   | Research, decide and set up lint, format, static analysis, architecture rules, folder structure, tests, CI, git hooks, and the AI harness + autonomous loop | `docs/research/HARNESS.md`, `docs/adr/` (ADRs), `CLAUDE.md`, `.claude/`, empty skeleton apps where **every gate is green** | Owner approves the harness     |
 | **2. Prototype**             | iPhone ↔ Android voice + latency measurement                                                                                                                | Working apps, `docs/TESTING.md` results                                                                                     | Owner measures on real devices |
 | **3. Usable**                | UX, 3+ people, battery                                                                                                                                      | —                                                                                                                           | —                              |
 | **4. Smoother connectivity** | Wi-Fi Aware, no hotspot step                                                                                                                                | —                                                                                                                           | —                              |
@@ -135,7 +135,7 @@ Bandwidth is trivial: Opus speech at ~24 kbps × up to 5 peers.
 ```
 ios/        SwiftUI app
 android/    Kotlin app (Jetpack Compose)
-docs/       PROTOCOL.md, DECISIONS.md, TESTING.md, research/
+docs/       ARCHITECTURE.md, PROTOCOL.md, TESTING.md, adr/, research/, test-vectors/
 .claude/    agents, skills, commands, hooks for the AI loop
 .github/    CI workflows, issue templates
 ```
@@ -209,7 +209,7 @@ Ask me about every real fork (AskUserQuestion). STOP for approval before setting
 Step 3 — after I approve: create GitHub issues for the harness setup (per docs/AI-WORKFLOW.md),
 then run the loop to implement them with Sonnet implementers: empty skeleton apps for ios/ and
 android/ where build, lint, format, static analysis, architecture tests, unit tests and CI are all
-green, plus docs/DECISIONS.md recording every decision and why. Finish with the fresh-context
+green, plus docs/adr/ (ADRs) recording every decision and why. Finish with the fresh-context
 review and a summary of what to verify on my machine.
 ```
 
@@ -224,5 +224,11 @@ Later sessions (after Phase 1): use the loop prompt in
 - Is the hotspot + QR step acceptable UX for v1? (Wi-Fi Aware may remove it later.)
 - Push-to-talk option in addition to always-on (saves battery, reduces crosstalk)?
 - Max group size — is 6 enough?
-- How autonomous should the loop be: may the lead merge PRs on green gates, or always wait for
-  the owner?
+
+## Decided
+
+- **Branching:** feature PRs auto-merge into `develop` on green CI + clean AI review;
+  `develop` → `main` requires owner approval. See `docs/AI-WORKFLOW.md`.
+- **Testing:** pragmatic TDD — strict test-first for pure logic, device tests for audio.
+- **Knowledge:** durable knowledge in repo docs (CLAUDE.md, skills, ADRs); tasks and progress in
+  GitHub issues.

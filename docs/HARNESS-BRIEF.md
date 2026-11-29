@@ -5,7 +5,7 @@ matter which agent (or human) writes the code. A rule that isn't checked by a to
 
 The Phase 1 lead researches every area below using **current sources and latest stable
 versions** (never from memory), writes the findings to `docs/research/HARNESS.md` (options →
-comparison → recommendation), and records final choices in `docs/DECISIONS.md`.
+comparison → recommendation), and records final choices in `docs/adr/` (ADRs).
 
 Each chosen rule must say **where it is enforced**: editor/Claude hook (instant), git pre-commit
 (fast, staged files), CI (everything, blocks merge). CI is the source of truth.
@@ -60,6 +60,10 @@ Each chosen rule must say **where it is enforced**: editor/Claude hook (instant)
   loopback transport), device-only manual tests (latency, Bluetooth) with a checklist in
   `docs/TESTING.md`.
 - Optional: snapshot/UI tests — decide if worth it at this size.
+- **Pragmatic TDD is decided** (see `AI-WORKFLOW.md` → Testing): research how to make it stick
+  with agents — test-list-in-issue format, a CI check that test count never drops and flags
+  changed/removed assertions, and **mutation testing** for core modules (Pitest for Kotlin,
+  Muter or alternatives for Swift — check maturity and CI cost).
 
 ## 5. Build, dependencies, versions
 
@@ -76,7 +80,12 @@ Each chosen rule must say **where it is enforced**: editor/Claude hook (instant)
 - **GitHub Actions:** Android on Linux runners; iOS on macOS runners. Research **cost on a
   private repo** (macOS minutes multiplier, free-tier limits) and ways to minimise it (path
   filters, caching, running iOS CI only on PRs touching `ios/`).
-- Required status checks + branch protection on `main`.
+- **Branch model is decided** (see `AI-WORKFLOW.md` → Branches and merging): feature → `develop`
+  auto-merge on green CI + clean review; `develop` → `main` needs owner approval. Research and
+  document the exact GitHub rulesets / branch protection and auto-merge settings for both, and
+  whether a GitHub App/token is needed for the lead to enable auto-merge.
+- The full CI gate list in `AI-WORKFLOW.md` → CI is the minimum: design the workflows, required
+  status check names, path filters, caching, nightly jobs, and a flaky-test policy.
 - Secret scanning; no secrets in repo (none should be needed — the app is offline).
 
 ## 7. AI harness (Claude Code)
@@ -105,4 +114,7 @@ Research current Claude Code capabilities (they change fast — read the officia
   each) where **one command runs every gate locally and CI runs the same gates**, all green.
 - Deliberately broken sample (e.g. a layer violation, a lint error) proven to **fail** each gate,
   then removed — evidence the gates actually bite.
-- `docs/DECISIONS.md`, `CLAUDE.md` files, `.claude/` harness, `.github/` workflows + templates.
+- `docs/adr/` (ADRs), `docs/ARCHITECTURE.md`, `CLAUDE.md` files, `.claude/` harness,
+  `.github/` workflows + templates, `develop` branch protection + auto-merge working (proven by
+  one trivial PR that auto-merges), `main` protection requiring owner approval.
+- Docs organised per `AI-WORKFLOW.md` → Where knowledge lives.
