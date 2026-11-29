@@ -16,6 +16,28 @@ iOS ↔ Android is the primary case, not a later phase.
 
 ---
 
+## Status and order of work
+
+**Nothing is built yet.** Work happens strictly in this order — each phase ends at a human gate:
+
+| Phase                        | What                                                                                                                                                        | Output                                                                                                                      | Gate                           |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| **0. Prior art**             | Research every existing app/product that does this                                                                                                          | `docs/research/PRIOR-ART.md` + go / pivot / no-go recommendation                                                            | Owner decides whether to build |
+| **1. Engineering harness**   | Research, decide and set up lint, format, static analysis, architecture rules, folder structure, tests, CI, git hooks, and the AI harness + autonomous loop | `docs/research/HARNESS.md`, `docs/DECISIONS.md`, `CLAUDE.md`, `.claude/`, empty skeleton apps where **every gate is green** | Owner approves the harness     |
+| **2. Prototype**             | iPhone ↔ Android voice + latency measurement                                                                                                                | Working apps, `docs/TESTING.md` results                                                                                     | Owner measures on real devices |
+| **3. Usable**                | UX, 3+ people, battery                                                                                                                                      | —                                                                                                                           | —                              |
+| **4. Smoother connectivity** | Wi-Fi Aware, no hotspot step                                                                                                                                | —                                                                                                                           | —                              |
+
+**No app code before Phase 1 is approved.** The point is that the project never turns into
+spaghetti: rules, structure and automated gates exist before the first feature does, and AI agents
+are held to them mechanically, not by good intentions.
+
+How AI agents work on this repo (Opus lead, Sonnet implementers, issue-driven loop):
+**[`docs/AI-WORKFLOW.md`](docs/AI-WORKFLOW.md)**.
+What the harness must cover: **[`docs/HARNESS-BRIEF.md`](docs/HARNESS-BRIEF.md)**.
+
+---
+
 ## Hard requirements
 
 1. **No internet.** No servers, no accounts, no cellular data. Discovery and audio are fully
@@ -27,6 +49,8 @@ iOS ↔ Android is the primary case, not a later phase.
 5. **No echo, no self-hearing.** A listener never hears their own voice back, and crosstalk (my
    mic picking up my neighbour's real voice and re-sending it) is suppressed.
 6. **Low-friction joining.** One person starts a "table", others join (QR code or nearby list).
+7. **Maintainable by design.** Enforced architecture, style and test gates (Phase 1) — an AI
+   agent must not be able to merge code that breaks them.
 
 ## Non-goals (for now)
 
@@ -34,7 +58,31 @@ iOS ↔ Android is the primary case, not a later phase.
 
 ---
 
-## What we already know (research summary — verify before relying on it)
+## Phase 0 — Prior-art research (do this first)
+
+Before building anything, find out whether this already exists and what we can learn from it.
+Write `docs/research/PRIOR-ART.md` covering:
+
+- **Direct competitors:** apps that link nearby phones/earbuds for live two-way voice offline or
+  locally — e.g. local walkie-talkie / intercom apps, mesh voice apps, "conversation in noisy
+  places" apps, hearing-assist apps with multi-device mics. Search App Store, Google Play, GitHub,
+  Product Hunt, Reddit, Hacker News.
+- **Adjacent products:** Apple Live Listen / Conversation Boost, Auracast-based products, ski and
+  motorcycle intercom apps (phone-based and hardware like mesh intercoms), Zello/Voxer-style PTT,
+  Discord/WhatsApp calls, tour-guide systems, assistive-listening systems.
+- **Open-source projects / libraries** doing offline P2P voice on iOS and/or Android (good for
+  reuse or learning).
+- For each: platforms, **does it work offline**, **iOS ↔ Android?**, two-way or one-way,
+  group size, measured or claimed latency, setup friction, price/business model, review
+  complaints (latency, echo, battery, disconnects), last update date.
+- A comparison table, the gap we would fill (if any), and a clear **recommendation: build /
+  pivot / don't build**, with reasons.
+
+Do not rely on memory — this space changes; cite sources with links and dates.
+
+---
+
+## What we already know (technical research summary — verify before relying on it)
 
 ### Why native, not a web app
 
@@ -58,12 +106,12 @@ path is often slower than iOS's (and AirPods on Android lose Apple-specific opti
 
 ### iPhone ↔ Android transport (no internet) — the core problem
 
-| Option                                      | Status                                                          | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| ------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **A. Local hotspot + UDP**                  | **Recommended for Phase 1** — works today on almost any devices | The Android phone creates a hotspot (`WifiManager.startLocalOnlyHotspot`, Android 8+, needs no SIM/data). It shows a QR code with the Wi-Fi credentials (`WIFI:` format — iPhone Camera can join from it) plus its IP/port. Both phones then exchange UDP datagrams on that LAN. Discovery via mDNS/Bonjour (iOS `NWBrowser` ↔ Android `NsdManager`) or just the IP in the QR. iOS needs the Local Network permission. Bonus: a phone-hosted hotspot is a quiet, dedicated link with a few ms of latency. |
-| B. Wi-Fi Aware (NAN)                        | Investigate                                                     | Supported on many recent Android phones. iOS 26 reportedly added Wi-Fi Aware for third-party apps — **verify availability, region limits and device support**. If it works, it removes the hotspot step. Good Phase 3 upgrade.                                                                                                                                                                                                                                                                            |
-| C. BLE L2CAP channels                       | Fallback only                                                   | Both platforms support it and Opus at ~24 kbps fits, but it shares the 2.4 GHz Bluetooth radio with the earbud audio link (risk of glitches/latency) and has background limits on iOS.                                                                                                                                                                                                                                                                                                                    |
-| iOS-only APIs (MultipeerConnectivity, AWDL) | ❌                                                              | Don't work with Android.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Option                                      | Status                                                          | Notes                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A. Local hotspot + UDP**                  | **Recommended for Phase 2** — works today on almost any devices | The Android phone creates a hotspot (`WifiManager.startLocalOnlyHotspot`, Android 8+, needs no SIM/data). It shows a QR code with the Wi-Fi credentials (`WIFI:` format — iPhone Camera can join from it) plus its IP/port. Both phones then exchange UDP datagrams on that LAN. Discovery via mDNS/Bonjour (iOS `NWBrowser` ↔ Android `NsdManager`) or just the IP in the QR. iOS needs the Local Network permission. |
+| B. Wi-Fi Aware (NAN)                        | Investigate                                                     | Supported on many recent Android phones. iOS 26 reportedly added Wi-Fi Aware for third-party apps — **verify availability, region limits and device support**. If it works, it removes the hotspot step.                                                                                                                                                                                                               |
+| C. BLE L2CAP channels                       | Fallback only                                                   | Both platforms support it and Opus at ~24 kbps fits, but it shares the 2.4 GHz Bluetooth radio with the earbud audio link (risk of glitches/latency) and has background limits on iOS.                                                                                                                                                                                                                                 |
+| iOS-only APIs (MultipeerConnectivity, AWDL) | ❌                                                              | Don't work with Android.                                                                                                                                                                                                                                                                                                                                                                                               |
 
 Bandwidth is trivial: Opus speech at ~24 kbps × up to 5 peers.
 
@@ -81,47 +129,37 @@ Bandwidth is trivial: Opus speech at ~24 kbps × up to 5 peers.
   late audio is useless, no retransmits. Small adaptive jitter buffer + Opus packet-loss
   concealment.
 - **Topology:** full mesh for ≤ 6 peers; each device mixes all incoming streams except its own.
-  (Hotspot host can optionally act as a relay later.)
 
-### Repo layout (proposed)
+### Repo layout (starting proposal — Phase 1 finalises it)
 
 ```
-ios/        SwiftUI app (Xcode project)
-android/    Kotlin app (Android Studio / Gradle, Jetpack Compose)
-docs/       PROTOCOL.md, DECISIONS.md, TESTING.md
+ios/        SwiftUI app
+android/    Kotlin app (Jetpack Compose)
+docs/       PROTOCOL.md, DECISIONS.md, TESTING.md, research/
+.claude/    agents, skills, commands, hooks for the AI loop
+.github/    CI workflows, issue templates
 ```
 
 Shared logic (packet framing, jitter buffer, mixer) is small — implement it natively on each side
-against the same spec and the same test vectors, rather than adding a cross-platform framework.
-(The agent may propose Kotlin Multiplatform for the shared core if it clearly pays off.)
+against the same spec and the same test vectors, rather than adding a cross-platform framework
+(Phase 1 may propose Kotlin Multiplatform for the shared core if it clearly pays off).
 
 ---
 
-## Plan
-
-### Phase 1 — iPhone ↔ Android prototype (prove it works + measure latency)
+## Phase 2 — iPhone ↔ Android prototype (after Phases 0 and 1 are approved)
 
 - Android hosts a local-only hotspot and shows a QR (Wi-Fi + IP/port); the iPhone joins and
-  connects. Also support the reverse later (iPhone personal hotspot needs a cellular plan, so
-  Android-as-host is the default).
+  connects. (iPhone Personal Hotspot needs a cellular plan, so Android-as-host is the default.)
 - Capture earbud mic → Opus → UDP; receive → jitter buffer → decode → play. Both directions.
 - Works in airplane mode (Wi-Fi on) and with the screen locked on both phones.
 - Debug overlay on both: connection state, packet loss, jitter buffer ms, estimated latency.
-- **Latency test mode:** measure mouth-to-ear honestly in both directions (e.g. one phone plays a
-  click into its mic path, the other detects it; or record both ends with a third mic). Document
-  the method in `docs/TESTING.md`.
+- **Latency test mode** that measures mouth-to-ear honestly in both directions; method documented
+  in `docs/TESTING.md`.
 - Exit criteria: ≤ 150 ms each direction with Bluetooth earbuds, no echo, survives 30 min with
   screens locked.
 
-### Phase 2 — Make it usable
-
-- Start/join UI, mute, per-person volume, who's-talking indicator, reconnect on drop.
-- 3+ people (needs more devices or borrowed phones).
-- Battery and thermal check over a 2-hour session.
-
-### Phase 3 — Smoother connectivity
-
-- Wi-Fi Aware on both platforms (no hotspot step) where supported, hotspot as fallback.
+Phase 3: start/join UI, mute, per-person volume, talking indicator, reconnect, 3+ people, 2-hour
+battery/thermal test. Phase 4: Wi-Fi Aware on both platforms where supported, hotspot fallback.
 
 ---
 
@@ -132,52 +170,51 @@ against the same spec and the same test vectors, rather than adding a cross-plat
   install (a free account works for short-term testing).
 - **Android Studio** (latest stable) + **one physical Android phone** (Android 8+; check that it
   supports `LocalOnlyHotspot`).
-- Bluetooth earbuds for both phones (AirPods Pro work on Android too, but without Apple-only
-  features), and ideally wired headphones to isolate network latency from Bluetooth latency.
+- Bluetooth earbuds for both phones, and ideally wired headphones to separate network latency from
+  Bluetooth latency.
+- **Claude Code on the Mac** for the AI loop: iOS builds need macOS. Cloud sessions (Linux) can do
+  research, docs, issues and Android/pure-logic work only.
 
 ---
 
-## 🚀 Starting prompt for the coding agent
+## 🚀 Starting prompt — Session 1 (Phases 0 + 1 research)
 
-Copy this into a new Claude Code session opened on this repo:
+Copy this into a new Claude Code session (Opus) opened on this repo, on your Mac:
 
 ```text
-Read README.md fully — it's the spec and research summary for this project.
+Read README.md, docs/AI-WORKFLOW.md and docs/HARNESS-BRIEF.md fully. You are the LEAD (Opus).
+Follow the roles in docs/AI-WORKFLOW.md: you plan, research, write issues and review; delegate
+parallel research to Sonnet subagents and verify what they bring back.
 
-Goal for this session: Phase 1, the iPhone <-> Android latency prototype. I have ONE iPhone and
-ONE Android phone, so cross-platform must work from the first test.
+Do NOT write any app code in this session.
 
-1. First, verify the research assumptions that may be stale, and write findings to
-   docs/DECISIONS.md:
-   - Local-only hotspot + UDP as the Phase 1 iPhone<->Android transport: current Android
-     LocalOnlyHotspot behaviour/limits, iOS joining a no-internet Wi-Fi network and staying on
-     it, iOS Local Network permission, mDNS discovery vs IP-in-QR.
-   - Whether current iOS really exposes Wi-Fi Aware to third-party apps and whether it can talk
-     to Android Wi-Fi Aware (Phase 3 option).
-   - Best maintained Opus option for Swift (SPM or vendored libopus) and for Android (NDK
-     libopus or a maintained wrapper).
-   - Lowest-latency audio path on each side with Bluetooth earbuds: AVAudioEngine voice
-     processing (iOS); Oboe/AAudio + communication mode + Bluetooth routing + AEC (Android).
-2. Write docs/PROTOCOL.md (versioned UDP packet format, Opus settings, session join/handshake)
-   and propose the architecture for both apps (keep it small and layered: Audio, Codec,
-   Transport, Session/Mixer, UI). Add a CLAUDE.md with conventions for both ios/ and android/.
-   Ask me before big decisions.
-3. Build both apps:
-   - android/: Kotlin + Jetpack Compose. Start a table = start local-only hotspot, show QR with
-     Wi-Fi credentials + IP/port. Foreground service for screen-locked operation.
-   - ios/: SwiftUI. Join a table = scan QR (or join Wi-Fi via Camera, then connect).
-     Background audio mode for screen-locked operation.
-   - Both: mic capture -> Opus -> UDP; receive -> jitter buffer -> decode -> play. Debug
-     overlay (connection, packet loss, jitter buffer ms, estimated latency) and a latency test
-     mode that measures mouth-to-ear in each direction.
-4. Unit-test the pure parts on both sides (packet framing, jitter buffer, mixer) against shared
-   test vectors in docs/. Audio/transport will be verified by me on real devices — tell me
-   exactly what to test, in what order, and what numbers to report back (docs/TESTING.md).
+Step 1 — Phase 0, prior art. Research existing apps/products/open-source projects as described in
+README "Phase 0". Run several researcher subagents in parallel (e.g. App Store/Play apps,
+hardware/adjacent products, open-source/GitHub). Cite sources with links and dates. Write
+docs/research/PRIOR-ART.md with a comparison table and a build / pivot / don't-build
+recommendation. Then STOP and ask me to decide (human gate).
 
-Constraints: no internet at runtime, no servers, no third-party analytics. Latency is the top
-priority; justify every buffer size. I build on my Mac (Xcode + Android Studio) with physical
-devices, so give clear step-by-step run instructions for both.
+Step 2 — only if I say "build": Phase 1 research. Research everything listed in
+docs/HARNESS-BRIEF.md (current best practice, latest stable tool versions — never from memory).
+Write docs/research/HARNESS.md: for each area, the options, a comparison, and your
+recommendation. Then propose:
+  - the folder structure and module boundaries for ios/ and android/,
+  - the exact lint/format/static-analysis/architecture-test tool set and how each is enforced
+    (local hook, CI, Claude hook),
+  - the CLAUDE.md files, .claude/ agents, skills, commands and hooks for the autonomous loop,
+  - the CI pipeline and its cost on a private repo,
+  - the GitHub labels and issue templates the loop uses.
+Ask me about every real fork (AskUserQuestion). STOP for approval before setting anything up.
+
+Step 3 — after I approve: create GitHub issues for the harness setup (per docs/AI-WORKFLOW.md),
+then run the loop to implement them with Sonnet implementers: empty skeleton apps for ios/ and
+android/ where build, lint, format, static analysis, architecture tests, unit tests and CI are all
+green, plus docs/DECISIONS.md recording every decision and why. Finish with the fresh-context
+review and a summary of what to verify on my machine.
 ```
+
+Later sessions (after Phase 1): use the loop prompt in
+[`docs/AI-WORKFLOW.md`](docs/AI-WORKFLOW.md#running-the-loop).
 
 ---
 
@@ -187,3 +224,5 @@ devices, so give clear step-by-step run instructions for both.
 - Is the hotspot + QR step acceptable UX for v1? (Wi-Fi Aware may remove it later.)
 - Push-to-talk option in addition to always-on (saves battery, reduces crosstalk)?
 - Max group size — is 6 enough?
+- How autonomous should the loop be: may the lead merge PRs on green gates, or always wait for
+  the owner?
