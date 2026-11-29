@@ -35,6 +35,9 @@ extensions.configure<KotlinMultiplatformExtension> {
     }
 }
 
+// After the targets exist: the Pitest plugin reads the JVM compilations.
+apply(plugin = "tabletalk.pitest")
+
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
 }

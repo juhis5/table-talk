@@ -112,6 +112,11 @@ class RosterTest {
     }
 
     @Test
+    fun allowsATableWithASingleSeat() {
+        assertEquals(1, Roster(limit = 1).limit)
+    }
+
+    @Test
     fun rejectsALimitBelowOne() {
         assertFailsWith<IllegalArgumentException> { Roster(limit = 0) }
     }

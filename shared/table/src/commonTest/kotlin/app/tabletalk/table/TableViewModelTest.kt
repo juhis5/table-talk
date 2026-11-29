@@ -3,13 +3,10 @@ package app.tabletalk.table
 import app.tabletalk.roster.Participant
 import app.tabletalk.roster.ParticipantId
 import app.tabletalk.roster.Roster
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.setMain
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -24,12 +21,6 @@ class TableViewModelTest {
     }
 
     private val device = FakeDeviceName("Ana's Pixel")
-
-    @BeforeTest
-    fun useTestMainDispatcher() = Dispatchers.setMain(UnconfinedTestDispatcher())
-
-    @AfterTest
-    fun restoreMainDispatcher() = Dispatchers.resetMain()
 
     private fun viewModel(roster: Roster = Roster()) = TableViewModel(device, roster)
 
@@ -79,6 +70,24 @@ class TableViewModelTest {
 
         assertEquals(emptyList(), viewModel.uiState.value.participantNames)
         assertFalse(viewModel.uiState.value.isJoined)
+    }
+
+    @Test
+    fun emitsOneStateForEachChange() =
+        runTest(UnconfinedTestDispatcher()) {
+            val viewModel = viewModel()
+            val emitted = mutableListOf<TableUiState>()
+            backgroundScope.launch { viewModel.uiState.collect { emitted += it } }
+
+            viewModel.join()
+            viewModel.leave()
+
+            assertEquals(listOf(false, true, false), emitted.map { it.isJoined })
+        }
+
+    @Test
+    fun showsTheTitleTable() {
+        assertEquals("Table", viewModel().uiState.value.title)
     }
 
     @Test

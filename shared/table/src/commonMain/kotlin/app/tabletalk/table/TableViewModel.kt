@@ -1,43 +1,42 @@
 package app.tabletalk.table
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import app.tabletalk.roster.JoinResult
 import app.tabletalk.roster.Participant
 import app.tabletalk.roster.ParticipantId
 import app.tabletalk.roster.Roster
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.asStateFlow
 
-/** Joins and leaves the table as this device and exposes the result as [uiState]. */
+/**
+ * Joins and leaves the table as this device and exposes the result as [uiState].
+ *
+ * Actions are called from the UI thread, one at a time.
+ */
 class TableViewModel(
     private val deviceName: DeviceName,
     initialRoster: Roster = Roster(),
 ) : ViewModel() {
-    private val roster = MutableStateFlow(initialRoster)
+    private var roster = initialRoster
+    private val state = MutableStateFlow(initialRoster.toUiState())
 
-    val uiState: StateFlow<TableUiState> =
-        roster
-            .map { it.toUiState() }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, initialRoster.toUiState())
+    val uiState: StateFlow<TableUiState> = state.asStateFlow()
 
     /** Seats this device under its current name; does nothing if it is seated or the table is full. */
     fun join() {
-        roster.update { current ->
-            when (val result = current.join(Participant(LOCAL_ID, deviceName.current()))) {
-                is JoinResult.Joined -> result.roster
-                JoinResult.AlreadyJoined, JoinResult.TableFull -> current
-            }
-        }
+        val result = roster.join(Participant(LOCAL_ID, deviceName.current()))
+        if (result is JoinResult.Joined) show(result.roster)
     }
 
     /** Removes this device from the table. */
     fun leave() {
-        roster.update { it.leave(LOCAL_ID) }
+        show(roster.leave(LOCAL_ID))
+    }
+
+    private fun show(newRoster: Roster) {
+        roster = newRoster
+        state.value = newRoster.toUiState()
     }
 
     private fun Roster.toUiState() =

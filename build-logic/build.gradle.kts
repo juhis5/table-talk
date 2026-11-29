@@ -9,6 +9,5 @@ dependencies {
     implementation(libs.plugin.spotless)
     implementation(libs.plugin.detekt)
     implementation(libs.plugin.kover)
-    implementation(libs.plugin.pitest)
     implementation(libs.plugin.roborazzi)
 }

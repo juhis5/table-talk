@@ -1,6 +1,7 @@
 package app.tabletalk.roster
 
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class ParticipantTest {
@@ -12,5 +13,13 @@ class ParticipantTest {
     @Test
     fun rejectsBlankId() {
         assertFailsWith<IllegalArgumentException> { ParticipantId("") }
+    }
+
+    @Test
+    fun keepsTheIdAndNameItWasGiven() {
+        val participant = Participant(ParticipantId("ana"), "Ana")
+
+        assertEquals("ana", participant.id.value)
+        assertEquals("Ana", participant.name)
     }
 }
