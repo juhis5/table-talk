@@ -19,15 +19,20 @@ dependencies {
     pitestRuntime(library("pitest-junit5"))
 }
 
-// Minimum percentage of mutants the tests must kill; each module sets `extra["mutationThreshold"]`.
-val mutationThreshold = provider { extra["mutationThreshold"] as Int }
+// Tests and the classes the compiler generates for inlined flow operators (`map`, `stateIn`): their
+// mutants (removed coroutine bookkeeping calls) can't be told apart by any behaviour test.
+val excludedClasses = "*Test,*Test\$*,*\$special\$*"
+
+/** Minimum percentage of mutants the tests must kill. Raise it as tests improve; never lower it. */
+val mutationThreshold = 90
 
 class PitestArguments(
     @get:Classpath val codeUnderTest: FileCollection,
     @get:Classpath val testRuntime: FileCollection,
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) val sourceDirs: FileCollection,
     @get:Input val packageName: String,
-    @get:Input val threshold: Provider<Int>,
+    @get:Input val excludedClasses: String,
+    @get:Input val threshold: Int,
     @get:OutputDirectory val reportDir: Provider<Directory>,
 ) : CommandLineArgumentProvider {
     override fun asArguments() =
@@ -39,13 +44,13 @@ class PitestArguments(
             "--targetTests",
             "$packageName.*",
             "--excludedClasses",
-            "*Test,*Test\$*",
+            excludedClasses,
             "--sourceDirs",
             sourceDirs.files.joinToString(","),
             "--classPath",
             (codeUnderTest + testRuntime).files.joinToString(","),
             "--mutationThreshold",
-            threshold.get().toString(),
+            threshold.toString(),
             "--outputFormats",
             "HTML,XML",
             "--timestampedReports",
@@ -69,13 +74,13 @@ tasks.register<JavaExec>("pitest") {
     description = "Mutation tests the JVM target; fails below the module's mutationThreshold."
     classpath = pitestRuntime
     mainClass = "org.pitest.mutationtest.commandline.MutationCoverageReport"
-    dependsOn("jvmTestClasses")
     argumentProviders.add(
         PitestArguments(
             codeUnderTest = mainCompilation.output.allOutputs + testCompilation.output.allOutputs,
             testRuntime = requireNotNull(testCompilation.runtimeDependencyFiles),
             sourceDirs = files(mainCompilation.defaultSourceSet.kotlin.sourceDirectories),
             packageName = "app.tabletalk.${project.name}",
+            excludedClasses = excludedClasses,
             threshold = mutationThreshold,
             reportDir = layout.buildDirectory.dir("reports/pitest"),
         ),

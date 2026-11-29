@@ -157,6 +157,11 @@ class ParseTest(unittest.TestCase):
 
         self.assertEqual(parse_project_deps(script), {":shared:roster", ":x"})
 
+    def test_slashes_inside_a_string_are_not_a_comment(self):
+        script = 'val docs = "https://example.com"; implementation(project(":after:url"))\n'
+
+        self.assertEqual(parse_project_deps(script), {":after:url"})
+
     def test_commented_out_dependencies_are_ignored(self):
         self.assertEqual(parse_project_deps('// implementation(project(":gone"))\n'), set())
 

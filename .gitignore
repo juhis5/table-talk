@@ -14,3 +14,4 @@ __pycache__/
 
 # Style Dictionary dependencies; the generated tokens in design/generated are checked in
 design/node_modules/
+.kotlin/

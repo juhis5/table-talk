@@ -30,8 +30,10 @@ Speed and cost both matter, so checks are scoped to the change everywhere **exce
   `:shared:table` and `:android:app`. `:architecture` is added whenever any module is selected, and
   a `design/` change selects `:android:app`, which compiles the generated tokens. Kotlin changes
   that belong to no module (test vectors, an unknown folder) select every module.
-- **Changed files only** for format/lint in the pre-commit hook; architecture tests run whenever
-  any Kotlin module changes (they're cheap and catch cross-module violations).
+- **Staged files only** for format in the pre-commit hook: `scripts/format-staged.sh` formats the
+  staged version of each Kotlin file and writes only that to the index, so unstaged hunks of a
+  partly staged file stay out of the commit. Architecture tests run whenever any Kotlin module
+  changes (they're cheap and catch cross-module violations).
 - **Conservative fallback.** Gradle build or tooling config (`*.gradle.kts`, `gradle/`,
   `build-logic/`, `config/`) runs every Kotlin module and the iOS build; a build script under
   `android/` runs every Kotlin module but not the iOS build. CI workflows, the

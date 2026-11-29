@@ -104,15 +104,20 @@ def select(paths, run_all=False):
     return areas
 
 
+def strip_comments(text):
+    """Removes `//` comments but keeps string literals, which can contain `//` (URLs)."""
+    return re.sub(r'("(?:[^"\\\n]|\\.)*")|//[^\n]*', lambda match: match.group(1) or "", text)
+
+
 def parse_includes(settings_text):
     """Gradle paths from the `include(...)` calls of a settings.gradle.kts."""
-    code = re.sub(r"//.*", "", settings_text)
+    code = strip_comments(settings_text)
     return [path for call in re.findall(r"include\(([^)]*)\)", code) for path in re.findall(r'"(:[^"]+)"', call)]
 
 
 def parse_project_deps(build_script_text):
     """Gradle paths named by `project(":...")` in a build script, ignoring comments."""
-    code = re.sub(r"//.*", "", build_script_text)
+    code = strip_comments(build_script_text)
     return set(re.findall(r'project\("(:[^"]+)"\)', code))
 
 

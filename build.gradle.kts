@@ -4,14 +4,13 @@ plugins {
 }
 
 // The only allowed module edges (ADR 0017). Nothing depends on the app, and shared code never
-// depends on Android modules.
+// depends on Android modules. Add an edge here when a module genuinely needs it.
 moduleGraphAssert {
     // KMP modules declare project dependencies on their commonMain source set, not on `implementation`.
     configurations = setOf("implementation", "api", "commonMainImplementation", "commonMainApi")
     allowed =
         arrayOf(
             ":android:app -> :shared:table",
-            ":android:app -> :shared:roster",
             ":shared:table -> :shared:roster",
         )
 }
