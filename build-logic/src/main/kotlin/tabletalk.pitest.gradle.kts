@@ -8,10 +8,11 @@ plugins {
     id("org.jetbrains.kotlin.multiplatform")
 }
 
-val pitestRuntime by configurations.creating {
-    isCanBeConsumed = false
-    isCanBeResolved = true
-}
+val pitestRuntime =
+    configurations.create("pitestRuntime") {
+        isCanBeConsumed = false
+        isCanBeResolved = true
+    }
 
 dependencies {
     pitestRuntime(library("pitest-command-line"))
