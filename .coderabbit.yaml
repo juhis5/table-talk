@@ -1,0 +1,25 @@
+# CodeRabbit: external AI PR reviewer (advisory second opinion).
+# See docs/AI-WORKFLOW.md → "External AI PR review" and docs/research/HARNESS.md §6.7.
+language: en-US
+reviews:
+  profile: chill            # advisory; the in-loop reviewer and CI gates are the hard checks
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - develop
+      - main
+  path_instructions:
+    - path: "**/*"
+      instructions: >-
+        Review against the project rules in CLAUDE.md, .claude/skills/, docs/ARCHITECTURE.md and
+        docs/AI-WORKFLOW.md (once they exist). Flag: layer/module boundary violations, platform
+        imports in core modules, allocation/locks/logging on the real-time audio thread, deleted
+        or weakened tests, new lint suppressions, and docs that contradict the code.
+    - path: "docs/**/*.md"
+      instructions: >-
+        Check facts are consistent across docs (one fact, one place), links work, and research
+        claims cite a source and date. No status or progress belongs in markdown files.
