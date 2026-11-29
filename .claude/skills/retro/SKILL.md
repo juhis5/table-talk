@@ -23,9 +23,17 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 - **Test loop**: list every test and check run with its command, duration (from the log's timestamps, or the timing line `just check` prints) and result. Flag full-suite runs when an affected-only check (`just check`, once Phase 1 adds it) was available and would do, re-runs with no file change in between, runs over a few minutes, and checks the change needed that never ran. _Use when_ the session ran tests or checks, or changed files without running the checks they need (that gap is itself the finding).
 - **Information access**: look for opportunities to increase the agent's access to information. Teeing dev server logs, readonly access to third-party services. _Use when_ a crucial piece of information was not available to the agent.
 
-4. Present these candidates to the user, in order of severity, each with one line of evidence from the session (a command, a duration, a count).
+4. Present the candidates on a published Artifact page, so the owner can read the reasoning before choosing; a title alone isn't enough to judge. Order them by severity and number them. Each finding has a checkbox and four parts, in plain words the owner can follow without looking anything up:
+   - **What happened**, with one line of evidence from the session (a command, a duration, a count, a PR number).
+   - **Why it matters**: what goes wrong next time if nothing changes.
+   - **Proposed fix**: the check, rule or doc change, and any owner step it needs.
+   - **Effort**: tiny, small or medium, and whether the owner has to do anything.
 
-5. Ask which candidates to file. File only those, one Backlog issue each in Linear team `TAB`, labelled `type:harness` and `needs-owner`, naming the session and the evidence (how: [docs/agents/issue-tracker.md](../../../docs/agents/issue-tracker.md); wording: [docs/LINEAR-ISSUES.md](../../../docs/LINEAR-ISSUES.md)), with a comment stating the owner question, as `needs-owner` requires ([docs/workflow/issues.md](../../../docs/workflow/issues.md)). Leave the fixes to those issues; this session changes no files.
+   Pre-tick the checkboxes for the ones you recommend.
+
+   Give the page the `db` capability and a send button that saves the ticked numbers as `{"picks": [1, 3]}` to collection `retro`, doc `picks`. If saving fails, the page shows the numbers so the owner can reply with them. Send the link, ask the owner to send their picks, and end your turn.
+
+5. When the owner says they've sent, read collection `retro`, doc `picks` with `ArtifactData` `get`, or use the numbers they replied with. File only those, one Backlog issue each in Linear team `TAB`, labelled `type:harness` and `needs-owner`, naming the session and the evidence (how: [docs/agents/issue-tracker.md](../../../docs/agents/issue-tracker.md); wording: [docs/LINEAR-ISSUES.md](../../../docs/LINEAR-ISSUES.md)), with a comment stating the owner question, as `needs-owner` requires ([docs/workflow/issues.md](../../../docs/workflow/issues.md)). Leave the fixes to those issues; this session changes no files.
 
 ## Reference
 

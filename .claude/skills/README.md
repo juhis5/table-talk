@@ -55,7 +55,10 @@ short. Bodies load only when a skill runs.
 - `retro`: a Test loop category (test durations, affected vs full runs,
   pointless re-runs), files the findings the user picks as `TAB` issues
   (`type:harness`, `needs-owner`) instead of only reporting, and points at
-  `docs/REVIEW-CHECKLIST.md` instead of `CODING_STANDARDS.md`.
+  `docs/REVIEW-CHECKLIST.md` instead of `CODING_STANDARDS.md`. It publishes
+  the findings as an Artifact page with an explanation and a checkbox for
+  each, saves the owner's picks to the page's db, and files only those
+  (TAB-23).
 - From cubic review on PR #4: fixed examples and commands (`tdd` mocks and
   `fetch` body, `git log --name-only`, the Mermaid leak edge, untracked files
   in `code-review`), Mermaid `securityLevel: "strict"`, conditional glossary
