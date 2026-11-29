@@ -223,7 +223,8 @@ docs/AI-WORKFLOW.md):
     fresh-context review + all AI-review comments addressed); a release is a tag I create.
     Never push directly to `main`.
   - Pragmatic TDD: strict test-first for pure logic, shared test vectors on both platforms,
-    tests may not be deleted/weakened, mutation testing on core modules.
+    tests may not be weakened or deleted (except redundant ones the lead prunes after review),
+    mutation testing on core modules.
   - Knowledge: durable knowledge in repo (short CLAUDE.md, skills, ARCHITECTURE.md, PROTOCOL.md,
     TESTING.md, ADRs in docs/adr/); tasks/progress/discussion only in Linear issues (team TAB) and GitHub PRs.
   - CI in two tiers: `check` = affected-only (local hooks, agents, feature PRs), `check --all` =
