@@ -1,4 +1,4 @@
-# The only CI workflow (ADR 0013). `changes` decides which jobs run; `gate` is the only
+# The CI workflow (ADRs 0013 and 0019). `changes` decides which jobs run; `gate` is its one
 # required check, so jobs skipped for an unaffected area don't block the merge.
 name: CI
 

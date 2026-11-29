@@ -1,3 +1,7 @@
+---
+status: superseded by ADR-0019
+---
+
 # One CI workflow, one required check
 
 CI is a single workflow. A `changes` job decides which jobs run, and an always-running `gate` job
