@@ -77,9 +77,21 @@ Each chosen rule must say **where it is enforced**: editor/Claude hook (instant)
 
 - Conventional Commits + commitlint, branch naming, PR template.
 - Git hooks manager (lefthook vs pre-commit vs husky) — must run Swift and Kotlin tools.
-- **GitHub Actions:** Android on Linux runners; iOS on macOS runners. Research **cost on a
-  private repo** (macOS minutes multiplier, free-tier limits) and ways to minimise it (path
-  filters, caching, running iOS CI only on PRs touching `ios/`).
+- **GitHub Actions, designed to be cheap** (hard requirement — see `AI-WORKFLOW.md` → CI must be
+  cheap). Research with current sources:
+  - Current private-repo free quota, macOS vs Linux minute multipliers, cache storage limits,
+    self-hosted runner pricing/terms; set spending limit to $0.
+  - Change detection (e.g. path filters) + the aggregate required "gate" job pattern.
+  - Affected-module testing: Gradle (build cache, configuration cache, affected-module plugins),
+    Swift packages (test only changed + dependents).
+  - What Swift can run on Linux (pure packages, SwiftLint, SwiftFormat) to keep macOS minutes
+    near zero; whether the module layout (§1) should be designed for this.
+  - Caching recipes and cache-key strategy for Gradle, SPM/build products, tool binaries,
+    prebuilt libopus; how to measure hit rates.
+  - Hosted macOS vs self-hosted runner on the owner's Mac (trade-offs, security for a private
+    repo).
+  - Deliver: the workflow design, an estimated minutes-per-PR table (docs / Android / iOS-logic /
+    iOS-app / both) and monthly estimate vs the free quota, and a usage-report job.
 - **Branch model is decided** (see `AI-WORKFLOW.md` → Branches and merging): feature → `develop`
   auto-merge on green CI + clean review; `develop` → `main` needs owner approval. Research and
   document the exact GitHub rulesets / branch protection and auto-merge settings for both, and
@@ -119,6 +131,7 @@ Research current Claude Code capabilities (they change fast — read the officia
 - Deliberately broken sample (e.g. a layer violation, a lint error) proven to **fail** each gate,
   then removed — evidence the gates actually bite.
 - `docs/adr/` (ADRs), `docs/ARCHITECTURE.md`, `CLAUDE.md` files, `.claude/` harness,
-  `.github/` workflows + templates, `develop` branch protection + auto-merge working (proven by
+  `.github/` workflows + templates (with **measured** minutes for a docs-only, an Android-only
+  and an iOS PR, plus cache hit rates on a second run), `develop` branch protection + auto-merge working (proven by
   one trivial PR that auto-merges), `main` protection requiring owner approval.
 - Docs organised per `AI-WORKFLOW.md` → Where knowledge lives.

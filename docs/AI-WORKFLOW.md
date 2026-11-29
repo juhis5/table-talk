@@ -83,9 +83,47 @@ per platform, Phase 1 finalises tools):
 9. **PR hygiene:** Conventional Commit title, linked issue, no new suppressions without the
    `approved-suppression` label (only the owner/lead adds it).
 
-Scheduled (nightly on `develop`): mutation testing, full (non-path-filtered) build, dependency
-update PRs (Renovate/Dependabot). Flaky test policy: a flaky test is quarantined only via an issue
+Scheduled (nightly on `develop`, **only if `develop` changed since the last run**): mutation
+testing, full (non-path-filtered) build, dependency update PRs (Renovate/Dependabot). Flaky test policy: a flaky test is quarantined only via an issue
 with owner approval, never silently retried until green.
+
+### CI must be cheap (hard requirement)
+
+The repo is private, so every minute counts against the free quota, and **macOS minutes cost a
+multiple of Linux minutes**. Design goal: **stay inside the free tier**, with a spending limit of
+$0 so CI can never cost money by accident. Principles (Phase 1 designs and measures them):
+
+1. **Local first.** Agents and git hooks run `check` on the Mac before pushing; CI re-verifies,
+   it isn't where errors are first discovered.
+2. **Run only what the change affects.**
+   - Change detection per platform and per module (`ios/`, `android/`, shared test vectors,
+     docs-only). Docs-only PRs run only markdown checks.
+   - Within a platform, test only **changed modules + their dependents** (Gradle affected-module
+     detection + build cache; Swift: only changed packages and dependents).
+   - One always-running **aggregate "gate" job** is the single required check, so skipped jobs
+     don't block auto-merge.
+3. **Linux for everything possible, macOS only when unavoidable.** Kotlin/Android, all format +
+   lint tools (SwiftLint/SwiftFormat run on Linux too), and **pure-logic Swift packages (no Apple
+   frameworks) build and test on Linux**. macOS runs only the Xcode app build + Apple-framework
+   tests, and only when `ios/` app code changed.
+4. **Aggressive, correct caching.** Gradle (build cache, configuration cache, dependencies,
+   wrapper), SPM / build products, tool binaries (SwiftLint etc.), prebuilt libopus per platform
+   (built once, cached/stored as an artifact, rebuilt only when its version changes). Cache keys
+   from lockfiles/versions; measure hit rates.
+5. **Fail fast and cheap first.** Format + lint (seconds) gate the expensive build/test jobs.
+6. **Never waste a run:** cancel in-progress runs on a new push (`concurrency`), skip drafts,
+   `timeout-minutes` on every job, no Android emulator tests in CI (JVM/Robolectric instead), no
+   scheduled jobs on an unchanged branch.
+7. **Branch "up to date" re-runs:** requiring PRs to be up to date with `develop` re-runs CI
+   every time `develop` moves — Phase 1 weighs that cost vs. risk (or uses a merge queue).
+8. **Count bot costs too:** AI reviewers or actions that consume Actions minutes count against
+   the budget.
+9. **Measure:** a monthly CI-minutes report (Linux vs macOS, per workflow) in a GitHub issue;
+   budget per typical PR set in Phase 1 (e.g. docs PR ≈ 0–1 min, Android-only PR a few Linux
+   minutes, macOS only when iOS app code changed).
+
+Evaluate a **self-hosted runner on the owner's Mac** for iOS jobs (free minutes but the Mac must
+be on, and check GitHub's current self-hosted runner pricing/terms) vs. hosted macOS runners.
 
 ---
 
