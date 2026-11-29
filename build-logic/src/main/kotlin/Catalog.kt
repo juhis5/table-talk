@@ -10,8 +10,6 @@ import org.gradle.kotlin.dsl.getByType
 private val Project.catalog: VersionCatalog
     get() = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
-internal fun Project.library(alias: String): Provider<MinimalExternalModuleDependency> =
-    catalog.findLibrary(alias).get()
+internal fun Project.library(alias: String): Provider<MinimalExternalModuleDependency> = catalog.findLibrary(alias).get()
 
-internal fun Project.version(alias: String): String =
-    catalog.findVersion(alias).get().requiredVersion
+internal fun Project.version(alias: String): String = catalog.findVersion(alias).get().requiredVersion
