@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # One Kotlin codebase with Compose Multiplatform; audio and networking stay native
