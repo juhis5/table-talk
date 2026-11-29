@@ -53,7 +53,7 @@ Never approve one that makes it worse.
 - Comments follow [CODE-COMMENTS.md](CODE-COMMENTS.md): why, not what. No narration, no stale
   comments, no commented-out code, no TODO without a `TAB-` issue.
 - Follows [CODE-STANDARD.md](CODE-STANDARD.md): one job per function, no flag parameters, no
-  `!!` or force unwraps, illegal states unrepresentable.
+  `!!` or force unwraps in production code, illegal states unrepresentable.
 - Matches the style of the surrounding code where the linters don't decide.
 
 ## 6. Docs and decisions

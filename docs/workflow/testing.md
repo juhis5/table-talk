@@ -52,8 +52,8 @@ table above says; don't test a rule again through the UI when a shared test alre
   tests can use JUnit `@ParameterizedTest`, Swift `@Test(arguments:)`. Protocol cases go in the
   shared test vectors.
 - Prefer real objects and small hand-written fakes over mocking libraries.
-- Fast and deterministic: no sleeps, real network or wall clock. Inject time and randomness. A
-  slow unit test is a smell; find out why.
+- Fast and deterministic: no sleeps, outside network or wall clock. Inject time and randomness.
+  Localhost loopback integration tests are fine. A slow unit test is a smell; find out why.
 - Helpers and builders are fine; a test still reads top to bottom without jumping to five files.
 
 **Pruning.** Removing a test is an owner decision, so implementers never delete tests. When a
