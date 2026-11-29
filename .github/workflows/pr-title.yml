@@ -1,0 +1,27 @@
+# Checks the PR title, which becomes the squash commit on main (docs/WRITING.md). It is its own
+# workflow so that title edits re-run it: `edited` would cancel the main CI run every time a bot
+# rewrites the description. `title` is a required check next to `gate` (ADR 0019).
+name: PR title
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: PR title is a Conventional Commit
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: python3 scripts/check_pr_title.py "$TITLE"

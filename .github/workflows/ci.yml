@@ -1,4 +1,4 @@
-# The only CI workflow (ADR 0013). `changes` decides which jobs run; `gate` is the only
+# The CI workflow (ADRs 0013 and 0019). `changes` decides which jobs run; `gate` is its one
 # required check, so jobs skipped for an unaffected area don't block the merge.
 name: CI
 
@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [main]
     # No `edited`: bots rewrite PR descriptions after each push, and every rewrite would cancel
-    # the real run. A title change is checked again on the next push.
+    # the real run. pr-title.yml checks the title, on edits too.
     types: [opened, synchronize, reopened, ready_for_review]
   # Every merge into main runs the full suite (ADR 0016); the owner tags only green commits.
   push:
@@ -49,11 +49,6 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: PR title is a Conventional Commit
-        if: github.event_name == 'pull_request'
-        env:
-          TITLE: ${{ github.event.pull_request.title }}
-        run: python3 scripts/check_pr_title.py "$TITLE"
       - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
       - run: just check-scripts
 

@@ -13,9 +13,9 @@ feature/<issue>-<slug>  ──auto-merge──▶  main  ──owner creates tag
 
 - `main` is the only long-lived branch and the default branch.
 - Ruleset on `main` (owner sets in GitHub Settings → Rules, TAB-16): PR required, required
-  status check `gate`, conversations resolved, no force-push, no deletion, auto-merge allowed,
-  squash merges only, empty bypass list. 0 approvals, because agents use the owner's
-  credentials and the owner can't approve their own PR. "Branch up to date" is not required:
+  status checks `gate` and `title`, conversations resolved, no force-push, no deletion,
+  auto-merge allowed, squash merges only, empty bypass list. 0 approvals, because agents use the
+  owner's credentials and the owner can't approve their own PR. "Branch up to date" is not required:
   without a merge queue it re-runs CI on every open PR (`docs/research/HARNESS.md` §6.3).
 - Agents never create or push tags or GitHub releases. A Claude Code hook (TAB-14) will block
   `git push` of a tag and `gh release create`; scripts and raw API calls aren't covered.

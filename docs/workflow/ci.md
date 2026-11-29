@@ -41,8 +41,8 @@ Speed and cost both matter, so checks are scoped to the change everywhere **exce
 6. **Integration tests** related to the affected modules (codec round-trip, loopback transport).
 7. **Coverage gate** on affected core modules; **test-count / test-weakening check**.
 8. **Secret scanning** always (cheap); dependency/license check when dependencies change.
-9. **PR hygiene** always: Conventional Commit title, linked issue, no new suppressions without
-   the `approved-suppression` label (only the owner/lead adds it).
+9. **PR hygiene** always: Conventional Commit title (`title` check), linked issue, no new
+   suppressions without the `approved-suppression` label (only the owner/lead adds it).
 
 Trade-off accepted: if affected-detection ever misses something, `main` can break, and the full
 run after that merge catches it. Any such miss becomes a bug issue against the
@@ -57,7 +57,9 @@ repo could go private again. Design goal: **stay inside the free tier**, with a 
 $0 so CI can never cost money by accident. Principles (Phase 1 designs and measures them):
 
 1. **Affected-only everywhere except on `main`** (above). One always-running **aggregate
-   "gate" job** is the single required check, so skipped jobs don't block auto-merge.
+   "gate" job** is the required CI check, so skipped jobs don't block auto-merge. The PR title
+   has its own check, `title` (`pr-title.yml`), required once the owner adds it to the `main`
+   ruleset, so a title edit is checked without re-running CI.
 2. **Linux for everything possible, macOS only when unavoidable.** Kotlin/Android, all format +
    lint tools (SwiftLint and swift-format run on Linux too), and **pure-logic Swift packages (no Apple
    frameworks) build and test on Linux**. macOS runs only the Xcode app build + Apple-framework
