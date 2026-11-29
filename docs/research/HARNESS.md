@@ -405,7 +405,10 @@ their own PR. A "1 approval" rule would make `main` unmergeable. Options:
 2. **Separate agent identity (recommended before the first release PR, end of Phase 2):** agents
    use a GitHub App (or a machine-user account) to push and open PRs. Then the owner is a real
    second person, "1 approval from a code owner" (CODEOWNERS `* @juhis5`) works server-side,
-   and the `main` ruleset can deny the App's merges. This is the only option that actually
+   and the `main` ruleset can deny the App's merges. The `main` ruleset must also enable
+   **"Dismiss stale pull request approvals when new commits are pushed"** (and "require approval
+   of the most recent push"), so a commit the agent pushes after the owner's approval is never
+   merged unreviewed. This is the only option that actually
    enforces the owner-only release gate in `docs/AI-WORKFLOW.md`. Costs: creating the App,
    handling its token in the loop on the Mac and in cloud sessions.
 
