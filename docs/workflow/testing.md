@@ -1,6 +1,6 @@
 # Testing: pragmatic TDD
 
-Which code gets strict test-first, which gets fakes or device tests, and the rules that keep agents from weakening tests. Part of the [AI workflow](../AI-WORKFLOW.md).
+Which code gets strict test-first, which gets fakes or device tests, how to keep the suite small and fast, and the rules that keep agents from weakening tests. Part of the [AI workflow](../AI-WORKFLOW.md).
 
 TDD matters **more** with AI agents, not less: a failing test written before the code is a spec
 the implementer can't misread or argue with, and it stops "code that looks right" from merging.
@@ -23,3 +23,44 @@ Rules that keep agents honest:
   tests that execute code but assert nothing.
 - Snapshot tests for each UI: Roborazzi for the Compose screens, SwiftUI snapshot tests on macOS
   CI ([ADR 0017](../adr/0017-shared-logic-native-ui.md)).
+
+## Keeping the suite lean
+
+A test earns its place when it would fail for a bug nobody else's test catches. More tests are
+not better: each one costs run time, upkeep and noise when behaviour changes on purpose. The
+quality signal is the **mutation score** on core modules (Pitest on `main`), not the test count
+or coverage alone.
+
+**Test at the lowest level that can see the behaviour.** Most tests are pure logic in the shared
+`commonTest`, which runs on the JVM in milliseconds and tests the logic both apps share. Platform
+code gets tests only for the logic it adds on top of the shared code. Keep about one snapshot
+test per screen state that matters and one behaviour test per key flow; don't test the same rule
+again through the UI.
+
+**Don't write tests for:**
+
+- Code with no logic: getters, data classes, constants, plain delegation, generated code.
+- The language, the OS or a library (that `List.sorted()` sorts, that `Codable` decodes).
+- Something another test already proves. Before adding a test, look for one that covers the case.
+- Implementation details: private functions, call order, which mock was called. Test what the
+  caller sees, so a refactor doesn't break tests.
+
+**Write them this way:**
+
+- One behaviour per test, named for the behaviour ([CODE-COMMENTS.md](../CODE-COMMENTS.md#tests)).
+- Many inputs for one rule go in one parameterised test (`@ParameterizedTest` in JUnit, Swift
+  Testing `arguments:`), not a copy per input. Protocol cases go in the shared test vectors.
+- Prefer real objects and small hand-written fakes over mocking libraries.
+- Fast and deterministic: no sleeps, real network or wall clock. Inject time and randomness. A
+  unit test that takes over about 100 ms is a smell; find out why.
+- Helpers and builders are fine; a test still reads top to bottom without jumping to five files.
+
+**Pruning.** When a change makes a test redundant (two tests now fail for the same bug, or a
+parameterised test absorbs several), merge or delete it in its own `test:` PR that says which
+remaining test covers each removed case. That PR needs the `approved-test-change` label from the
+owner, because the test-count guard blocks deletions otherwise. Implementers still never delete
+tests inside a feature PR.
+
+**Speed.** `just check` runs only the affected tests; run that, not `--all`, while working
+([CI](ci.md)). The `retro` skill's test-loop check flags slow runs, full runs where an affected
+run would do, and re-runs with no change; it files the findings the owner picks as `TAB` issues.

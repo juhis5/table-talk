@@ -41,6 +41,9 @@ Never approve one that makes it worse.
   checks a mock was called proves little.
 - No existing test deleted, skipped or loosened. A changed assertion needs a reason in the PR.
 - Bug fixes start with a test that reproduces the bug.
+- Is each new test at the lowest level that sees the behaviour, and not a duplicate of an existing
+  one? Trivial tests, a copy per input instead of a parameterised test, and slow or flaky tests
+  get flagged ([testing](workflow/testing.md#keeping-the-suite-lean)).
 
 ## 5. Readability
 
@@ -49,6 +52,8 @@ Never approve one that makes it worse.
 - Names say what things are, with units where they matter (`delayMs`, `sampleRate`).
 - Comments follow [CODE-COMMENTS.md](CODE-COMMENTS.md): why, not what. No narration, no stale
   comments, no commented-out code, no TODO without a `TAB-` issue.
+- Follows [CODE-STANDARD.md](CODE-STANDARD.md): one job per function, no flag parameters, no
+  `!!` or force unwraps, illegal states unrepresentable.
 - Matches the style of the surrounding code where the linters don't decide.
 
 ## 6. Docs and decisions
