@@ -52,6 +52,10 @@ short. Bodies load only when a skill runs.
   [docs/agents/issue-tracker.md](../../docs/agents/issue-tracker.md)
   (Linear, team `TAB`) instead of Matt's `setup-matt-pocock-skills`
   config, which we don't use.
+- `retro`: a Test loop category (test durations, affected vs full runs,
+  pointless re-runs), files the findings the user picks as `TAB` issues
+  (`type:harness`, `needs-owner`) instead of only reporting, and points at
+  `docs/REVIEW-CHECKLIST.md` instead of `CODING_STANDARDS.md`.
 - From cubic review on PR #4: fixed examples and commands (`tdd` mocks and
   `fetch` body, `git log --name-only`, the Mermaid leak edge, untracked files
   in `code-review`), Mermaid `securityLevel: "strict"`, conditional glossary
