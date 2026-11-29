@@ -7,8 +7,8 @@ card table, bar, workshop, concert) **talk to each other through their own noise
 headphones / earbuds** (AirPods Pro etc.) — with **no internet** and **as low latency as the
 hardware allows**.
 
-Each phone captures its owner's voice from the earbud mic, sends it directly to the other phones
-over a local link, and plays everyone else's voice into its owner's earbuds. ANC blocks the room
+Each phone captures its owner's voice from the earbud mic, sends it over a local link to the
+phone hosting the table, which relays it to the others, and plays everyone else's voice into its owner's earbuds. ANC blocks the room
 noise; the app delivers only the voices.
 
 **Cross-platform from day one:** the first test setup is **one iPhone + one Android phone**, so

@@ -41,7 +41,8 @@ replaces the README's full mesh and costs guest-to-guest audio one extra Wi-Fi h
   reconnect over the same transport; falling back to peer-to-peer Wi-Fi also means a new invite.
 - On iOS, Wi-Fi Aware and peer-to-peer Wi-Fi are one Swift adapter with two Network framework
   parameter sets. The app needs the `com.apple.developer.wifi-aware` entitlement, a
-  `WiFiAwareServices` entry and the Local Network permission.
+  `WiFiAwareServices` entry and the Local Network permission. Apple's docs don't say whether
+  the entitlement needs Apple's approval (one library says it does); check before Phase 2.
 - No source publishes latency or jitter for either link, nor how it coexists with Bluetooth
   earbuds. The first Phase 2 device test measures a 10 ms Opus stream over Wi-Fi Aware (realtime
   and bulk) and peer-to-peer Wi-Fi, with AirPods on HFP. If peer-to-peer Wi-Fi is smooth enough,
