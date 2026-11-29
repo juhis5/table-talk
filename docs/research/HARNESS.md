@@ -5,7 +5,7 @@ Research for [`docs/HARNESS-BRIEF.md`](../HARNESS-BRIEF.md), done **2026-11-29**
 Kotlin/Android tooling, and Claude Code mechanics. For each area: options, comparison,
 recommendation, and **where the rule is enforced** (Claude hook, git hook, CI).
 
-**Status: proposal.** Nothing is set up yet. The owner approves (or changes) this, then the
+This document is a proposal. Once the owner approves (or changes) it, the
 choices become ADRs in `docs/adr/` and the setup becomes GitHub issues (README Phase 1, step 3).
 
 ## How to read the evidence
@@ -342,8 +342,10 @@ release tier (base = main): same jobs with full=true, plus release builds, mutat
 - **Gate pattern:** a skipped job counts as passing for a required check, but a workflow skipped
   by `on.paths` never reports and blocks forever [D]. So path filtering happens **inside** the
   workflow (the `changes` job), and only `gate` is required.
-- Every job: `timeout-minutes`, `concurrency: ${{ github.workflow }}-${{ github.ref }}` with
-  cancel-in-progress, skipped on draft PRs. Fail fast: format/lint steps run before builds.
+- `concurrency` is set **once at workflow level** (`group: ${{ github.workflow }}-${{ github.ref }}`,
+  `cancel-in-progress: true`), never per job: a shared job-level group would make sibling jobs
+  cancel each other and starve the `gate`. Every job has `timeout-minutes` and is skipped on
+  draft PRs. Fail fast: format/lint steps run before builds.
 - Caching: Gradle via `gradle/actions/setup-gradle` (dependencies, build cache, configuration
   cache) [U], SwiftPM `.build` keyed on `Package.resolved`, tool binaries keyed on version,
   prebuilt libopus keyed on submodule SHA. A step prints cache hit/miss for the usage report.
@@ -384,9 +386,21 @@ variable, so CI never depends on the Mac being up for anything but iOS app jobs.
 resolution (so unanswered AI-review threads block merge); block force-push and deletion; allow
 auto-merge (repo setting) with **squash only**; 0 approvals required.
 
-**`main`** (ruleset): require PR; 1 approval, from the owner (CODEOWNERS `* @juhis5` + "require
-review from code owners"); required check `gate`; conversation resolution; block force-push and
-deletion. "Only from `develop`/`hotfix/*`" can't be expressed as a ruleset condition [U] → a
+**`main`** (ruleset): require PR; required check `gate`; conversation resolution; block
+force-push and deletion. **Owner approval problem:** the lead acts with the owner's own GitHub
+credentials, so release PRs are authored by the owner, and GitHub never lets an author approve
+their own PR. A "1 approval" rule would make `main` unmergeable. Options:
+
+1. **(Recommended for now) 0 required approvals; the owner's merge is the approval.** Only the
+   owner merges into `main`. Agents are stopped from doing it by Claude permissions
+   (`deny: Bash(gh pr merge*)` for PRs whose base is `main`, enforced by a `PreToolUse` hook
+   that checks the base branch) and by the loop rules. Auto-merge is never enabled on `main`.
+2. **Separate agent identity:** agents use a GitHub App (or a machine-user account) to push and
+   open PRs. Then the owner is a real second person, "1 approval from a code owner"
+   (CODEOWNERS `* @juhis5`) works, and rulesets can also restrict the App. More setup (App
+   creation, token handling in the loop), so a Phase 1 follow-up if option 1 proves too weak.
+
+ "Only from `develop`/`hotfix/*`" can't be expressed as a ruleset condition [U] → a
 `hygiene` step fails PRs to `main` from any other head branch.
 
 Auto-merge is enabled per PR by the lead (`gh pr merge --auto --squash`) after its fresh-context

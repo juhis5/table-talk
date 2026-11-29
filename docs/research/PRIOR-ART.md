@@ -268,7 +268,7 @@ support therefore does not work in practice, at least on the owner's devices. Th
 Per the recommendation in §6 ("if it falls short → build"), the owner decided to **build**,
 positioned on the gap this test exposed: a cross-platform offline link that actually works,
 with measured latency. The iPhone ↔ Android link is now treated as the project's main
-differentiator **and** its biggest technical risk. Phase 1 (engineering harness) starts next.
+differentiator **and** its biggest technical risk.
 
 ## Owner checks before deciding
 
