@@ -46,11 +46,12 @@ features, but keep the roles, gates and rules.
  6. REVIEW   fresh-context reviewer → findings → fixes               │
  7. MERGE    lead enables auto-merge → GitHub merges into develop    │
              when CI is green; issue closes                          │
- 8. DISCOVER anything found along the way becomes a NEW issue —      │
-             never silently fixed in-scope                           │
+ 8. DISCOVER bugs found along the way become NEW issues,             │
+             never silently fixed in-scope; new tools,               │
+             processes or requirements are needs-owner               │
  9. RELEASE  when a milestone is done: release PR develop → main     │
              runs `check --all` + device-test checklist; owner       │
-             approves                                                │
+             merges                                                  │
           └──────────────────────────────────────────────────────────┘
 ```
 
@@ -74,9 +75,9 @@ features, but keep the roles, gates and rules.
 ### Scope stays where the owner put it
 Build what the issue or the owner asked for, nothing more. No new tool, service, dependency,
 process, check, issue or requirement unless the owner asked for it. If you think one is worth
-adding, don't add it to the plan: ask the owner in a `needs-owner` issue or a direct question,
-with its setup and upkeep cost, its benefit, and what happens if we skip it. The same applies
-when a task turns out bigger than its issue says: stop and ask before growing it.
+adding, don't plan it or open a work issue for it. Ask the owner in a `needs-owner` issue or a
+direct question, with its setup and upkeep cost, its benefit, and what happens if we skip it.
+The same applies when a task turns out bigger than its issue says: stop and ask before growing it.
 
 ### Stop conditions (prevent runaway loops)
 - Max N issues per run (default 5) and max 3 fix rounds per PR — then the `blocked` label with a
