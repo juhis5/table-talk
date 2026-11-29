@@ -50,8 +50,9 @@ approval, never silently retried until green.
 
 ## CI must be cheap (hard requirement)
 
-The repo is private, so every minute counts against the free quota, and **macOS minutes cost a
-multiple of Linux minutes**. Design goal: **stay inside the free tier**, with a spending limit of
+The repo is public (owner decision 2026-11-29), so standard GitHub-hosted runners, macOS
+included, are free. Keep CI cheap anyway: **macOS runners are slower and scarcer**, and the
+repo could go private again. Design goal: **stay inside the free tier**, with a spending limit of
 $0 so CI can never cost money by accident. Principles (Phase 1 designs and measures them):
 
 1. **Affected-only everywhere except the release PR** (above). One always-running **aggregate

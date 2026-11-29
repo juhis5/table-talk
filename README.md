@@ -181,6 +181,11 @@ battery/thermal test. Phase 4: Wi-Fi Aware on both platforms where supported, ho
 
 ## 🚀 Starting prompt — Session 1 (Phases 0 + 1 research)
 
+Session 1 ran on 2026-11-29: Phase 0 is done and the Phase 1 research is in
+[`docs/research/HARNESS.md`](docs/research/HARNESS.md), waiting for owner approval. The
+prompt below is kept as the record of what Session 1 was asked to do; where it says "private
+repo", the repo has since been made public. The next session starts at Step 3, after approval.
+
 Copy this into a new Claude Code session (Opus) opened on this repo, on your Mac:
 
 ```text

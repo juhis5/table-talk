@@ -56,6 +56,11 @@ reviews:
         Check facts are consistent across docs (one fact, one place), links work, and research
         claims cite a source and date. No status or progress belongs in markdown files.
 knowledge_base:
+  # "auto" turns Linear off for public repos, so enable it explicitly.
+  linear:
+    usage: enabled
+    team_keys:
+      - "TAB"
   code_guidelines:
     enabled: true
     filePatterns:
@@ -64,3 +69,7 @@ knowledge_base:
       - "docs/LINEAR-ISSUES.md"
       - "docs/CODE-COMMENTS.md"
       - "docs/REVIEW-CHECKLIST.md"
+chat:
+  integrations:
+    linear:
+      usage: enabled
