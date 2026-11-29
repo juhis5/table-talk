@@ -19,7 +19,7 @@ with its evidence level.
 **Limitation:** the research sandbox could not open apps.apple.com, play.google.com or most
 vendor sites directly (the network policy blocked them). Store data such as ratings, prices,
 update dates and review text therefore comes from search summaries. The most important listings
-are in [Owner checks](#owner-checks-before-deciding) for a 10-minute manual look.
+are in [Open facts about other apps](#open-facts-about-other-apps) for a 10-minute manual look.
 
 No product anywhere publishes a **measured** mouth-to-ear latency. All latency figures below are
 vendor claims or general Bluetooth measurements.
