@@ -33,6 +33,7 @@ These are the real forks. Everything else below has a clear recommendation.
 | F3  | **External AI reviewer**                     | **CodeRabbit Free** to start                                                          | $0 and no Actions minutes, but the free tier is summary-only, not line-by-line (§6.6).                                                                 |
 | F4  | **detekt 2.0 alpha vs stable**               | **detekt 2.0.0-alpha, pinned**                                                         | Stable detekt 1.23.8 (Feb 2025) can't parse Kotlin 2.4 well [D]; the alpha can, but may break on upgrade.                                              |
 | F5  | **Reword hard requirement 1 to allow deferred diagnostics** | "Works with no internet; **optional, opt-in** crash/error reports are sent later, when the phone is back online" | Sentry needs the internet, and today's requirement 1 says no servers at all (§10). |
+| F6  | **Owner approval on `main` releases**      | **Separate agent identity (GitHub App) before the first release PR**; until then 0 approvals and the owner merges | `docs/AI-WORKFLOW.md` requires 1 owner approval on `main`, but agents act as the owner, who can't approve their own PR (§6.6). Either set up the App or change that rule. |
 
 Alternatives to F1: make the repo **public** (everything is free, including Actions minutes on
 standard runners), or stay on Free and **merge by hand** (no auto-merge, CI is advisory only).
