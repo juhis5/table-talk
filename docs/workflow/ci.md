@@ -13,7 +13,7 @@ PR**. One entry point, two modes:
 |---|---|
 | **Local** (git hooks + agents before pushing) | `check` (affected-only). Format + lint on changed files in pre-commit (seconds); affected tests before push. |
 | **Feature PR → `develop`** (auto-merge gate) | `check` (affected-only) in CI. |
-| **Release PR `develop` → `main`** (owner approves) | `check --all`: full build of both platforms (debug + release), all tests, all integration tests, mutation testing, full coverage, dependency/license audit. The owner's device-test results are also required here. |
+| **Release PR `develop` → `main`** (owner merges) | `check --all`: full build of both platforms (debug + release), all tests, all integration tests, mutation testing, full coverage, dependency/license audit. The owner's device-test results are also required here. |
 
 ## How "affected" is decided
 

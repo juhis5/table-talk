@@ -19,8 +19,8 @@ feature/<issue>-<slug>  ──auto-merge──▶  develop  ──release PR, ow
     required: without a merge queue it re-runs CI on every open PR (HARNESS.md §6.3).
   - **`main`:** PR required, same required checks, no force-push, no deletion. Rulesets can't
     limit the source branch, so a CI `hygiene` step fails PRs to `main` from anything but
-    `develop`. Owner approval needs agents on their own GitHub identity, because the owner
-    can't approve a PR opened with their own credentials. Until that exists the rule is 0
-    approvals and the owner's merge is the gate ([ADR 0009](../adr/0009-owner-approval-on-main.md)).
+    `develop`. 0 approvals, because agents use the owner's credentials and the owner can't
+    approve their own PR. The owner's merge is the gate, and a Claude Code hook stops agents
+    from merging into `main` ([ADR 0009](../adr/0009-owner-merge-on-main.md)).
 - A broken `develop` is a stop-the-line event: the loop fixes or reverts before anything else.
 - Agents never push directly to `develop` or `main`.
