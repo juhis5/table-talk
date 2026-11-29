@@ -17,6 +17,9 @@ const unsupported = (token, what) => {
   throw new Error(`tokens.json: ${token.path.join(".")} has ${what}, which build.mjs doesn't map to Kotlin and Swift`);
 };
 
+// Own keys only: a plain `table[key]` would accept inherited names such as "constructor".
+const lookup = (table, key) => new Map(Object.entries(table)).get(String(key));
+
 const FONT_FAMILIES = {
   "sans-serif": { kotlin: "FontFamily.SansSerif", swiftDesign: ".default" },
   serif: { kotlin: "FontFamily.Serif", swiftDesign: ".serif" },
@@ -63,8 +66,8 @@ const GENERATORS = {
     for (const field of TYPOGRAPHY_FIELDS) {
       if (!(field in v)) unsupported(token, `no "${field}"`);
     }
-    const family = FONT_FAMILIES[v.fontFamily] ?? unsupported(token, `the fontFamily "${v.fontFamily}"`);
-    const weight = FONT_WEIGHTS[v.fontWeight] ?? unsupported(token, `the fontWeight "${v.fontWeight}"`);
+    const family = lookup(FONT_FAMILIES, v.fontFamily) ?? unsupported(token, `the fontFamily "${v.fontFamily}"`);
+    const weight = lookup(FONT_WEIGHTS, v.fontWeight) ?? unsupported(token, `the fontWeight "${v.fontWeight}"`);
     const name = camel(token.path);
     return {
       kotlin: [
@@ -85,7 +88,7 @@ const GENERATORS = {
 
 const generate = (dictionary, platform) =>
   dictionary.allTokens.flatMap((token) => {
-    const generator = GENERATORS[token.$type] ?? unsupported(token, `the type "${token.$type}"`);
+    const generator = lookup(GENERATORS, token.$type) ?? unsupported(token, `the type "${token.$type}"`);
     return generator(token)[platform].map((line) => `    ${line}`);
   });
 
