@@ -92,7 +92,9 @@ Do not rely on memory — this space changes; cite sources with links and dates.
 ### Why native, not a web app
 
 Browsers can't do offline phone-to-phone audio without a signalling server, and iOS Safari stops
-mic capture when the screen locks. This must be native: **Swift (iOS) + Kotlin (Android)**.
+mic capture when the screen locks. So the app is native: one Kotlin codebase with Compose
+Multiplatform for logic and UI, and platform code (Swift on iOS, Kotlin/C++ on Android) for audio
+and networking. See [ADR 0014](docs/adr/0014-compose-multiplatform.md).
 
 ### Latency budget (Bluetooth earbuds, estimates — measure them)
 
@@ -138,16 +140,17 @@ Bandwidth is trivial: Opus speech at ~24 kbps × up to 5 peers.
 ### Repo layout (starting proposal — Phase 1 finalises it)
 
 ```
-ios/        SwiftUI app
-android/    Kotlin app (Jetpack Compose)
+shared/     Kotlin Multiplatform: protocol, jitter buffer, mixer, session, Compose UI
+android/    thin Android app + Android audio/hotspot adapters
+ios/        thin iOS app + Swift audio/network adapters
 docs/       ARCHITECTURE.md, PROTOCOL.md, TESTING.md, adr/, research/, test-vectors/
 .claude/    agents, skills, commands, hooks for the AI loop
 .github/    CI workflows, issue templates
 ```
 
-Shared logic (packet framing, jitter buffer, mixer) is small — implement it natively on each side
-against the same spec and the same test vectors, rather than adding a cross-platform framework
-(Phase 1 may propose Kotlin Multiplatform for the shared core if it clearly pays off).
+Shared logic (packet framing, jitter buffer, mixer, session) and the UI are written once in
+Kotlin and compiled for both platforms, so the two apps can't disagree on the wire protocol
+([ADR 0014](docs/adr/0014-compose-multiplatform.md)).
 
 ---
 
