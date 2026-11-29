@@ -119,7 +119,7 @@ User invokes with a loose idea.
 
 User invokes with a map (URL or number). A ticket is **optional**: without one, you pick the next decision, not the user.
 
-1. Load the **map**: the low-res view, not every ticket body. If a closed child ticket is linked from neither Decisions-so-far nor Out of scope, add its pointer to Decisions-so-far first.
+1. Load the **map**: the low-res view, not every ticket body. If a child ticket closed as Done (out-of-scope tickets close as Canceled) has no pointer in Decisions-so-far, add it first.
 2. Choose the ticket. If the user named one, use it, unless it has an open blocker or an assignee; then say so and stop. Otherwise take the first frontier ticket in order. **Claim it**: assign it to yourself before any work.
 3. Resolve it as the type its `wayfinder:<type>` label names (see [Ticket Types](#ticket-types)). Read the label, not just the body: the body never states the type. **Zoom as needed**: fetch the full body of any related or closed ticket on demand; call the Skill tool for whichever skills the `## Notes` block names. If in doubt, call the Skill tool twice, for "grilling" and "domain-modeling".
 4. Record the resolution: post the answer as a **resolution comment**, **close** the issue, and **append a context pointer** to the map's Decisions-so-far.
