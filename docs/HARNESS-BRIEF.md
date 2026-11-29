@@ -86,6 +86,10 @@ Each chosen rule must say **where it is enforced**: editor/Claude hook (instant)
   whether a GitHub App/token is needed for the lead to enable auto-merge.
 - The full CI gate list in `AI-WORKFLOW.md` → CI is the minimum: design the workflows, required
   status check names, path filters, caching, nightly jobs, and a flaky-test policy.
+- **External AI PR reviewer** (see `AI-WORKFLOW.md` → External AI PR review): compare current
+  options for a **private repo** — free-tier limits, price, config against repo rules, Actions
+  minutes consumed, data/privacy terms — and recommend one. Verify pricing on vendor sites; it
+  changes often.
 - Secret scanning; no secrets in repo (none should be needed — the app is offline).
 
 ## 7. AI harness (Claude Code)
