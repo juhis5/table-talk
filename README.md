@@ -129,7 +129,9 @@ path is often slower than iOS's (and AirPods on Android lose Apple-specific opti
 Tables of only iPhones have no Android to host, so an iPhone hosts them over Wi-Fi Aware, with
 Apple peer-to-peer Wi-Fi as the fallback ([ADR 0018](docs/adr/0018-iphone-only-tables-over-wifi-aware.md)).
 
-Bandwidth is trivial: Opus speech at ~24 kbps × up to 5 peers.
+Bandwidth is trivial: Opus speech at ~24 kbps per stream. In the star, the host of a 6-phone
+table receives 5 streams and sends each guest the other 5, about 25 × 24 kbps ≈ 0.6 Mbps out
+before packet overhead.
 
 ### Audio stack
 

@@ -35,6 +35,10 @@ replaces the README's full mesh and costs guest-to-guest audio one extra Wi-Fi h
 - Either platform can host. The shared transport interface splits hosting from joining, the
   invite (QR) names its transport, and a join can wait on the user while the system shows the
   Wi-Fi Aware pairing sheet.
+- The transport is chosen when the table starts and doesn't change during it. An Android phone
+  can't join an iPhone-hosted table, so that table has to restart with the Android
+  phone hosting, and the guests rejoin from its new QR. If Wi-Fi Aware fails mid-session, guests
+  reconnect over the same transport; falling back to peer-to-peer Wi-Fi also means a new invite.
 - On iOS, Wi-Fi Aware and peer-to-peer Wi-Fi are one Swift adapter with two Network framework
   parameter sets. The app needs the `com.apple.developer.wifi-aware` entitlement, a
   `WiFiAwareServices` entry and the Local Network permission.
