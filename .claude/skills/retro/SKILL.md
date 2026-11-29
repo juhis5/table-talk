@@ -33,7 +33,7 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 
    Give the page the `db` capability and a send button that saves the ticked numbers as `{"picks": [1, 3]}` to collection `retro`, doc `picks`. If saving fails, the page shows the numbers so the owner can reply with them. Send the link, ask the owner to send their picks, and end your turn.
 
-5. When the owner says they've sent, read collection `retro`, doc `picks` with `ArtifactData` `get`, or use the numbers they replied with. File only those, one Backlog issue each in Linear team `TAB`, labelled `type:harness` and `needs-owner`, naming the session and the evidence (how: [docs/agents/issue-tracker.md](../../../docs/agents/issue-tracker.md); wording: [docs/LINEAR-ISSUES.md](../../../docs/LINEAR-ISSUES.md)), with a comment stating the owner question, as `needs-owner` requires ([docs/workflow/issues.md](../../../docs/workflow/issues.md)). Leave the fixes to those issues; this session changes no files.
+5. If the owner replied with numbers, use those. Otherwise, once they say they've sent, read collection `retro`, doc `picks` with `ArtifactData` `get`. File only those, one Backlog issue each in Linear team `TAB`, labelled `type:harness` and `needs-owner`, naming the session and the evidence (how: [docs/agents/issue-tracker.md](../../../docs/agents/issue-tracker.md); wording: [docs/LINEAR-ISSUES.md](../../../docs/LINEAR-ISSUES.md)), with a comment stating the owner question, as `needs-owner` requires ([docs/workflow/issues.md](../../../docs/workflow/issues.md)). Leave the fixes to those issues; this session changes no files.
 
 ## Reference
 
