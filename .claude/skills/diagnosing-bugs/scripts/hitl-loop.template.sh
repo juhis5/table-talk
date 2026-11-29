@@ -12,8 +12,9 @@
 #
 # At the end, captured values are printed as KEY=VALUE for the agent to parse.
 #
-# `capture` prints its value back to the terminal, where the agent reads it,
-# so capture observations, and leave signing in to the user as a `step`.
+# Typed input is echoed, and captured values end up in the agent transcript.
+# Capture observations only: put sign-ins and credentials in a `step`, and ask
+# the user to redact tokens or headers from anything they paste.
 
 set -euo pipefail
 
@@ -35,7 +36,7 @@ step "Open the app at http://localhost:3000 and sign in."
 
 capture ERRORED "Click the 'Export' button. Did it throw an error? (y/n)"
 
-capture ERROR_MSG "Paste the error message (or 'none'):"
+capture ERROR_MSG "Paste the error message, with any tokens removed (or 'none'):"
 
 # --- edit above ---------------------------------------------------------
 

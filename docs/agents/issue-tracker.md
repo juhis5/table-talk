@@ -11,7 +11,8 @@ Issues. Use the Linear MCP tools. How to word titles and descriptions is in
   `includeRelations: true` for blocking edges. Comments come from
   `list_comments`.
 - **List issues:** `list_issues` with `team: "TAB"` and filters (`label`,
-  `state`, `assignee`, `parentId`).
+  `state`, `assignee`, `parentId`). While `hasNextPage` is true, call again
+  with the returned `cursor`.
 - **Sub-issue:** `save_issue` with `parentId: "TAB-<parent>"`.
 - **Blocking:** Linear's native relations. `save_issue` with
   `blockedBy: ["TAB-<n>"]` on the blocked issue. A ticket is unblocked when
@@ -19,7 +20,9 @@ Issues. Use the Linear MCP tools. How to word titles and descriptions is in
 - **Comment:** `save_comment` with `issueId`.
 - **Labels:** `save_issue` with `addLabels` / `removeLabels`. Never pass
   `labels`, which replaces the whole set. If a label doesn't exist yet, create
-  it in the TAB team with `save_issue_label` first.
+  it in the TAB team with `save_issue_label` first. Its `teamId` takes the
+  team's UUID (from `get_team` with `TAB`); without it the label is created
+  workspace-wide.
 - **Close:** post the explanation with `save_comment`, then `save_issue` with
   `state: "Done"` (or `"Canceled"` for out-of-scope work).
 
@@ -42,10 +45,11 @@ Used by `/wayfinder`. The map is one Linear issue; its tickets are sub-issues.
   `wayfinder:<type>` (`research`, `prototype`, `grilling` or `task`).
 - **Blocking:** native `blockedBy` relations, wired in a second pass once
   every ticket has an identifier.
-- **Frontier query:** `list_issues` with `parentId: "<map>"`, keep the ones
-  that are not completed or canceled and have no assignee, then drop any whose
-  `get_issue` (`includeRelations: true`) shows an open blocker. First in map
-  order wins.
+- **Frontier query:** `list_issues` with `parentId: "<map>"`,
+  `assignee: "null"` and `orderBy: "createdAt"`, following the cursor through
+  every page. Keep the ones that are not completed or canceled, then drop any
+  whose `get_issue` (`includeRelations: true`) shows an open blocker. The
+  oldest wins.
 - **Claim:** `save_issue` with `assignee: "me"`, the session's first write.
 - **Resolve:** `save_comment` with the answer, set the state to Done, then
   append a pointer (gist + link) to the map's Decisions so far with a `patch`

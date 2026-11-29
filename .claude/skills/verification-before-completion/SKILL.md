@@ -13,11 +13,11 @@ Evidence comes before the claim. A claim is backed only by a check run in this s
 | Claim | Evidence |
 | --- | --- |
 | Tests pass | Test run that ran the intended tests with 0 failures; name any skipped |
-| Lint is clean | Linter run with 0 errors |
+| Lint is clean | Linter run with 0 errors; name any warnings |
 | It builds | Build command exits 0 |
 | Bug is fixed | The original symptom, re-tested |
 | Regression test works | Seen red without the fix, green with it |
-| Sub-agent finished | The diff, not the agent's report |
+| Sub-agent's work is done | The agent has returned, and the diff shows the work; its report alone is not evidence |
 | Requirements met | Each line of the Linear issue checked off |
 
 "Should", "probably" and "seems to" mark an unverified claim. Run the check, or say once, plainly, what is unverified.

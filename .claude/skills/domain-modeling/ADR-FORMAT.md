@@ -1,6 +1,6 @@
 # ADR Format
 
-ADRs live in `docs/adr/` and use sequential numbering: `0001-slug.md`, `0002-slug.md`, etc.
+ADRs live in `docs/adr/` (in a multi-context repo, system-wide ones at the root and the rest in each context's own `docs/adr/`) and use sequential numbering: `0001-slug.md`, `0002-slug.md`, etc.
 
 Create the `docs/adr/` directory lazily: only when the first ADR is needed.
 
@@ -27,6 +27,8 @@ Only include these when they add genuine value. Most ADRs won't need them.
 Scan `docs/adr/` for the highest existing number and increment by one.
 
 ## When to offer an ADR
+
+This repo records every decision as an ADR ([docs/AI-WORKFLOW.md](../../../docs/AI-WORKFLOW.md)). The test below decides whether a choice that comes up mid-session is a decision worth one.
 
 All three of these must be true:
 

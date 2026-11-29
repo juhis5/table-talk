@@ -52,3 +52,10 @@ short. Bodies load only when a skill runs.
   [docs/agents/issue-tracker.md](../../docs/agents/issue-tracker.md)
   (Linear, team `TAB`) instead of Matt's `setup-matt-pocock-skills`
   config, which we don't use.
+- From cubic review on PR #4: fixed examples and commands (`tdd` mocks and
+  `fetch` body, `git log --name-only`, the Mermaid leak edge, untracked files
+  in `code-review`), Mermaid `securityLevel: "strict"`, conditional glossary
+  reads, a redaction note in the HITL script, ADR paths and this repo's ADR
+  policy in `ADR-FORMAT.md`, `TAB-<n>` in `wayfinder`, a project-routed
+  prototype path, and clearer wording in `writing-for-agents` and
+  `verification-before-completion`.
