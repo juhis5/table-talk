@@ -1,7 +1,7 @@
 # Writing Linear issues
 
 How to write issues and comments in Linear. The general rules in [WRITING.md](WRITING.md) apply
-too.
+too. Statuses and who moves them: [workflow/issues.md](workflow/issues.md).
 
 Issues live in the Linear team **Table Talk** (key `TAB`). Type goes in the label (Bug, Feature,
 Improvement), not the title.

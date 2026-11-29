@@ -36,8 +36,8 @@ features, but keep the roles, gates and rules.
  2. RESEARCH lead spawns researchers for unknowns → docs/research/,  │
              decisions → docs/adr/                                   │
  3. PLAN     lead writes/updates issues (small, independent, with    │
-             test list), status:ready; big/irreversible →            │
-             status:needs-owner                                      │
+             test list), status Todo; big/irreversible → label       │
+             needs-owner                                             │
  4. IMPLEMENT implementers take ready issues, in parallel when they  │
              touch different modules (git worktrees); tests first    │
  5. VERIFY   lead pulls each PR, runs `check` (affected) itself,     │
@@ -65,14 +65,14 @@ features, but keep the roles, gates and rules.
 ### Human gates (the loop STOPS and asks)
 - Phase transitions (README "Status and order of work").
 - **Every `develop` → `main` release.**
-- Any issue labelled `status:needs-owner`: architecture changes, new dependencies, changing a
+- Any issue labelled `needs-owner`: architecture changes, new dependencies, changing a
   lint/architecture/CI rule, protocol changes, anything costing money (CI minutes, accounts).
 - **Device testing:** latency, audio quality, Bluetooth, background behaviour can't be verified
   by agents. The lead writes exact test steps + numbers to report in the issue; the owner runs
   them and comments results.
 
 ### Stop conditions (prevent runaway loops)
-- Max N issues per run (default 5) and max 3 fix rounds per PR — then `status:blocked` with a
+- Max N issues per run (default 5) and max 3 fix rounds per PR — then the `blocked` label with a
   summary and move on.
 - Same gate failing twice for the same reason → stop, write up, ask owner.
 - Never weaken a gate, skip/disable a test, or add a suppression to get green.
