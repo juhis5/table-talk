@@ -15,7 +15,9 @@ The two UIs look the same because both use one set of design tokens (colours, ty
 corner radii) and follow one component spec. The tokens live in `design/tokens.json` in the W3C
 design tokens (DTCG) format, and Style Dictionary generates a Swift file and a Kotlin file from it,
 which SwiftUI and Compose read as their themes. Screens are thin views over the shared view models
-and are built to the component spec doc. The design tool is chosen separately.
+and are built to the component spec doc. Mockups are made in Claude Design, with no Figma; the
+tokens and the spec in the repo stay the source of truth, and the owner approves screens from the
+snapshot images of both apps in each PR.
 
 ## Consequences
 
