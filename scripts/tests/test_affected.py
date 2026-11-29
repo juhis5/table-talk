@@ -165,6 +165,11 @@ class ParseTest(unittest.TestCase):
     def test_commented_out_dependencies_are_ignored(self):
         self.assertEqual(parse_project_deps('// implementation(project(":gone"))\n'), set())
 
+    def test_block_comments_are_ignored(self):
+        script = 'implementation(project(":kept"))\n/* implementation(project(":gone"))\n */\n'
+
+        self.assertEqual(parse_project_deps(script), {":kept"})
+
 
 class RealBuildTest(unittest.TestCase):
     """Reads the repository's own settings and build scripts, so the parsers can't drift from them."""

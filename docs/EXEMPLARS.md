@@ -17,4 +17,4 @@ your task instead of inventing a layout; for agents and contributors starting a 
   `build-logic` and lists dependencies with `project(":...")` paths, which `scripts/affected.py`
   reads to decide what to check.
 
-Each exemplar is checked by `just check`; if a pattern here stops working, fix the exemplar first.
+`just check --all` checks every exemplar (`just check` only the areas a change touches); if a pattern here stops working, fix the exemplar first.

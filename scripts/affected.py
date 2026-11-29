@@ -105,8 +105,8 @@ def select(paths, run_all=False):
 
 
 def strip_comments(text):
-    """Removes `//` comments but keeps string literals, which can contain `//` (URLs)."""
-    return re.sub(r'("(?:[^"\\\n]|\\.)*")|//[^\n]*', lambda match: match.group(1) or "", text)
+    """Removes `//` and `/* */` comments but keeps string literals, which can contain `//` (URLs)."""
+    return re.sub(r'("(?:[^"\\\n]|\\.)*")|//[^\n]*|/\*.*?\*/', lambda match: match.group(1) or "", text, flags=re.S)
 
 
 def parse_includes(settings_text):

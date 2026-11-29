@@ -12,7 +12,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            val viewModel = viewModel { TableViewModel(AndroidDeviceName(contentResolver)) }
+            val viewModel = viewModel { TableViewModel(AndroidDeviceName(applicationContext.contentResolver)) }
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             TableTalkTheme {
                 TableScreen(state, onJoin = viewModel::join, onLeave = viewModel::leave)

@@ -78,7 +78,7 @@ tasks.register<JavaExec>("pitest") {
         PitestArguments(
             codeUnderTest = mainCompilation.output.allOutputs + testCompilation.output.allOutputs,
             testRuntime = requireNotNull(testCompilation.runtimeDependencyFiles),
-            sourceDirs = files(mainCompilation.defaultSourceSet.kotlin.sourceDirectories),
+            sourceDirs = files(mainCompilation.allKotlinSourceSets.map { it.kotlin.sourceDirectories }),
             packageName = "app.tabletalk.${project.name}",
             excludedClasses = excludedClasses,
             threshold = mutationThreshold,

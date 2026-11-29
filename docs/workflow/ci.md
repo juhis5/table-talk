@@ -19,7 +19,7 @@ Speed and cost both matter, so checks are scoped to the change everywhere **exce
 
 - **By file path → area** (layout from ADRs 0014 and 0017): `android/` and `architecture/` →
   Kotlin checks on the JVM; `ios/` → the macOS iOS build; `shared/` → Kotlin and iOS, because
-  shared code compiles into the iOS framework; `design/` → Kotlin, iOS and the `tokens` check
+  shared code compiles into the iOS framework; `design/` (other than markdown) → Kotlin, iOS and the `tokens` check
   (the checked-in Kotlin and Swift themes still match `design/tokens.json`); markdown anywhere
   and `.claude/` → docs checks; `docs/test-vectors/` or `docs/PROTOCOL.md` → the protocol suites
   on both platforms.

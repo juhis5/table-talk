@@ -12,8 +12,8 @@ version arrives with TAB-11.
 - **Data:** `TableUiState` from the shared `TableViewModel`: `title`, `participantNames`,
   `isJoined`, `actionLabel`. State, strings and actions all come from the view model; a screen
   defines no UI strings of its own.
-- **Layout:** title on top in the primary colour, one line per participant in join order, then one
-  button. Everything is separated by `space.md` and padded by `space.md` from the edges.
+- **Layout:** title on top in the primary colour, one line per participant in join order, and one
+  button at the bottom that a long list scrolls above, never pushes off screen. Everything is separated by `space.md` and padded by `space.md` from the edges.
 - **Button:** one button. Its text is `actionLabel` ("Join" when `isJoined` is false, "Leave" when it
   is true) and it calls the view model's `join()` or `leave()` to match. Corner radius
   `radius.md`, primary colour, text in `type.body`.

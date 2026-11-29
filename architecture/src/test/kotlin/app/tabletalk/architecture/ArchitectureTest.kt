@@ -42,7 +42,7 @@ class ArchitectureTest {
     @Test
     fun classesWithTestsEndInTest() {
         sources
-            .classes(includeNested = false)
+            .classes(includeNested = true)
             .filter { cls -> cls.functions().any { fn -> fn.hasAnnotationWithName("Test") } }
             .assertTrue { it.name.endsWith("Test") }
     }

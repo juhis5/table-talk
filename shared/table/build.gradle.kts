@@ -6,7 +6,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(libs.androidx.lifecycle.viewmodel)
-            implementation(project(":shared:roster"))
+            api(project(":shared:roster"))
             api(libs.kotlinx.coroutines.core)
         }
         commonTest.dependencies {

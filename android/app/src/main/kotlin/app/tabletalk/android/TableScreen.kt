@@ -33,13 +33,16 @@ fun TableScreen(
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.primary,
             )
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(Tokens.spaceMd)) {
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(Tokens.spaceMd),
+            ) {
                 items(state.participantNames) { name ->
                     Text(text = name, style = MaterialTheme.typography.bodyLarge)
                 }
             }
             Button(onClick = if (state.isJoined) onLeave else onJoin, shape = MaterialTheme.shapes.medium) {
-                Text(state.actionLabel)
+                Text(state.actionLabel, style = MaterialTheme.typography.bodyLarge)
             }
         }
     }

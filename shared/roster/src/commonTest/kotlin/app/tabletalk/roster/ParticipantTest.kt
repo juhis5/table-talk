@@ -12,7 +12,9 @@ class ParticipantTest {
 
     @Test
     fun rejectsBlankId() {
-        assertFailsWith<IllegalArgumentException> { ParticipantId("") }
+        for (blank in listOf("", "  ")) {
+            assertFailsWith<IllegalArgumentException> { ParticipantId(blank) }
+        }
     }
 
     @Test
