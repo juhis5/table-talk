@@ -45,8 +45,8 @@ Set once by the owner, in Linear: Settings, Teams, Table Talk, Workflow, Pull re
 
 Proposed, Phase 1 finalises: `type:research`, `type:feature`, `type:bug`, `type:chore`,
 `type:harness` · `platform:ios`, `platform:android`, `platform:both` · `size:s|m|l` (anything
-`l` gets split) · `needs-owner` · `blocked` · `approved-suppression`. The team already has Bug,
-Feature and Improvement labels.
+`l` gets split) · `approved-suppression`. Already in Linear: `needs-owner`, `blocked`, Bug, Feature
+and Improvement.
 
 **Every issue the lead writes contains** (wording and template: [`LINEAR-ISSUES.md`](../LINEAR-ISSUES.md)):
 - Goal (one sentence) and why.
