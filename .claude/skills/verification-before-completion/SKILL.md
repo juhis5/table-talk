@@ -12,7 +12,7 @@ Evidence comes before the claim. A claim is backed only by a check run in this s
 
 | Claim | Evidence |
 | --- | --- |
-| Tests pass | Test run with 0 failures |
+| Tests pass | Test run that ran the intended tests with 0 failures; name any skipped |
 | Lint is clean | Linter run with 0 errors |
 | It builds | Build command exits 0 |
 | Bug is fixed | The original symptom, re-tested |

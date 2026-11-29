@@ -44,6 +44,9 @@ short. Bodies load only when a skill runs.
 - `code-review` step 1 also covers uncommitted work, and `codebase-design`
   deletes old tests only once the new ones cover the same behaviour
   (both from CodeRabbit review on PR #4).
+- `wayfinder`: research starts only on unblocked tickets, a named ticket is
+  checked for blockers and assignee, and missing map pointers are restored on
+  load (CodeRabbit review on PR #4).
 - Removed the `agents/` folders (Codex metadata, not used by Claude Code).
 - `code-review` and `wayfinder`: point at
   [docs/agents/issue-tracker.md](../../docs/agents/issue-tracker.md)
