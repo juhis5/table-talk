@@ -241,8 +241,10 @@ lefthook, Claude hooks and CI all call the same recipes, so "green locally" mean
 
 ### Affected detection
 
-`scripts/affected` (small, tested Python or Kotlin script) takes `git diff --name-only
-origin/develop...HEAD` and prints the areas and modules to check:
+`scripts/affected` (small, tested Python or Kotlin script) takes the changed paths and prints
+the areas and modules to check. In CI the paths are `git diff --name-only origin/develop...HEAD`;
+locally they also include uncommitted and untracked files (`git diff --name-only HEAD` plus
+`git ls-files --others --exclude-standard`), so `just check` covers work that isn't committed yet:
 
 1. **Path → area:** `ios/` → iOS, `android/` → Android, `docs/**/*.md` only → docs,
    `docs/test-vectors/**` or `docs/PROTOCOL.md` → protocol suites on **both** platforms.
@@ -324,7 +326,9 @@ Prebuilt libopus per platform is cached in CI keyed on the submodule commit.
 
 ### 6.3 Workflow design
 
-One workflow, `ci.yml`, on `pull_request` (types: opened, synchronize, reopened, ready_for_review)
+One workflow, `ci.yml`, on `pull_request` (types: opened, synchronize, reopened, ready_for_review, edited, labeled, unlabeled; `edited`
+re-runs the PR-title check, `labeled`/`unlabeled` re-run the gate when an approval label such as
+`approved-suppression` changes)
 to `develop` and `main`:
 
 ```
