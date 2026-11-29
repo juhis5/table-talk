@@ -20,12 +20,12 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 - **Global AGENTS.md**: are there any steering instructions that should be moved to coding standards (or automated checks) instead? _Use when_ the AGENTS.md file is particularly large - in the repo OR the user's global scope.
 - **Tool economy**: did the agent make expensive tool calls that could be streamlined? Is there any custom tooling (CLI's, MCP's) that is particularly token-inefficient? _Use when_ the agent made an expensive tool call.
 - **No-ops**: look for instructions in steering files that don't modify the agent's behavior. _Use when_ the steering files are large and unwieldy.
-- **Test loop**: list every test and check run with its command, duration (from the log's timestamps, or the timing line `just check` prints) and result. Flag full-suite runs where affected-only `just check` would do, re-runs with no file change in between, runs over a few minutes, and checks the change needed that never ran. _Use when_ the session ran tests or checks, or changed code without running them (that gap is itself the finding).
+- **Test loop**: list every test and check run with its command, duration (from the log's timestamps, or the timing line `just check` prints) and result. Flag full-suite runs when an affected-only check (`just check`, once Phase 1 adds it) was available and would do, re-runs with no file change in between, runs over a few minutes, and checks the change needed that never ran. _Use when_ the session ran tests or checks, or changed files without running the checks they need (that gap is itself the finding).
 - **Information access**: look for opportunities to increase the agent's access to information. Teeing dev server logs, readonly access to third-party services. _Use when_ a crucial piece of information was not available to the agent.
 
 4. Present these candidates to the user, in order of severity, each with one line of evidence from the session (a command, a duration, a count).
 
-5. Ask which candidates to file. File only those, one Backlog issue each in Linear team `TAB`, labelled `type:harness` and `needs-owner`, naming the session and the evidence (how: [docs/agents/issue-tracker.md](../../../docs/agents/issue-tracker.md); wording: [docs/LINEAR-ISSUES.md](../../../docs/LINEAR-ISSUES.md)). Leave the fixes to those issues; this session changes no files.
+5. Ask which candidates to file. File only those, one Backlog issue each in Linear team `TAB`, labelled `type:harness` and `needs-owner`, naming the session and the evidence (how: [docs/agents/issue-tracker.md](../../../docs/agents/issue-tracker.md); wording: [docs/LINEAR-ISSUES.md](../../../docs/LINEAR-ISSUES.md)), with a comment stating the owner question, as `needs-owner` requires ([docs/workflow/issues.md](../../../docs/workflow/issues.md)). Leave the fixes to those issues; this session changes no files.
 
 ## Reference
 
