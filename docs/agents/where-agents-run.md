@@ -10,7 +10,8 @@ the session, so anything worth keeping is committed and pushed to a branch.
 
 Works there: editing code and docs, Android/Kotlin builds and JVM tests (including
 Robolectric), pure Swift packages that don't import Apple frameworks, format and lint for both
-platforms, `just check` for everything above, research, Linear and GitHub work.
+platforms, research, Linear and GitHub work. Running all of this through `just check` is the
+target; it works once Phase 1 adds the `justfile` and the cloud setup script.
 
 Doesn't work there:
 

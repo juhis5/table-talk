@@ -138,7 +138,9 @@ Most work runs in Claude Code cloud sessions (see
 ### 7. Keep searches lean
 
 Add `permissions.deny` read rules for build output (`build/`, `.build/`, `.gradle/`,
-`DerivedData/`) and vendored libopus sources, so agents don't grep through them. Mark generated
+`DerivedData/`) and vendored libopus sources. These only cover Claude's file tools, not
+`grep -r` in a shell, so also list the same paths in an `.ignore` file (ripgrep, which Claude's
+search uses, honours it) and tell agents to search with `rg`. Mark generated
 files with a header comment and list them in the `PreToolUse` edit block from PR #2.
 
 ### 8. `AGENTS.md`: not now
