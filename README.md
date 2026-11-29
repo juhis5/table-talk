@@ -7,9 +7,9 @@ card table, bar, workshop, concert) **talk to each other through their own noise
 headphones / earbuds** (AirPods Pro etc.) — with **no internet** and **as low latency as the
 hardware allows**.
 
-Each phone captures its owner's voice from the earbud mic, sends it directly to the other phones
-over a local link, and plays everyone else's voice into its owner's earbuds. ANC blocks the room
-noise; the app delivers only the voices.
+Each phone captures its owner's voice from the earbud mic, sends it over a local link to the
+phone hosting the table, which relays it to the others, and plays everyone else's voice into its
+owner's earbuds. ANC blocks the room noise; the app delivers only the voices.
 
 **Cross-platform from day one:** the first test setup is **one iPhone + one Android phone**, so
 iOS ↔ Android is the primary case, not a later phase.
@@ -126,7 +126,12 @@ path is often slower than iOS's (and AirPods on Android lose Apple-specific opti
 | C. BLE L2CAP channels                       | Fallback only                                                   | Both platforms support it and Opus at ~24 kbps fits, but it shares the 2.4 GHz Bluetooth radio with the earbud audio link (risk of glitches/latency) and has background limits on iOS.                                                                                                                                                                                                                                 |
 | iOS-only APIs (MultipeerConnectivity, AWDL) | ❌                                                              | Don't work with Android.                                                                                                                                                                                                                                                                                                                                                                                               |
 
-Bandwidth is trivial: Opus speech at ~24 kbps × up to 5 peers.
+Tables of only iPhones have no Android to host, so an iPhone hosts them over Wi-Fi Aware, with
+Apple peer-to-peer Wi-Fi as the fallback ([ADR 0018](docs/adr/0018-iphone-only-tables-over-wifi-aware.md)).
+
+Bandwidth is trivial: Opus speech at ~24 kbps per stream. In the star, the host of a 6-phone
+table receives 5 streams and sends each guest the other 5, about 25 × 24 kbps ≈ 0.6 Mbps out
+before packet overhead.
 
 ### Audio stack
 
@@ -141,7 +146,8 @@ Bandwidth is trivial: Opus speech at ~24 kbps × up to 5 peers.
   (header: version, sender id, sequence, timestamp; Opus payload). Unreliable datagrams only —
   late audio is useless, no retransmits. Small adaptive jitter buffer + Opus packet-loss
   concealment.
-- **Topology:** full mesh for ≤ 6 peers; each device mixes all incoming streams except its own.
+- **Topology:** a star for ≤ 6 peers. Guests connect only to the host, which forwards their
+  packets unchanged; each device mixes all incoming streams except its own (ADR 0018).
 
 ### Repo layout (starting proposal — Phase 1 finalises it)
 
@@ -177,7 +183,8 @@ shared view models and design tokens ([ADR 0017](docs/adr/0017-shared-logic-nati
   screens locked.
 
 Phase 3: start/join UI, mute, per-person volume, talking indicator, reconnect, 3+ people, 2-hour
-battery/thermal test. Phase 4: Wi-Fi Aware on both platforms where supported, hotspot fallback.
+battery/thermal test. Phase 4: Wi-Fi Aware for mixed iPhone + Android tables
+where supported, hotspot fallback (iPhone-only tables use it from Phase 2, ADR 0018).
 
 ---
 
