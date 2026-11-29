@@ -12,4 +12,5 @@ Read the matching file before you write:
 | Code comments or doc comments | [docs/CODE-COMMENTS.md](docs/CODE-COMMENTS.md) |
 | A review, or a self-review before opening a PR | [docs/REVIEW-CHECKLIST.md](docs/REVIEW-CHECKLIST.md) |
 | A skill under `.claude/skills/`, or a change to one | [.claude/skills/README.md](.claude/skills/README.md) (sources and local changes) |
+| Anything that needs macOS, Xcode, signing or a real device (agents run in the cloud) | [docs/agents/where-agents-run.md](docs/agents/where-agents-run.md) |
 | Any work in the agent loop (roles, definition of done, gates) | [docs/AI-WORKFLOW.md](docs/AI-WORKFLOW.md), which links to the details |
