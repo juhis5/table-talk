@@ -17,14 +17,21 @@ Speed and cost both matter, so checks are scoped to the change everywhere **exce
 
 ## How "affected" is decided
 
-- **By file path → area** (layout from ADRs 0014 and 0017): `android/` → Kotlin checks on the
-  JVM; `ios/` → the macOS iOS build; `shared/` and `design/` → both, because shared code
-  compiles into the iOS framework and the tokens generate both themes; markdown anywhere and
-  `.claude/` → docs checks; `docs/test-vectors/` or `docs/PROTOCOL.md` → the protocol suites on both platforms.
-- **By module graph → tests:** changed module + every module that depends on it (Gradle
-  affected-module detection + build cache).
-- **Changed files only** for format/lint; architecture tests run whenever any Kotlin module
-  changes (they're cheap and catch cross-module violations).
+- **By file path → area** (layout from ADRs 0014 and 0017): `android/` and `architecture/` →
+  Kotlin checks on the JVM; `ios/` → the macOS iOS build; `shared/` → Kotlin and iOS, because
+  shared code compiles into the iOS framework; `design/` → Kotlin, iOS and the `tokens` check
+  (the checked-in Kotlin and Swift themes still match `design/tokens.json`); markdown anywhere
+  and `.claude/` → docs checks; `docs/test-vectors/` or `docs/PROTOCOL.md` → the protocol suites
+  on both platforms.
+- **By module graph → modules:** `affected.py` prints `kotlin_modules`, the Gradle modules to
+  check. Each changed path maps to the module with the longest matching directory (from
+  `settings.gradle.kts`), then every module that depends on it is added, read from the
+  `project(":...")` lines of each `build.gradle.kts`. A roster change selects `:shared:roster`,
+  `:shared:table` and `:android:app`. `:architecture` is added whenever any module is selected, and
+  a `design/` change selects `:android:app`, which compiles the generated tokens. Kotlin changes
+  that belong to no module (test vectors, an unknown folder) select every module.
+- **Changed files only** for format/lint in the pre-commit hook; architecture tests run whenever
+  any Kotlin module changes (they're cheap and catch cross-module violations).
 - **Conservative fallback.** Gradle build or tooling config (`*.gradle.kts`, `gradle/`,
   `build-logic/`, `config/`) runs every Kotlin module and the iOS build; a build script under
   `android/` runs every Kotlin module but not the iOS build. CI workflows, the
