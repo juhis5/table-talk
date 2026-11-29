@@ -11,3 +11,6 @@ local.properties
 __pycache__/
 .idea/
 .DS_Store
+
+# Codacy CLI state, rebuilt by `just codacy`
+.codacy/
