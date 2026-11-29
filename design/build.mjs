@@ -45,7 +45,8 @@ const px = (token, dimension) =>
     ? dimension.value
     : unsupported(token, `the dimension ${JSON.stringify(dimension)} (only { value, unit: "px" })`);
 const hex = (token) => {
-  const { colorSpace, hex: value } = token.$value ?? {};
+  const { colorSpace, hex: value, alpha = 1 } = token.$value ?? {};
+  if (alpha !== 1) unsupported(token, `the alpha ${alpha} (only opaque colours)`);
   return colorSpace === "srgb" && /^#[0-9A-Fa-f]{6}$/.test(value)
     ? value.slice(1)
     : unsupported(token, `the colour ${JSON.stringify(token.$value)} (only sRGB with a #RRGGBB hex)`);
