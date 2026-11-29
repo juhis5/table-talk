@@ -1,3 +1,7 @@
+---
+status: superseded by ADR-0014
+---
+
 # iOS logic lives in Swift packages, the Xcode project stays thin
 
 Reusable iOS code lives in local Swift packages under `ios/Packages/`. `Core` imports no Apple

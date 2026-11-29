@@ -20,7 +20,9 @@ feature/<issue>-<slug>  ──auto-merge──▶  develop  ──release PR, ow
   - **`main`:** PR required, same required checks, no force-push, no deletion. Rulesets can't
     limit the source branch, so a CI `hygiene` step fails PRs to `main` from anything but
     `develop`. 0 approvals, because agents use the owner's credentials and the owner can't
-    approve their own PR. The owner's merge is the gate, and a Claude Code hook (TAB-14) will stop agents
-    from merging into `main` ([ADR 0009](../adr/0009-owner-merge-on-main.md)).
+    approve their own PR. The owner's merge is the gate, and a Claude Code hook (TAB-14) will
+    stop agents from merging into `main` ([ADR 0009](../adr/0009-owner-merge-on-main.md)).
+    Merge commits only: a squashed release would give `main` a commit `develop` lacks, and the
+    next release PR would show old changes again. `develop` takes squash merges.
 - A broken `develop` is a stop-the-line event: the loop fixes or reverts before anything else.
 - Agents never push directly to `develop` or `main`.

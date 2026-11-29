@@ -10,7 +10,8 @@ earlier plan (F6) to add that identity before the first release.
 
 ## Consequences
 
-- Agents never merge into `main`. A Claude Code `PreToolUse` hook will block it (TAB-14); until it
+- Agents never merge into `main`. A Claude Code `PreToolUse` hook will block it (TAB-14), on every
+  path an agent can merge by: `gh` in Bash and the GitHub MCP merge and auto-merge tools. Until it
   lands, the rule alone applies. The hook is a client-side guard, not server-side enforcement.
 - Because the server doesn't enforce the gate, a mistaken agent merge into `main` is possible. If
   one happens, the owner reverts it and the hook gets fixed.
