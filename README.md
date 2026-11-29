@@ -183,8 +183,24 @@ Copy this into a new Claude Code session (Opus) opened on this repo, on your Mac
 
 ```text
 Read README.md, docs/AI-WORKFLOW.md and docs/HARNESS-BRIEF.md fully. You are the LEAD (Opus).
-Follow the roles in docs/AI-WORKFLOW.md: you plan, research, write issues and review; delegate
-parallel research to Sonnet subagents and verify what they bring back.
+Follow docs/AI-WORKFLOW.md: you research, plan, write issues and review; delegate parallel
+research and implementation to Sonnet subagents and verify everything they bring back.
+
+Already decided — don't re-open these, design within them (see README "Decided" and
+docs/AI-WORKFLOW.md):
+  - Branching: feature branches -> PR to `develop` (auto-merge on green CI gate + clean
+    fresh-context review + all AI-review comments addressed); `develop` -> `main` only via a
+    release PR I approve. Never push directly to `develop` or `main`.
+  - Pragmatic TDD: strict test-first for pure logic, shared test vectors on both platforms,
+    tests may not be deleted/weakened, mutation testing on core modules.
+  - Knowledge: durable knowledge in repo (short CLAUDE.md, skills, ARCHITECTURE.md, PROTOCOL.md,
+    TESTING.md, ADRs in docs/adr/); tasks/progress/discussion only in GitHub issues/PRs.
+  - CI in two tiers: `check` = affected-only (local hooks, agents, feature PRs), `check --all` =
+    full suite only on the develop -> main release PR. Conservative fallback to the full platform
+    suite on build/tooling/CI config changes.
+  - CI must stay inside the free GitHub quota on a private repo ($0 spending limit): Linux for
+    everything possible, macOS only when iOS app code is affected, strong caching, fail fast.
+  - An external AI PR reviewer (different vendor) as an advisory second opinion.
 
 Do NOT write any app code in this session.
 
@@ -192,25 +208,35 @@ Step 1 — Phase 0, prior art. Research existing apps/products/open-source proje
 README "Phase 0". Run several researcher subagents in parallel (e.g. App Store/Play apps,
 hardware/adjacent products, open-source/GitHub). Cite sources with links and dates. Write
 docs/research/PRIOR-ART.md with a comparison table and a build / pivot / don't-build
-recommendation. Then STOP and ask me to decide (human gate).
+recommendation. Open it as a PR to `develop`, then STOP and ask me to decide (human gate).
 
-Step 2 — only if I say "build": Phase 1 research. Research everything listed in
-docs/HARNESS-BRIEF.md (current best practice, latest stable tool versions — never from memory).
-Write docs/research/HARNESS.md: for each area, the options, a comparison, and your
-recommendation. Then propose:
-  - the folder structure and module boundaries for ios/ and android/,
-  - the exact lint/format/static-analysis/architecture-test tool set and how each is enforced
-    (local hook, CI, Claude hook),
-  - the CLAUDE.md files, .claude/ agents, skills, commands and hooks for the autonomous loop,
-  - the CI pipeline and its cost on a private repo,
-  - the GitHub labels and issue templates the loop uses.
+Step 2 — only if I say "build": Phase 1 research. Research everything in docs/HARNESS-BRIEF.md
+with current sources and latest stable versions — never from memory. Write
+docs/research/HARNESS.md: for each area the options, a comparison and your recommendation. Then
+propose:
+  - folder structure and enforced module boundaries for ios/ and android/ (designed so pure
+    Swift logic builds/tests on Linux, and the Xcode project doesn't cause merge conflicts),
+  - the exact format/lint/static-analysis/architecture-test tool set and where each is enforced
+    (Claude hook, git hook, CI),
+  - the `check` / `check --all` entry point and the affected-detection rules + fallbacks,
+  - the CI workflows: required aggregate gate job, path/module detection, caching, release-PR
+    full run, estimated minutes per PR type vs the free quota, usage report,
+  - the external AI PR reviewer choice (verified current pricing for a private repo),
+  - the CLAUDE.md files, .claude/ agents (model per role), skills, commands, hooks and
+    permissions for the autonomous loop,
+  - GitHub labels, issue + PR templates, exact branch protection/ruleset settings for `develop`
+    and `main`, and how auto-merge gets enabled.
 Ask me about every real fork (AskUserQuestion). STOP for approval before setting anything up.
 
-Step 3 — after I approve: create GitHub issues for the harness setup (per docs/AI-WORKFLOW.md),
-then run the loop to implement them with Sonnet implementers: empty skeleton apps for ios/ and
-android/ where build, lint, format, static analysis, architecture tests, unit tests and CI are all
-green, plus docs/adr/ (ADRs) recording every decision and why. Finish with the fresh-context
-review and a summary of what to verify on my machine.
+Step 3 — after I approve: write the harness setup as GitHub issues (per docs/AI-WORKFLOW.md, each
+with scope, acceptance criteria and test list), then run the loop with Sonnet implementers to
+deliver everything in docs/HARNESS-BRIEF.md §8: empty skeleton apps for ios/ and android/ where
+`check` and `check --all` are green locally and in CI, proof that each gate fails on a deliberate
+violation, proof that affected-detection runs only what it should, measured CI minutes and cache
+hit rates, docs organised per docs/AI-WORKFLOW.md, and ADRs for every decision. Until CI and
+branch protection exist, I merge PRs manually; give me the exact GitHub settings to apply, then
+prove auto-merge with one trivial PR. Finish with the fresh-context review and a short report:
+what's done, what I must click/verify on GitHub and on my Mac, and open questions.
 ```
 
 Later sessions (after Phase 1): use the loop prompt in
@@ -232,3 +258,6 @@ Later sessions (after Phase 1): use the loop prompt in
 - **Testing:** pragmatic TDD — strict test-first for pure logic, device tests for audio.
 - **Knowledge:** durable knowledge in repo docs (CLAUDE.md, skills, ADRs); tasks and progress in
   GitHub issues.
+- **CI:** affected-only checks locally and on feature PRs; full suite only on the release PR;
+  must stay inside the free GitHub quota.
+- **AI review:** an external AI PR reviewer from a different vendor, advisory.
