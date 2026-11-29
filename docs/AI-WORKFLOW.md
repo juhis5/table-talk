@@ -203,7 +203,7 @@ Rules:
 `status:in-progress`, `status:in-review`, `status:blocked`, `status:needs-owner` ·
 `size:s|m|l` (anything `l` gets split) · `approved-suppression`.
 
-**Every issue the lead writes contains:**
+**Every issue the lead writes contains** (wording and template: [`WRITING.md`](WRITING.md)):
 - Goal (one sentence) and why.
 - Scope: exact files/modules allowed to change. Out of scope.
 - Acceptance criteria (checkable) + **the test cases to write first**.
@@ -244,7 +244,8 @@ Rules:
 - **`check` (affected-only) is green locally and the required CI gate is green.**
 - No deleted/weakened tests; no new suppressions without `approved-suppression`.
 - Docs/ADRs/skills updated if behaviour, a decision or a rule changed.
-- Conventional Commit title; PR links the issue.
+- Conventional Commit title; PR links the issue; commit, PR and issue text follows
+  [`WRITING.md`](WRITING.md).
 
 ### Human gates (the loop STOPS and asks)
 - Phase transitions (README "Status and order of work").

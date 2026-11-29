@@ -6,6 +6,29 @@ reviews:
   request_changes_workflow: false
   high_level_summary: true
   poem: false
+  # Writing rules for PR titles and descriptions: docs/WRITING.md. Warnings only (advisory).
+  pre_merge_checks:
+    title:
+      mode: warning
+      requirements: >-
+        Conventional Commit format "<type>(<scope>): <subject>" with type one of feat, fix, docs,
+        test, refactor, perf, build, ci, chore, revert. Subject in imperative mood, lowercase after
+        the colon, no trailing period, whole title 72 characters or less. No emoji.
+    description:
+      mode: warning
+    custom_checks:
+      - name: "Human-readable writing"
+        mode: warning
+        instructions: >-
+          Check the PR description and the commit messages against docs/WRITING.md. Fail if any
+          of these hold: it opens with filler ("This PR...", "In this commit") instead of the
+          point; it uses hype words (robust, seamless, comprehensive, powerful, leverage, delve,
+          streamline, crucial); it contains emoji; it lists changed files or narrates the diff;
+          it has a bullet list over about seven items or nested bullets; it ends with a summary or
+          sign-off; it keeps empty template sections; it claims tests pass without saying what was
+          run; or it is much longer than about 200 words without need. Pass otherwise. Required
+          tool attribution lines (Co-Authored-By trailers, a one-line "Generated with" footer) are
+          allowed.
   auto_review:
     enabled: true
     drafts: false
@@ -23,3 +46,9 @@ reviews:
       instructions: >-
         Check facts are consistent across docs (one fact, one place), links work, and research
         claims cite a source and date. No status or progress belongs in markdown files.
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "CLAUDE.md"
+      - "docs/WRITING.md"
