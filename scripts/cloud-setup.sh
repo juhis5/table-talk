@@ -24,10 +24,12 @@ cleanup() { for dir in "${tmp_dirs[@]}"; do rm -rf "$dir"; done; }
 trap cleanup EXIT
 new_tmp() { tmp="$(mktemp -d)"; tmp_dirs+=("$tmp"); }
 
-if ! command -v java >/dev/null; then
-  log "no java on PATH: sdkmanager needs a JDK (17 or newer)"
-  exit 1
-fi
+need_java() {
+  if ! command -v java >/dev/null; then
+    log "no java on PATH: sdkmanager needs a JDK (17 or newer)"
+    exit 1
+  fi
+}
 if ! grep -q 'VERSION_ID="24.04"' /etc/os-release 2>/dev/null; then
   log "warning: the Swift download is the Ubuntu 24.04 build; this isn't Ubuntu 24.04"
 fi
@@ -52,6 +54,7 @@ if [ ! -x "$sdkmanager" ] || [ "$(cat "$cmdline_marker" 2>/dev/null)" != "$ANDRO
 fi
 if [ ! -d "$ANDROID_HOME/${ANDROID_PLATFORM//;//}" ] || [ ! -d "$ANDROID_HOME/${ANDROID_BUILD_TOOLS//;//}" ] ||
   [ ! -x "$ANDROID_HOME/platform-tools/adb" ]; then
+  need_java
   log "installing platform-tools, $ANDROID_PLATFORM and $ANDROID_BUILD_TOOLS"
   # No licence step: this sdkmanager build accepts licences itself ("--licenses is no longer
   # needed"), checked with an empty licences directory.

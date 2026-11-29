@@ -8,16 +8,16 @@ steps that can't run there go to the owner's Mac or Linux machine.
 Each session is a fresh Linux container (x86_64) with the repo cloned. It is reclaimed after
 the session, so anything worth keeping is committed and pushed to a branch.
 
-Works there: editing code and docs, Android/Kotlin builds and JVM tests (including
-Robolectric), pure Swift packages that don't import Apple frameworks, format and lint for both
-platforms, research, Linear and GitHub work. Running all of this through `just check` is the
+Works there: editing code and docs, the shared Kotlin code and the Android app built and tested
+on the JVM (including Robolectric), format and lint, research, Linear and GitHub work. The iOS
+targets of the shared code and the iOS app need macOS (ADR 0014). Running all of this through `just check` is the
 target; it works once Phase 1 adds the `justfile`.
 
 The toolchains come from `scripts/cloud-setup.sh`, which the `SessionStart` hook in
 `.claude/settings.json` runs at the start of every cloud session: `just`, the Android SDK and
-Swift for Linux, at the versions pinned in that script. The first run in a fresh container takes
-about 90 seconds in a test session; later runs skip what is installed. Nothing for the owner to set up while the
-environment's network access is Full. On Limited access it also needs `dl.google.com` and
+Swift for Linux, at the versions pinned in that script. The first run in a fresh container took
+about 90 seconds when measured on 2026-11-29; later runs skip what is installed. Nothing for the
+owner to set up while the environment's network access is Full. On Limited access it also needs `dl.google.com` and
 `download.swift.org` allowed, with package managers (PyPI) left on.
 
 Doesn't work there:
