@@ -74,6 +74,8 @@ tokens:
     if [ ! -d design/node_modules ] || [ design/package-lock.json -nt design/node_modules/.package-lock.json ]; then
         npm ci --prefix design --no-audit --no-fund
     fi
+    # Cleared first, so a stray or hand-added file fails the check instead of lingering.
+    rm -rf design/generated
     npm run --prefix design --silent build
 
 # The checked-in design/generated files match what tokens.json generates.

@@ -6,6 +6,6 @@ public enum Tokens {
     public static let colorPrimary = Color(red: 31 / 255, green: 95 / 255, blue: 191 / 255)
     public static let spaceMd: CGFloat = 16
     public static let radiusMd: CGFloat = 12
-    public static let typeBody = Font.system(size: 16, weight: .regular)
+    public static let typeBody = Font.system(size: 16, weight: .regular, design: .default)
     public static let typeBodyLineHeight: CGFloat = 24
 }
