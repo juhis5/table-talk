@@ -172,7 +172,8 @@ shared view models and design tokens ([ADR 0017](docs/adr/0017-shared-logic-nati
 - **Latency test mode** that measures mouth-to-ear honestly in both directions; method documented
   in `docs/TESTING.md`.
 - Exit criteria: ≤ 150 ms each direction with Bluetooth earbuds (or, if the hardware can't reach
-  it, a measured breakdown of where the time goes, per ADR 0015), no echo, survives 30 min with
+  it, a measured breakdown of where the time goes and continued work on the parts we control, per
+  ADR 0015), no echo, survives 30 min with
   screens locked.
 
 Phase 3: start/join UI, mute, per-person volume, talking indicator, reconnect, 3+ people, 2-hour

@@ -16,8 +16,8 @@ sync) without catching anything the gate and the tag don't.
 
 - The human gate moves from merging a release PR to creating the tag. Agents never create or push
   tags or GitHub releases. A Claude Code `PreToolUse` hook will block it (TAB-14): `git push` of a
-  tag and `gh release create`. It is a client-side guard; agents use the owner's credentials, so the
-  server can't tell them apart.
+  tag and `gh release create`. A script or raw API call isn't covered. It is a client-side guard;
+  agents use the owner's credentials, so the server can't tell them apart.
 - The `main` ruleset requires a PR, the `gate` check and resolved conversations, blocks
   force-push and deletion, and has an empty bypass list, so no merge skips CI (TAB-16). It needs
   0 approvals, because the owner can't approve a PR made with their own account.
