@@ -45,7 +45,7 @@ features, but keep the roles, gates and rules.
              sends fixes back to the SAME implementer                │
  6. REVIEW   mandatory: a fresh-context reviewer subagent            │
              checks the diff against the issue before the            │
-             PR leaves draft; findings fixed, then re-review         │
+             PR leaves draft; findings fixed or answered             │
  7. MERGE    lead enables auto-merge → GitHub merges into develop    │
              when CI is green; issue closes                          │
  8. DISCOVER bugs found along the way become NEW issues,             │
