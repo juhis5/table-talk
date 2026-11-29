@@ -41,3 +41,12 @@ Swift on iOS; libopus in C on both.
 - Supersedes the iOS package layout in ADR 0011 (pending PR 6) and changes the Phase 1
   skeleton issues TAB-10 and TAB-11. Swift tooling shrinks to a formatter and linter for the
   thin iOS app and its audio and network adapters.
+
+## Sources (read 2026-11-29)
+
+- Compose Multiplatform 1.8.0, iOS stable:
+  <https://blog.jetbrains.com/kotlin/2025/05/compose-multiplatform-1-8-0-released-compose-multiplatform-for-ios-is-stable-and-production-ready/>
+- Compose Multiplatform 1.11.0: <https://blog.jetbrains.com/kotlin/2026/05/compose-multiplatform-1-11-0>
+- Flutter voice plugins found on pub.dev were early releases, for example
+  <https://pub.dev/packages/flutter_voice_engine> (0.0.1) and
+  <https://pub.dev/packages/flutter_auto_echo_cancellation_websocket> (1.0.0, WebSocket-based).
