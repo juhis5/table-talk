@@ -5,8 +5,9 @@ name: CI
 on:
   pull_request:
     branches: [main]
-    # edited re-runs the PR title check after a title change.
-    types: [opened, synchronize, reopened, ready_for_review, edited]
+    # No `edited`: bots rewrite PR descriptions after each push, and every rewrite would cancel
+    # the real run. A title change is checked again on the next push.
+    types: [opened, synchronize, reopened, ready_for_review]
   # Every merge into main runs the full suite (ADR 0016); the owner tags only green commits.
   push:
     branches: [main]
