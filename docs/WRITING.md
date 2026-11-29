@@ -137,11 +137,17 @@ Issue template (paste into Linear: Settings, Teams, Table Talk, Templates):
 **Tests to write first**
 - <test case> (pure logic only; delete for other work)
 
-**Out of scope**
-- <what not to touch>
+**Scope**
+- May change: <files or modules>
+- Out of scope: <what not to touch>
 
-**Links**
-- <ADR, doc, PR or issue>
+**Read first**
+- <skills, docs, ADRs>
+
+**Blocked by**
+- <TAB-issue, or delete>
+
+Definition of done: docs/AI-WORKFLOW.md, "Definition of done".
 ```
 
 Bug template:

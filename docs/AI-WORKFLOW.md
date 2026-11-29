@@ -15,7 +15,7 @@ features first and adapt the mechanics, but keep the roles, gates and rules.
 | **Lead** | Opus | Researches, plans, writes issues (incl. the test list), assigns implementers, reviews every change, runs gates, keeps docs current, merges into `develop`, reports to owner | Writes feature code itself (small glue/config is fine); merges into `main` |
 | **Researcher** | Sonnet | Answers one focused research question with cited sources, returns a summary | Makes decisions; edits code |
 | **Implementer** | Sonnet | Implements exactly one issue on its own branch, **tests first**, runs all gates, opens a PR to `develop` | Changes scope; edits lint configs/baselines/architecture rules/CI; adds suppressions; deletes or weakens existing tests; touches other issues' files |
-| **Reviewer** | Opus, **fresh context** | Reviews a PR given only the diff + issue + intent, against `review-checklist`; checks the tests first | Sees the lead's plan or conversation (keeps it unbiased) |
+| **Reviewer** | Opus, **fresh context** | Reviews a PR given only the diff + issue + intent, against `review-checklist` ([`REVIEW-CHECKLIST.md`](REVIEW-CHECKLIST.md)); checks the tests first | Sees the lead's plan or conversation (keeps it unbiased) |
 
 ---
 

@@ -14,3 +14,10 @@ follow [docs/WRITING.md](docs/WRITING.md). The short version:
 - Only claim what you checked.
 - PRs use [.github/pull_request_template.md](.github/pull_request_template.md); Linear issues use
   the templates in docs/WRITING.md.
+
+## Code comments and reviews
+
+- Comments and doc comments follow [docs/CODE-COMMENTS.md](docs/CODE-COMMENTS.md): code says what,
+  comments say why. No narration, no restating code, no TODO without a `TAB-` issue.
+- Reviews, including self-review before opening a PR, use
+  [docs/REVIEW-CHECKLIST.md](docs/REVIEW-CHECKLIST.md).
