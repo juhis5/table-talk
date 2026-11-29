@@ -56,10 +56,11 @@ table above says; don't test a rule again through the UI when a shared test alre
   Localhost loopback integration tests are fine. A slow unit test is a smell; find out why.
 - Helpers and builders are fine; a test still reads top to bottom without jumping to five files.
 
-**Pruning.** Removing a test is an owner decision, so implementers never delete tests. When a
-test turns redundant (two tests fail for the same bug, or one case-list test could replace
-several), say so in the PR. The lead may propose the removal in its own `test:` PR that names the
-remaining test covering each removed case; it merges only after the owner approves it.
+**Pruning.** Implementers never delete tests. When a test turns redundant (two tests fail for
+the same bug, or one case-list test could replace several), the implementer says so in the PR.
+The lead may then merge or remove it in its own `test:` PR that names the remaining test covering
+each removed case. The fresh-context reviewer must confirm that coverage before the PR leaves
+draft.
 
 **Speed.** `just check` runs only the affected tests; run that, not `--all`, while working
 ([CI](ci.md)). The `retro` skill's test-loop check flags slow runs, full runs where an affected

@@ -40,6 +40,8 @@ Never approve one that makes it worse.
 - Were tests written for the logic, and would they fail if the code broke? A test that only
   checks a mock was called proves little.
 - No existing test deleted, skipped or loosened. A changed assertion needs a reason in the PR.
+  The exception is a lead's pruning PR: check that each removed case is still covered by the
+  test the PR names.
 - Bug fixes start with a test that reproduces the bug.
 - Is each new test at the lowest level that sees the behaviour, and not a duplicate of an existing
   one? Trivial tests, a copy per input instead of a parameterised test, and slow or flaky tests
