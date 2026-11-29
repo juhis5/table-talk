@@ -47,8 +47,10 @@ What the harness must cover: **[`docs/HARNESS-BRIEF.md`](docs/HARNESS-BRIEF.md)*
    opt-in crash and error reports are sent later, when the phone is back online
    ([ADR 0008](docs/adr/0008-opt-in-deferred-diagnostics.md)).
 2. **iPhone ↔ Android works first.** Every design choice must work across both platforms.
-3. **Low latency.** Target mouth-to-ear **≤ 150 ms with Bluetooth earbuds**, ≤ 60 ms with wired
-   headphones. Every buffer is a deliberate, measured choice.
+3. **Low latency.** As low as the hardware allows. Target mouth-to-ear **≤ 150 ms with Bluetooth
+   earbuds**, ≤ 60 ms with wired headphones, as targets to reach rather than limits to stop at.
+   Every buffer is a deliberate, measured choice
+   ([ADR 0015](docs/adr/0015-latency-as-low-as-possible.md)).
 4. **Works with the screen locked / app in background** for the whole session.
 5. **No echo, no self-hearing.** A listener never hears their own voice back, and crosstalk (my
    mic picking up my neighbour's real voice and re-sending it) is suppressed.
@@ -165,7 +167,8 @@ Kotlin and compiled for both platforms, so the two apps can't disagree on the wi
 - Debug overlay on both: connection state, packet loss, jitter buffer ms, estimated latency.
 - **Latency test mode** that measures mouth-to-ear honestly in both directions; method documented
   in `docs/TESTING.md`.
-- Exit criteria: ≤ 150 ms each direction with Bluetooth earbuds, no echo, survives 30 min with
+- Exit criteria: ≤ 150 ms each direction with Bluetooth earbuds (or, if the hardware can't reach
+  it, a measured breakdown of where the time goes, per ADR 0015), no echo, survives 30 min with
   screens locked.
 
 Phase 3: start/join UI, mute, per-person volume, talking indicator, reconnect, 3+ people, 2-hour
