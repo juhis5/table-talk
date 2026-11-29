@@ -60,7 +60,7 @@ $0 so CI can never cost money by accident. Principles (Phase 1 designs and measu
 2. **Linux for everything possible, macOS only when unavoidable.** Kotlin/Android, all format +
    lint tools (SwiftLint/SwiftFormat run on Linux too), and **pure-logic Swift packages (no Apple
    frameworks) build and test on Linux**. macOS runs only the Xcode app build + Apple-framework
-   tests, and only when iOS app code is affected.
+   tests, and on feature PRs only when iOS app code is affected. The release PR always runs it.
 3. **Aggressive, correct caching.** Gradle (build cache, configuration cache, dependencies,
    wrapper), SPM / build products, tool binaries (SwiftLint etc.), prebuilt libopus per platform
    (built once, cached/stored as an artifact, rebuilt only when its version changes). Cache keys

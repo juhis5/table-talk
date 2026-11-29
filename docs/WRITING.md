@@ -49,7 +49,7 @@ Format: [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). 
 squash-merged, so the PR title becomes the commit on `develop` and must follow this too.
 
 ```text
-<type>(<scope>): <what this commit does>
+<type>[(<scope>)]: <what this commit does>
 
 <optional body: why, in one to three short paragraphs, wrapped at 72>
 

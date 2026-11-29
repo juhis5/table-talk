@@ -45,7 +45,8 @@ Issue template (paste into Linear: Settings, Teams, Table Talk, Templates):
 - <skills, docs, ADRs>
 
 **Blocked by**
-- <TAB-issue, or delete>
+- <TAB-issue, or delete. Also add it as a "blocked by" relation in Linear; the text alone
+  doesn't block anything>
 
 Definition of done: docs/AI-WORKFLOW.md, "Definition of done".
 ```

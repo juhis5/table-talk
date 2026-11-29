@@ -1,8 +1,9 @@
 # Review checklist
 
 What every reviewer looks for on a PR: the owner, the fresh-context Opus reviewer, CodeRabbit and cubic.
-Items are in order of importance, so read top to bottom and stop to send back anything that fails
-early. The structure follows
+Items are in order of importance. Report every finding in one review, blockers first. The
+exception is a wrong scope or design: say so and stop, because line comments on code that will be
+rewritten waste a round. The structure follows
 [Google's code review guide](https://google.github.io/eng-practices/review/reviewer/looking-for.html)
 (read 2026-11-29). The "Agent-written code" section lists failure modes we expect from agents.
 
