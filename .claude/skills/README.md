@@ -7,7 +7,7 @@ version and noting the commit here.
 
 | Source | Commit | Skills |
 | --- | --- | --- |
-| [mattpocock/skills](https://github.com/mattpocock/skills) | `bbadaa6` (2026-11-27) | grill-me, grilling, grill-with-docs, domain-modeling, tdd, codebase-design, diagnosing-bugs, code-review, retro, writing-for-agents, prototype, wayfinder, research |
+| [mattpocock/skills](https://github.com/mattpocock/skills) | `bbadaa6` (2026-11-27) | grill-me, grilling, grill-with-docs, domain-modeling, tdd, codebase-design, diagnosing-bugs, code-review, retro, writing-for-agents, prototype, wayfinder, research, improve-codebase-architecture |
 | [obra/superpowers](https://github.com/obra/superpowers) | `22f0b46` (2026-11-03) | verification-before-completion, receiving-code-review |
 
 Licenses are in [LICENSES/](LICENSES/).
@@ -26,6 +26,9 @@ Licenses are in [LICENSES/](LICENSES/).
 - `prototype` for a throwaway demo of a state machine or UI idea.
 - `/wayfinder` to plan work too big for one session as a map of decision
   tickets in Linear. It uses `research`, `prototype` and `grilling`.
+- `/improve-codebase-architecture` once there is code, to find shallow
+  modules worth deepening. Its HTML report goes to the temp folder, so in a
+  cloud session ask for it to be attached or published.
 
 ## Local changes
 
