@@ -11,3 +11,6 @@ local.properties
 __pycache__/
 .idea/
 .DS_Store
+
+# Style Dictionary dependencies; the generated tokens in design/generated are checked in
+design/node_modules/
