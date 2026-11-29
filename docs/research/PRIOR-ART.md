@@ -258,6 +258,18 @@ Recommended next steps before Phase 1:
    buds. This bends the "no app code before Phase 1" rule, so it is only an option; the
    default is to follow the README order.
 
+## Owner teardown result and decision (2026-11-29)
+
+The owner installed Undertone on an iPhone and an Android phone and tried a mixed room.
+**The phones never connected, and the Android app crashed.** Undertone's iPhone ↔ Android
+support therefore does not work in practice, at least on the owner's devices. The other checks
+(always-on vs PTT, latency, crosstalk, screen-locked behaviour) could not be run.
+
+Per the recommendation in §6 ("if it falls short → build"), the owner decided to **build**,
+positioned on the gap this test exposed: a cross-platform offline link that actually works,
+with measured latency. The iPhone ↔ Android link is now treated as the project's main
+differentiator **and** its biggest technical risk. Phase 1 (engineering harness) starts next.
+
 ## Owner checks before deciding
 
 The research sandbox couldn't open store pages. A quick manual look settles the open facts:

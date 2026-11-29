@@ -18,7 +18,9 @@ iOS ↔ Android is the primary case, not a later phase.
 
 ## Status and order of work
 
-**Nothing is built yet.** Work happens strictly in this order — each phase ends at a human gate:
+**Nothing is built yet.** Phase 0 is done: the owner decided to **build** (see
+[`docs/research/PRIOR-ART.md`](docs/research/PRIOR-ART.md#owner-teardown-result-and-decision-2026-11-29)).
+Phase 1 research is in [`docs/research/HARNESS.md`](docs/research/HARNESS.md). Work happens strictly in this order — each phase ends at a human gate:
 
 | Phase                        | What                                                                                                                                                        | Output                                                                                                                      | Gate                           |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
@@ -253,6 +255,9 @@ Later sessions (after Phase 1): use the loop prompt in
 
 ## Decided
 
+- **Phase 0 outcome: build** (2026-11-29). Undertone, the closest competitor, never connected
+  iPhone ↔ Android in the owner's test and its Android app crashed. A working cross-platform
+  link with measured latency is the gap we fill.
 - **Branching:** feature PRs auto-merge into `develop` on green CI + clean AI review;
   `develop` → `main` requires owner approval. See `docs/AI-WORKFLOW.md`.
 - **Testing:** pragmatic TDD — strict test-first for pure logic, device tests for audio.
