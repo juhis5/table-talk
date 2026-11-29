@@ -74,7 +74,7 @@ $0 so CI can never cost money by accident. Principles (Phase 1 designs and measu
    every time `develop` moves — Phase 1 weighs that cost vs. risk (or uses a merge queue).
 7. **Count bot costs too:** AI reviewers or actions that consume Actions minutes count against
    the budget.
-8. **Measure:** a monthly CI-minutes report (Linux vs macOS, per workflow) in a GitHub issue;
+8. **Measure:** a monthly CI-minutes report (Linux vs macOS, per workflow) in a Linear issue;
    budget per typical PR set in Phase 1 (e.g. docs PR ≈ 0–1 min, Android-only PR a few Linux
    minutes, macOS only when iOS app code changed).
 

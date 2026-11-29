@@ -126,7 +126,7 @@ Research current Claude Code capabilities (they change fast — read the officia
 - Permissions: allowlist for build/test/lint commands so the loop doesn't stall on prompts;
   deny destructive git and edits outside the repo.
 - Headless/autonomous running options (CLI print mode, scheduled runs, GitHub Action) and their
-  limits — see `docs/workflow/running-the-loop.md`.
+  limits — see `workflow/running-the-loop.md`.
 
 ## 8. Deliverable of Phase 1
 

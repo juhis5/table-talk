@@ -14,7 +14,7 @@ Linear has no Blocked status.
 | Backlog | An idea or request, not yet specified | Anyone, on creating it |
 | Todo | Ready to start: meets the template in [LINEAR-ISSUES.md](../LINEAR-ISSUES.md) and has no open blocker | Lead, once the issue is fully written; the owner, for issues they write themselves |
 | In Progress | Someone is working on it | The implementer, on starting: assign yourself and set In Progress. Linear also sets it when a draft PR opens |
-| In Review | A PR is open and waiting for review or CI | Linear, when the PR is opened or marked ready |
+| In Review | A PR is open and waiting for review or CI | Linear, when the PR is opened |
 | Done | The PR is merged into `develop` | Linear, on merge. Work without a PR (research, decisions): the lead, with a closing comment that links the result |
 | Canceled | Won't be done | Lead or owner, with a comment saying why. Agents cancel only issues they created |
 | Duplicate | Same as another issue | Lead, marking which issue it duplicates |

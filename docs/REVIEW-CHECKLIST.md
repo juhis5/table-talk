@@ -19,7 +19,7 @@ Never approve one that makes it worse.
 ## 2. Design
 
 - Does the change belong in this module, and does it respect the layer and module rules in
-  `docs/ARCHITECTURE.md`? No platform imports in core modules.
+  `docs/ARCHITECTURE.md` (created in Phase 1)? No platform imports in core modules.
 - Is it the simplest design that works? No abstractions, options or extension points for needs
   that don't exist yet.
 - Does it reuse what already exists instead of adding a second version of it?
@@ -31,8 +31,8 @@ Never approve one that makes it worse.
 - Concurrency: which thread or actor runs each piece? Shared state protected? Nothing on the
   real-time audio thread that allocates, locks, logs or awaits.
 - Errors: handled where something can be done about them, not swallowed. No empty `catch`.
-- Protocol changes: `docs/PROTOCOL.md` and `docs/test-vectors/` updated, and both platforms pass
-  the vectors.
+- Protocol changes: `docs/PROTOCOL.md` and `docs/test-vectors/` (both created in Phase 1)
+  updated, and both platforms pass the vectors.
 
 ## 4. Tests
 

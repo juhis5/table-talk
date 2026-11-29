@@ -11,8 +11,9 @@ reviews:
     title:
       mode: warning
       requirements: >-
-        Conventional Commit format "<type>(<scope>): <subject>" with type one of feat, fix, docs,
-        test, refactor, perf, build, ci, chore, revert. Subject in imperative mood, lowercase after
+        Conventional Commit format "<type>: <subject>" or "<type>(<scope>): <subject>" (scope is
+        optional), with type one of feat, fix, docs, test, refactor, perf, build, ci, chore,
+        revert. Subject in imperative mood, lowercase after
         the colon, no trailing period, whole title 72 characters or less. No emoji.
     description:
       mode: warning
@@ -22,8 +23,8 @@ reviews:
         instructions: >-
           Check the PR description and the commit messages against docs/WRITING.md. Fail if any
           of these hold: it opens with filler ("This PR...", "In this commit") instead of the
-          point; it uses hype words (robust, seamless, comprehensive, powerful, leverage, delve,
-          streamline, crucial); it contains emoji; it lists changed files or narrates the diff;
+          point; it uses any word or pattern from the "Words and patterns to avoid" section of
+          docs/WRITING.md; it contains emoji; it lists changed files or narrates the diff;
           it has a bullet list over about seven items or nested bullets; it ends with a summary or
           sign-off; it keeps empty template sections; it claims tests pass without saying what was
           run; or it is much longer than about 200 words without need. Pass otherwise. Required

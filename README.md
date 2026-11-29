@@ -201,7 +201,7 @@ docs/AI-WORKFLOW.md):
   - Pragmatic TDD: strict test-first for pure logic, shared test vectors on both platforms,
     tests may not be deleted/weakened, mutation testing on core modules.
   - Knowledge: durable knowledge in repo (short CLAUDE.md, skills, ARCHITECTURE.md, PROTOCOL.md,
-    TESTING.md, ADRs in docs/adr/); tasks/progress/discussion only in GitHub issues/PRs.
+    TESTING.md, ADRs in docs/adr/); tasks/progress/discussion only in Linear issues (team TAB) and GitHub PRs.
   - CI in two tiers: `check` = affected-only (local hooks, agents, feature PRs), `check --all` =
     full suite only on the develop -> main release PR. Conservative fallback to the full platform
     suite on build/tooling/CI config changes.
@@ -235,7 +235,7 @@ propose:
     and `main`, and how auto-merge gets enabled.
 Ask me about every real fork (AskUserQuestion). STOP for approval before setting anything up.
 
-Step 3 — after I approve: write the harness setup as GitHub issues (per docs/AI-WORKFLOW.md, each
+Step 3 — after I approve: write the harness setup as Linear issues in team TAB (per docs/LINEAR-ISSUES.md, each
 with scope, acceptance criteria and test list), then run the loop with Sonnet implementers to
 deliver everything in docs/HARNESS-BRIEF.md §8: empty skeleton apps for ios/ and android/ where
 `check` and `check --all` are green locally and in CI, proof that each gate fails on a deliberate
@@ -267,7 +267,7 @@ Later sessions (after Phase 1): use the loop prompt in
   `develop` → `main` requires owner approval. See `docs/workflow/branching.md`.
 - **Testing:** pragmatic TDD — strict test-first for pure logic, device tests for audio.
 - **Knowledge:** durable knowledge in repo docs (CLAUDE.md, skills, ADRs); tasks and progress in
-  GitHub issues.
+  Linear issues (team TAB).
 - **CI:** affected-only checks locally and on feature PRs; full suite only on the release PR;
   must stay inside the free GitHub quota.
 - **AI review:** an external AI PR reviewer from a different vendor, advisory.

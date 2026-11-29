@@ -9,6 +9,7 @@ About 200 words is plenty. Don't list changed files.
 
 <!-- One to three sentences. What problem this solves and why now. -->
 
+<!-- Fixes TAB-n if this PR finishes the issue, Refs TAB-n if it doesn't. -->
 Fixes TAB-
 
 ## What changed

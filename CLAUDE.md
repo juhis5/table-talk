@@ -1,7 +1,7 @@
 # Table-talk
 
-Offline, low-latency voice between nearby headphones. Overview: [README.md](README.md). Phase 1
-extends this file with the full project rules.
+Offline, low-latency voice between nearby headphones. Overview: [README.md](README.md). This file stays
+a list of pointers; Phase 1 adds harness and platform rules in their own files.
 
 Read the matching file before you write:
 
