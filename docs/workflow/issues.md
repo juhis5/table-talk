@@ -48,7 +48,9 @@ Proposed, Phase 1 finalises: `type:research`, `type:feature`, `type:bug`, `type:
 `l` gets split) · `approved-suppression`. Already in Linear: `needs-owner`, `blocked`, Bug, Feature
 and Improvement.
 
-**Every issue the lead writes contains** (wording and template: [`LINEAR-ISSUES.md`](../LINEAR-ISSUES.md)):
+**Every issue in Todo contains** (wording and template: [`LINEAR-ISSUES.md`](../LINEAR-ISSUES.md)).
+A bug report can start in Backlog with only the bug template; the lead adds these fields before
+moving it to Todo:
 - Goal (one sentence) and why.
 - Scope: exact files/modules allowed to change. Out of scope.
 - Acceptance criteria (checkable) + **the test cases to write first**.
