@@ -91,6 +91,7 @@ process, check, issue or requirement unless the owner asked for it. If you think
 adding, don't plan it or open a work issue for it. Ask the owner in a `needs-owner` issue or a
 direct question, with its setup and upkeep cost, its benefit, and what happens if we skip it.
 The same applies when a task turns out bigger than its issue says: stop and ask before growing it.
+The one exception is a bug: a bug found along the way always becomes a new issue (loop step 8).
 
 ### Stop conditions (prevent runaway loops)
 - Max N issues per run (default 5) and max 3 fix rounds per PR — then the `blocked` label with a
