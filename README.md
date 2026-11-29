@@ -126,6 +126,9 @@ path is often slower than iOS's (and AirPods on Android lose Apple-specific opti
 | C. BLE L2CAP channels                       | Fallback only                                                   | Both platforms support it and Opus at ~24 kbps fits, but it shares the 2.4 GHz Bluetooth radio with the earbud audio link (risk of glitches/latency) and has background limits on iOS.                                                                                                                                                                                                                                 |
 | iOS-only APIs (MultipeerConnectivity, AWDL) | ❌                                                              | Don't work with Android.                                                                                                                                                                                                                                                                                                                                                                                               |
 
+Tables of only iPhones have no Android to host, so an iPhone hosts them over Wi-Fi Aware, with
+Apple peer-to-peer Wi-Fi as the fallback ([ADR 0018](docs/adr/0018-iphone-only-tables-over-wifi-aware.md)).
+
 Bandwidth is trivial: Opus speech at ~24 kbps × up to 5 peers.
 
 ### Audio stack
@@ -141,7 +144,8 @@ Bandwidth is trivial: Opus speech at ~24 kbps × up to 5 peers.
   (header: version, sender id, sequence, timestamp; Opus payload). Unreliable datagrams only —
   late audio is useless, no retransmits. Small adaptive jitter buffer + Opus packet-loss
   concealment.
-- **Topology:** full mesh for ≤ 6 peers; each device mixes all incoming streams except its own.
+- **Topology:** a star for ≤ 6 peers. Guests connect only to the host, which forwards their
+  packets unchanged; each device mixes all incoming streams except its own (ADR 0018).
 
 ### Repo layout (starting proposal — Phase 1 finalises it)
 
