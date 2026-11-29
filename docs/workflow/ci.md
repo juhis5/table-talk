@@ -58,8 +58,8 @@ $0 so CI can never cost money by accident. Principles (Phase 1 designs and measu
 
 1. **Affected-only everywhere except on `main`** (above). One always-running **aggregate
    "gate" job** is the required CI check, so skipped jobs don't block auto-merge. The PR title
-   has its own required check, `title` (`pr-title.yml`), so a title edit is checked without
-   re-running CI.
+   has its own check, `title` (`pr-title.yml`), required once the owner adds it to the `main`
+   ruleset, so a title edit is checked without re-running CI.
 2. **Linux for everything possible, macOS only when unavoidable.** Kotlin/Android, all format +
    lint tools (SwiftLint and swift-format run on Linux too), and **pure-logic Swift packages (no Apple
    frameworks) build and test on Linux**. macOS runs only the Xcode app build + Apple-framework
