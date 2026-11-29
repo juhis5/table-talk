@@ -9,7 +9,9 @@ the owner agrees.
 ## What the evidence says
 
 Agents copy the code around them. Simon Willison: "Coding agents pick the existing patterns up
-without needing any extra prompting at all." This is widely reported but not benchmarked, so
+without needing any extra prompting at all" (quoted in
+[this Oct 2026 post](https://dev.to/gabrielanhaia/your-worst-test-file-is-your-real-prompt-coding-agents-copy-it-faithfully-4j93)).
+This is widely reported but not benchmarked, so
 treat it as a strong observation, not a measured effect. It is why the first code matters most.
 
 Context files help less than people assume, and only certain content helps:

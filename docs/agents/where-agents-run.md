@@ -23,16 +23,18 @@ Doesn't work there:
 
 ## Owner's machine (only when needed)
 
-Use it for the list above, and nothing else. Two ways:
+Use it for the list above, and nothing else. This replaces the "interactive (default)" mode
+on the Mac in [`AI-WORKFLOW.md`](../AI-WORKFLOW.md); that file gets updated in Phase 1. Two ways:
 
-1. **Hand off.** Set the Linear issue to `status:needs-owner` and write the exact steps:
+1. **Hand off.** Add the `status:needs-owner` label to the Linear issue (team `TAB`, see
+   [`issue-tracker.md`](issue-tracker.md)) and write the exact steps:
    commands to run, what to check, what to report back. In the PR, say plainly what wasn't
    verified in the cloud ("iOS app build not run: needs macOS").
 2. **Remote Control.** When the owner has linked their Mac, a Remote Control session can run
    builds and tests there with the owner's tools. The owner approves it, and the Mac must stay
    on.
 
-Device test results go in the issue or release PR, as `AI-WORKFLOW.md` describes.
+Device test results go in the issue or release PR, as [`AI-WORKFLOW.md`](../AI-WORKFLOW.md) describes.
 
 ## Rules for agents
 
