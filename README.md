@@ -43,7 +43,9 @@ What the harness must cover: **[`docs/HARNESS-BRIEF.md`](docs/HARNESS-BRIEF.md)*
 ## Hard requirements
 
 1. **No internet.** No servers, no accounts, no cellular data. Discovery and audio are fully
-   local. Works in airplane mode with Wi-Fi / Bluetooth turned on.
+   local. Works in airplane mode with Wi-Fi / Bluetooth turned on. The one exception: optional,
+   opt-in crash and error reports are sent later, when the phone is back online
+   ([ADR 0008](docs/adr/0008-opt-in-deferred-diagnostics.md)).
 2. **iPhone ↔ Android works first.** Every design choice must work across both platforms.
 3. **Low latency.** Target mouth-to-ear **≤ 150 ms with Bluetooth earbuds**, ≤ 60 ms with wired
    headphones. Every buffer is a deliberate, measured choice.

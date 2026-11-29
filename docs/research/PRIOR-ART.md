@@ -1,5 +1,7 @@
 # Prior art: offline, low-latency group voice between nearby earbuds
 
+> History. The decision this research led to is [ADR 0001](../adr/0001-build-our-own-app.md).
+
 Phase 0 research for TableTalk. Researched **2026-11-29** by the lead (Opus) with four parallel
 researcher subagents (Sonnet): store apps, adjacent products, open source, and technical
 feasibility. The lead re-checked every decision-critical claim with independent searches.
