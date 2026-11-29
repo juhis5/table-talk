@@ -11,7 +11,13 @@ the session, so anything worth keeping is committed and pushed to a branch.
 Works there: editing code and docs, Android/Kotlin builds and JVM tests (including
 Robolectric), pure Swift packages that don't import Apple frameworks, format and lint for both
 platforms, research, Linear and GitHub work. Running all of this through `just check` is the
-target; it works once Phase 1 adds the `justfile` and the cloud setup script.
+target; it works once Phase 1 adds the `justfile`.
+
+The toolchains come from `scripts/cloud-setup.sh`, which the `SessionStart` hook in
+`.claude/settings.json` runs at the start of every cloud session: `just`, the Android SDK and
+Swift for Linux, at the versions pinned in that script. The first run in a fresh container takes
+about two minutes; later runs skip what is installed. Nothing for the owner to set up: the
+environment's network access must only allow `dl.google.com` and `download.swift.org`.
 
 Doesn't work there:
 
