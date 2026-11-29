@@ -64,7 +64,7 @@ Each chosen rule must say **where it is enforced**: editor/Claude hook (instant)
 - **Pragmatic TDD is decided** (see `workflow/testing.md`): research how to make it stick
   with agents — test-list-in-issue format, a CI check that test count never drops and flags
   changed/removed assertions, and **mutation testing** for core modules (Pitest on the shared
-  Kotlin logic; the Swift side holds no core logic, ADR 0017).
+  Kotlin logic; for Swift, check whether Muter or an alternative is worth it).
 
 ## 5. Build, dependencies, versions
 
