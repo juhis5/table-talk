@@ -1,6 +1,6 @@
 # Review checklist
 
-What every reviewer looks for on a PR: the owner, the fresh-context Opus reviewer and CodeRabbit.
+What every reviewer looks for on a PR: the owner, the fresh-context Opus reviewer, CodeRabbit and cubic.
 Items are in order of importance, so read top to bottom and stop to send back anything that fails
 early. The structure follows
 [Google's code review guide](https://google.github.io/eng-practices/review/reviewer/looking-for.html)

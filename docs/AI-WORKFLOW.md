@@ -11,7 +11,7 @@ features, but keep the roles, gates and rules.
 | [Branches and merging](workflow/branching.md) | creating branches, merging, or setting branch protection |
 | [Testing](workflow/testing.md) | writing or changing tests |
 | [CI](workflow/ci.md) | touching CI, `check`, or affected-detection |
-| [External AI review](workflow/ai-review.md) | handling CodeRabbit comments |
+| [External AI review](workflow/ai-review.md) | handling CodeRabbit or cubic comments |
 | [Where knowledge lives](workflow/knowledge.md) | deciding where a fact, decision or status belongs |
 | [Issues](workflow/issues.md) | writing or triaging Linear issues |
 | [Running the loop](workflow/running-the-loop.md) | starting a loop run |
