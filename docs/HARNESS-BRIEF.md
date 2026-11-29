@@ -39,8 +39,8 @@ Each chosen rule must say **where it is enforced**: editor/Claude hook (instant)
 
 ## 3. Code style, formatting, linting, static analysis
 
-- **Swift:** SwiftFormat vs Apple `swift-format`; SwiftLint (rule set, strictness, custom rules);
-  Periphery (dead code); compiler strictness (Swift 6 strict concurrency, warnings as errors).
+- **Swift:** decided (ADR 0017): SwiftLint and Apple `swift-format` for `ios/`, no Periphery;
+  research their rule sets, strictness and custom rules; compiler strictness (Swift 6 strict concurrency, warnings as errors).
 - **Kotlin/Android:** ktlint vs ktfmt; **detekt** (complexity, code smells — the Kotlin
   counterpart of PMD); Android Lint (warnings as errors, baseline policy); compiler
   `allWarningsAsErrors`; evaluate whether **PMD/CPD** adds anything (e.g. copy-paste detection)
@@ -95,12 +95,12 @@ Each chosen rule must say **where it is enforced**: editor/Claude hook (instant)
     repo).
   - Deliver: the workflow design, an estimated minutes-per-PR table (docs / Android / iOS-logic /
     iOS-app / both) and monthly estimate vs the free quota, and a usage-report job.
-- **Branch model is decided** (see `workflow/branching.md`): feature → `main`
-  auto-merge on green CI + clean review; a release is a tag the owner creates (ADR 0016). Research and
-  document the exact GitHub rulesets / branch protection and auto-merge settings, and
-  whether a GitHub App/token is needed for the lead to enable auto-merge.
+- **Branch model is decided** (see `workflow/branching.md`): feature → `main` auto-merge on green CI
+  and a clean review; a release is a tag the owner creates (ADR 0016). Research and document the exact
+  GitHub rulesets / branch protection and auto-merge settings, and whether a GitHub App/token is
+  needed for the lead to enable auto-merge.
 - The full CI gate list in `workflow/ci.md` is the minimum: design the workflows, required
-  status check names, affected-detection rules + conservative fallbacks, caching, the release-PR
+  status check names, affected-detection rules + conservative fallbacks, caching, the full run on
   full run, and a flaky-test policy.
 - **External AI PR reviewer** (see `workflow/ai-review.md`): compare current
   options for a **private repo** — free-tier limits, price, config against repo rules, Actions
@@ -137,8 +137,8 @@ Research current Claude Code capabilities (they change fast — read the officia
   to the full platform suite.
 - Deliberately broken sample (e.g. a layer violation, a lint error) proven to **fail** each gate,
   then removed — evidence the gates actually bite.
-- `docs/adr/` (ADRs), `docs/ARCHITECTURE.md`, `CLAUDE.md` files, `.claude/` harness,
-  `.github/` workflows + templates (with **measured** minutes for a docs-only, an Android-only
-  and an iOS PR, plus cache hit rates on a second run), `main` ruleset + auto-merge working (proven by
-  one trivial PR that auto-merges).
+- `docs/adr/` (ADRs), `docs/ARCHITECTURE.md`, `CLAUDE.md` files, `.claude/` harness, `.github/`
+  workflows + templates (with **measured** minutes for a docs-only, an Android-only and an iOS PR,
+  plus cache hit rates on a second run), `main` ruleset + auto-merge working (proven by one trivial
+  PR that auto-merges).
 - Docs organised per `workflow/knowledge.md`.

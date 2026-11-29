@@ -58,7 +58,7 @@ $0 so CI can never cost money by accident. Principles (Phase 1 designs and measu
 1. **Affected-only everywhere except on `main`** (above). One always-running **aggregate
    "gate" job** is the single required check, so skipped jobs don't block auto-merge.
 2. **Linux for everything possible, macOS only when unavoidable.** Kotlin/Android, all format +
-   lint tools (SwiftLint/SwiftFormat run on Linux too), and **pure-logic Swift packages (no Apple
+   lint tools (SwiftLint and swift-format run on Linux too), and **pure-logic Swift packages (no Apple
    frameworks) build and test on Linux**. macOS runs only the Xcode app build + Apple-framework
    tests, and on feature PRs only when iOS app code is affected. Every push to `main` runs it.
 3. **Aggressive, correct caching.** Gradle (build cache, configuration cache, dependencies,

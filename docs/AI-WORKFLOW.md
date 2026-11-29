@@ -65,7 +65,7 @@ plan, implement or review.
 
 ### Definition of done (every PR)
 - The PR that finishes an issue (`Fixes TAB-12`) meets all its acceptance criteria. A PR that only
-  contributes (`Refs TAB-12`) says in its description which criteria it covers.
+  contributes (`Refs TAB-12`) doesn't have to.
 - Tests written first for logic, and passing.
 - **A fresh-context reviewer subagent reviewed the diff against the issue** (the `code-review`
   skill and [`REVIEW-CHECKLIST.md`](REVIEW-CHECKLIST.md)) before the PR left draft, and every

@@ -8,20 +8,24 @@ Supersedes the shared-UI part of ADR 0014; the rest of 0014 stands. Kotlin Multi
 holds the protocol, jitter buffer, mixer, session and view models once for both phones, and audio
 and networking stay native behind interfaces in shared code. The UI is native on each phone:
 SwiftUI on iOS and Jetpack Compose on Android, instead of Compose Multiplatform on both. Owner
-decision, 2026-11-29: each app should look and behave like its platform, and the screens are few
-and simple, so building them twice costs less than the shared UI's trade-offs.
+decision, 2026-11-29, after weighing native look and platform behaviour against building each
+screen twice.
 
-The two UIs look the same because both read one set of design tokens: colours, type scale,
-spacing and corner radii. The tokens live in shared Kotlin code as plain values (numbers and hex
-colours, no Compose types). Android maps them into its Compose theme; iOS reads them through the
-shared framework and maps them into SwiftUI with a small Swift extension. No token generator or
-other new tool is needed.
+The two UIs look the same because both use one set of design tokens (colours, type scale, spacing,
+corner radii) and follow one component spec. The tokens live in `design/tokens.json` in the W3C
+design tokens (DTCG) format, and Style Dictionary generates a Swift file and a Kotlin file from it, which
+SwiftUI and Compose read as their themes. Screens are thin views over the shared view models and
+are built to the component spec doc. The design tool is chosen separately.
 
 ## Consequences
 
 - Each screen is built twice, but only the layout. State, strings and actions come from the
   shared view models, so the two apps can't disagree on what a screen shows or does.
-- A token changes in one place. A new token needs a line in both mapping files.
+- A token changes in one place, the JSON file. The generated Swift and Kotlin files are checked
+  in, so builds and Xcode don't need Node; CI regenerates them and fails if they differ from
+  what is committed.
+- Style Dictionary is a Node tool. It is pinned in a lockfile and runs through a `just` recipe;
+  cloud sessions already have Node.
 - SwiftUI code can't build or run on Linux, so cloud sessions format and lint the iOS code but
   build and test it only on hosted macOS CI (ADR 0006) or the owner's Mac. Swift tooling stays as
   the owner chose: SwiftLint and swift-format for `ios/`, no Periphery.

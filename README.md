@@ -146,7 +146,8 @@ Bandwidth is trivial: Opus speech at ~24 kbps × up to 5 peers.
 ### Repo layout (starting proposal — Phase 1 finalises it)
 
 ```
-shared/     Kotlin Multiplatform: protocol, jitter buffer, mixer, session, view models, design tokens
+shared/     Kotlin Multiplatform: protocol, jitter buffer, mixer, session, view models
+design/     design tokens (DTCG JSON) that generate the Swift and Kotlin themes
 android/    Android app: Compose UI + Android audio/hotspot adapters
 ios/        iOS app: SwiftUI + Swift audio/network adapters
 docs/       ARCHITECTURE.md, PROTOCOL.md, TESTING.md, adr/, research/, test-vectors/
