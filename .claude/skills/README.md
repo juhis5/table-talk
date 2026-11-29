@@ -7,7 +7,7 @@ version and noting the commit here.
 
 | Source | Commit | Skills |
 | --- | --- | --- |
-| [mattpocock/skills](https://github.com/mattpocock/skills) | `bbadaa6` (2026-11-27) | grill-me, grilling, grill-with-docs, domain-modeling, tdd, codebase-design, diagnosing-bugs, code-review, retro, writing-for-agents, prototype |
+| [mattpocock/skills](https://github.com/mattpocock/skills) | `bbadaa6` (2026-11-27) | grill-me, grilling, grill-with-docs, domain-modeling, tdd, codebase-design, diagnosing-bugs, code-review, retro, writing-for-agents, prototype, wayfinder, research |
 | [obra/superpowers](https://github.com/obra/superpowers) | `22f0b46` (2026-11-03) | verification-before-completion, receiving-code-review |
 
 Licenses are in [LICENSES/](LICENSES/).
@@ -24,9 +24,13 @@ Licenses are in [LICENSES/](LICENSES/).
 - `verification-before-completion` before saying work is done.
 - `retro` after a session, to improve CLAUDE.md, docs and checks.
 - `prototype` for a throwaway demo of a state machine or UI idea.
+- `/wayfinder` to plan work too big for one session as a map of decision
+  tickets in Linear. It uses `research`, `prototype` and `grilling`.
 
 ## Local changes
 
 - Removed the `agents/` folders (Codex metadata, not used by Claude Code).
-- `code-review`: points at Linear (team `TAB`) instead of Matt's
-  `setup-matt-pocock-skills` tracker config, which we don't use.
+- `code-review` and `wayfinder`: point at
+  [docs/agents/issue-tracker.md](../../docs/agents/issue-tracker.md)
+  (Linear, team `TAB`) instead of Matt's `setup-matt-pocock-skills`
+  config, which we don't use.

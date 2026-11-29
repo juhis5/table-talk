@@ -10,7 +10,7 @@ Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 
 Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
 
-Specs are Linear issues in the team Table Talk (key `TAB`), referenced as `TAB-12` in commits and PR descriptions. Read them with the Linear tools.
+Specs are Linear issues in team `TAB`. How to read them is in [docs/agents/issue-tracker.md](../../../docs/agents/issue-tracker.md).
 
 ## Process
 
