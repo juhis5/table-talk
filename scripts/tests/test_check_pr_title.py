@@ -1,13 +1,9 @@
 """Tests for scripts/check_pr_title.py: PR titles become squash commits, so they follow
 Conventional Commits (docs/WRITING.md)."""
 
-import sys
 import unittest
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from check_pr_title import problem  # noqa: E402
+from check_pr_title import problem
 
 
 class ProblemTest(unittest.TestCase):
@@ -29,6 +25,8 @@ class ProblemTest(unittest.TestCase):
             "feat:add jitter buffer",
             "feat: Add jitter buffer.",
             "fix: " + "x" * 80,
+            "fix: ",
+            "fix:  leading space",
         ]:
             with self.subTest(title):
                 self.assertIsNotNone(problem(title))
@@ -39,6 +37,7 @@ class ProblemTest(unittest.TestCase):
                 self.assertIsNone(problem(message, commit=True))
                 self.assertIsNotNone(problem(message))
 
-
-if __name__ == "__main__":
-    unittest.main()
+    def test_hand_written_merge_or_revert_subjects_still_fail_as_commits(self):
+        for message in ["Merge stuff", "Revert things", 'Revert "unterminated']:
+            with self.subTest(message):
+                self.assertIsNotNone(problem(message, commit=True))

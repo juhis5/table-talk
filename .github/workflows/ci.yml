@@ -38,7 +38,9 @@ jobs:
         env:
           # A push to main runs every check.
           ALL: ${{ github.event_name == 'push' && '--all' || '' }}
-        run: python3 scripts/affected.py --ci $ALL | tee -a "$GITHUB_OUTPUT"
+        run: |
+          set -o pipefail
+          python3 scripts/affected.py --ci $ALL | tee -a "$GITHUB_OUTPUT"
 
   hygiene:
     needs: changes

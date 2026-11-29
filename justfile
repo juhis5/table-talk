@@ -21,7 +21,9 @@ check *flags:
         case "$area" in
             docs) just check-docs ;;
             kotlin) if [ "$kotlin_full" = true ]; then just check-kotlin --all; else just check-kotlin; fi ;;
-            ios) just check-ios ;;
+            ios)
+                if [ "$(uname)" = Darwin ]; then just check-ios
+                else echo "ios: affected, but needs macOS (CI runs it on macos-latest)"; fi ;;
         esac
     done <<< "$areas"
     just check-scripts
@@ -34,7 +36,7 @@ check-docs:
 check-scripts:
     #!/usr/bin/env bash
     set -euo pipefail
-    if out="$(python3 -m unittest discover -s scripts/tests -q 2>&1)"; then
+    if out="$(python3 -m unittest discover -s scripts/tests -t scripts -q 2>&1)"; then
         echo "scripts: ok"
     else
         echo "$out"; echo "scripts: failed"; exit 1
@@ -45,14 +47,14 @@ check-kotlin *flags:
     #!/usr/bin/env bash
     set -euo pipefail
     if [ ! -f settings.gradle.kts ]; then echo "kotlin: skipped, no Gradle build yet"; exit 0; fi
-    echo "kotlin: no checks wired yet"
+    # Fail closed: a Gradle build that nothing checks must not pass (TAB-10 wires the checks).
+    echo "kotlin: a Gradle build exists but no checks are wired"; exit 1
 
-# Builds the shared iOS framework and the SwiftUI app. Needs macOS and Xcode.
+# Builds the shared iOS framework and the SwiftUI app. Needs macOS and Xcode, so it fails on Linux.
 check-ios:
     #!/usr/bin/env bash
     set -euo pipefail
-    if [ "$(uname)" != Darwin ]; then
-        echo "ios: skipped, needs macOS (CI runs it on macos-latest)"; exit 0
-    fi
+    if [ "$(uname)" != Darwin ]; then echo "ios: needs macOS and Xcode"; exit 1; fi
     if [ ! -d ios ]; then echo "ios: skipped, no ios/ yet"; exit 0; fi
-    echo "ios: no checks wired yet"
+    # Fail closed: an app that nothing checks must not pass (TAB-11 wires the checks).
+    echo "ios: ios/ exists but no checks are wired"; exit 1

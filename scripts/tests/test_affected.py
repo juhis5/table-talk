@@ -1,12 +1,8 @@
 """Table-driven tests for scripts/affected.py: changed paths in, checks to run out."""
 
-import sys
 import unittest
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from affected import ALL_AREAS, select  # noqa: E402
+from affected import ALL_AREAS, select
 
 NOTHING = {"docs": False, "kotlin": False, "kotlin_full": False, "ios": False}
 
@@ -41,6 +37,12 @@ CASES = [
     ("swiftlint config runs only ios", ["ios/.swiftlint.yml"], expect(ios=True)),
     ("root gradle script falls back to the full build", ["build.gradle.kts"], FULL_BUILD),
     ("module gradle script falls back to the full build", ["shared/protocol/build.gradle.kts"], FULL_BUILD),
+    (
+        "android gradle script runs every kotlin module but not ios",
+        ["android/app/build.gradle.kts"],
+        expect(kotlin=True, kotlin_full=True),
+    ),
+    ("markdown in a platform folder is docs", ["android/README.md", "ios/NOTES.md"], expect(docs=True)),
     ("version catalog", ["gradle/libs.versions.toml"], FULL_BUILD),
     ("gradle wrapper", ["gradle/wrapper/gradle-wrapper.properties"], FULL_BUILD),
     ("build logic", ["build-logic/convention/src/main/kotlin/KmpLibrary.kt"], FULL_BUILD),
@@ -73,7 +75,3 @@ class SelectTest(unittest.TestCase):
 
     def test_all_flag_selects_everything(self):
         self.assertEqual(select(["README.md"], run_all=True), dict.fromkeys(ALL_AREAS, True))
-
-
-if __name__ == "__main__":
-    unittest.main()

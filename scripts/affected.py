@@ -38,6 +38,7 @@ GLOBAL_FALLBACK = (
 
 # Gradle build and tooling config: run every Kotlin module's checks and the iOS build, because
 # module-level detection can't see what a build change affects, and it also builds the iOS framework.
+# Build scripts under android/ are the exception: the app isn't part of the iOS framework.
 KOTLIN_FALLBACK = (
     "build-logic/*",
     "*.gradle.kts",
@@ -67,7 +68,13 @@ def select(paths, run_all=False):
             # The protocol suites run on the JVM and in the iOS framework build.
             areas.update(docs=True, kotlin=True, ios=True)
         elif matches(path, KOTLIN_FALLBACK):
-            areas.update(kotlin=True, kotlin_full=True, ios=True)
+            # The Android app isn't part of the iOS framework, so its build scripts skip iOS.
+            areas.update(kotlin=True, kotlin_full=True)
+            if not path.startswith("android/"):
+                areas["ios"] = True
+        elif matches(path, DOCS):
+            # Before the platform folders, so markdown anywhere gets the docs checks.
+            areas["docs"] = True
         elif path.startswith(("shared/", "design/")):
             # Shared code compiles into the iOS framework, and tokens generate both themes, so the
             # iOS build runs too (ADR 0006).
@@ -76,8 +83,6 @@ def select(paths, run_all=False):
             areas["kotlin"] = True
         elif path.startswith("ios/"):
             areas["ios"] = True
-        elif matches(path, DOCS):
-            areas["docs"] = True
         else:
             return dict.fromkeys(ALL_AREAS, True)
     return areas

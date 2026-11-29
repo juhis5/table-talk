@@ -12,14 +12,18 @@ import re
 import sys
 
 TYPES = ("feat", "fix", "docs", "test", "refactor", "perf", "build", "ci", "chore", "revert")
-TITLE = re.compile(rf"^(?:{'|'.join(TYPES)})(?:\([a-z0-9-]+\))?!?: (?P<subject>.+)$")
+TITLE = re.compile(rf"^(?:{'|'.join(TYPES)})(?:\([a-z0-9-]+\))?!?: (?P<subject>\S.*)$")
 MAX_LENGTH = 72
-GIT_GENERATED = ("Merge ", 'Revert "')
+# The subjects git itself writes for `git merge`, `git pull` and `git revert`.
+GIT_GENERATED = re.compile(
+    r"^(?:Merge (?:branch|branches|remote-tracking branch|tag|commit|pull request) .+"
+    r"|Revert \".+\")$"
+)
 
 
 def problem(title, commit=False):
     """Return what is wrong with the title, or None when it is fine."""
-    if commit and title.startswith(GIT_GENERATED):
+    if commit and GIT_GENERATED.match(title):
         return None
     match = TITLE.match(title)
     if not match:

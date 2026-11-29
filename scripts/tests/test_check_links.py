@@ -1,13 +1,10 @@
 """Tests for scripts/check_links.py: relative links in markdown must point at real files."""
 
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from check_links import broken_links  # noqa: E402
+from check_links import broken_links
 
 
 class BrokenLinksTest(unittest.TestCase):
@@ -41,6 +38,16 @@ class BrokenLinksTest(unittest.TestCase):
     def test_links_inside_code_blocks_are_skipped(self):
         self.assertEqual(broken_links(self.write("```\n[b](docs/b.md)\n```\n")), [])
 
+    def test_link_with_title_is_checked(self):
+        page = self.write('[a](docs/a.md "A") [b](docs/b.md "B")')
+        self.assertEqual(broken_links(page), ["docs/b.md"])
 
-if __name__ == "__main__":
-    unittest.main()
+    def test_query_is_ignored_for_the_path(self):
+        self.assertEqual(broken_links(self.write("[a](docs/a.md?plain=1#L2)")), [])
+
+    def test_links_inside_tilde_blocks_are_skipped(self):
+        self.assertEqual(broken_links(self.write("~~~\n[b](docs/b.md)\n~~~\n")), [])
+
+    def test_shorter_fence_inside_a_longer_block_does_not_close_it(self):
+        page = self.write("````md\n```\n[b](docs/b.md)\n```\n````\n[c](docs/c.md)\n")
+        self.assertEqual(broken_links(page), ["docs/c.md"])

@@ -40,7 +40,7 @@ if ! just --version 2>/dev/null | grep -qF "just $JUST_VERSION"; then
   python3 -m pip install --quiet --break-system-packages "rust-just==$JUST_VERSION"
 fi
 
-if ! lefthook version 2>/dev/null | grep -q "$LEFTHOOK_VERSION"; then
+if [ "$(lefthook version 2>/dev/null)" != "$LEFTHOOK_VERSION" ]; then
   log "installing lefthook $LEFTHOOK_VERSION"
   python3 -m pip install --quiet --break-system-packages "lefthook==$LEFTHOOK_VERSION"
 fi
