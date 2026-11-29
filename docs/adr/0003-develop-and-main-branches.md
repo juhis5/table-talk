@@ -1,3 +1,7 @@
+---
+status: superseded by ADR-0016
+---
+
 # Feature branches into develop, releases into main
 
 Feature PRs target `develop` and auto-merge once the CI `gate` is green, the lead's fresh-context

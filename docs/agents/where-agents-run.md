@@ -10,7 +10,7 @@ the session, so anything worth keeping is committed and pushed to a branch.
 
 Works there: editing code and docs, the shared Kotlin code and the Android app built and tested
 on the JVM (including Robolectric), format and lint, research, Linear and GitHub work. The iOS
-targets of the shared code and the iOS app need macOS (ADR 0014). Running all of this through `just check` is the
+targets of the shared code and the SwiftUI app need macOS (ADRs 0014 and 0017). Running all of this through `just check` is the
 target; it works once Phase 1 adds the `justfile`.
 
 The toolchains come from `scripts/cloud-setup.sh`, which the `SessionStart` hook in
@@ -42,7 +42,7 @@ in Phase 1. Two ways:
    builds and tests there with the owner's tools. The owner approves it, and the Mac must stay
    on.
 
-Device test results go in the issue or release PR, as [`AI-WORKFLOW.md`](../AI-WORKFLOW.md) describes.
+Device test results go in the issue or the release issue, as [`AI-WORKFLOW.md`](../AI-WORKFLOW.md) describes.
 
 ## Rules for agents
 

@@ -12,7 +12,7 @@ But apply it where it pays:
 | Wrappers around platform APIs (audio session, hotspot, sockets) | Thin wrapper behind an interface; test the logic using it with fakes. Don't unit-test the OS. |
 | Integration (codec round-trip, loopback over localhost UDP) | Automated integration tests in CI where the platform allows. |
 | UI | A few behaviour tests on key flows (start/join table); no pixel tests unless Phase 1 says otherwise. |
-| Latency, Bluetooth, echo, background, battery | **Device-only, manual** — checklist in `docs/TESTING.md` (created in Phase 1), results recorded in the issue/release PR. |
+| Latency, Bluetooth, echo, background, battery | **Device-only, manual** — checklist in `docs/TESTING.md` (created in Phase 1), results recorded in the issue or the release issue. |
 
 Rules that keep agents honest:
 - Implementers may **add** tests but not delete, skip or loosen existing ones; the reviewer and a

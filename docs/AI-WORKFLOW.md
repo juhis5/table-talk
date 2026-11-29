@@ -21,9 +21,9 @@ features, but keep the roles, gates and rules.
 | Role | Model | Does | Never does |
 |---|---|---|---|
 | **Owner** (human) | — | Sets direction, answers questions, approves gates and releases, tests on real devices | — |
-| **Lead** | Opus | Researches, plans, writes issues (incl. the test list), assigns implementers, reviews every change, runs gates, keeps docs current, merges into `develop`, reports to owner | Writes feature code itself (small glue/config is fine); merges into `main` |
+| **Lead** | Opus | Researches, plans, writes issues (incl. the test list), assigns implementers, reviews every change, runs gates, keeps docs current, merges feature PRs into `main` through auto-merge, reports to owner | Writes feature code itself (small glue/config is fine); creates release tags |
 | **Researcher** | Sonnet | Answers one focused research question with cited sources, returns a summary | Makes decisions; edits code |
-| **Implementer** | Sonnet | Implements exactly one issue on its own branch, **tests first**, runs all gates, opens a PR to `develop` | Changes scope; edits lint configs/baselines/architecture rules/CI; adds suppressions; deletes or weakens existing tests; touches other issues' files |
+| **Implementer** | Sonnet | Implements exactly one issue on its own branch, **tests first**, runs all gates, opens a PR to `main` | Changes scope; edits lint configs/baselines/architecture rules/CI; adds suppressions; deletes or weakens existing tests; touches other issues' files |
 | **Reviewer** | Opus, **fresh context** | Reviews a PR given only the diff + issue + intent, against `review-checklist` ([`REVIEW-CHECKLIST.md`](REVIEW-CHECKLIST.md)); checks the tests first | Sees the lead's plan or conversation (keeps it unbiased) |
 
 The lead is the Claude session that works on a change, such as the agent in a project thread.
@@ -38,7 +38,7 @@ plan, implement or review.
           ┌──────────────────────────────────────────────────────────┐
           ▼                                                          │
  1. TRIAGE   lead reads open issues, owner comments, CI state;       │
-             a red develop is fixed first                            │
+             a red main is fixed first                               │
  2. RESEARCH lead spawns researchers for unknowns → docs/research/,  │
              decisions → docs/adr/                                   │
  3. PLAN     lead writes/updates issues (small, independent, with    │
@@ -52,19 +52,21 @@ plan, implement or review.
  6. REVIEW   mandatory: a fresh-context reviewer subagent            │
              checks the diff against the issue before the            │
              PR leaves draft; findings fixed or answered             │
- 7. MERGE    lead enables auto-merge → GitHub merges into develop    │
+ 7. MERGE    lead enables auto-merge → GitHub merges into main       │
              when CI is green; issue closes                          │
  8. DISCOVER bugs found along the way become NEW issues,             │
              never silently fixed in-scope; new tools,               │
              processes or requirements are needs-owner               │
- 9. RELEASE  when a milestone is done: release PR develop → main     │
-             runs `check --all` + device-test checklist; owner       │
-             merges                                                  │
+ 9. RELEASE  when a milestone is done: lead writes release notes +   │
+             device-test steps in a needs-owner issue; owner tests   │
+             a green `main` commit and creates the tag               │
           └──────────────────────────────────────────────────────────┘
 ```
 
 ### Definition of done (every PR)
-- Issue acceptance criteria met; tests written first for logic and passing.
+- The PR that finishes an issue (`Fixes TAB-12`) meets all its acceptance criteria. A PR that only
+  contributes (`Refs TAB-12`) says in its description which criteria it covers.
+- Tests written first for logic, and passing.
 - **A fresh-context reviewer subagent reviewed the diff against the issue** (the `code-review`
   skill and [`REVIEW-CHECKLIST.md`](REVIEW-CHECKLIST.md)) before the PR left draft, and every
   finding is fixed or answered with a reason.
@@ -76,7 +78,7 @@ plan, implement or review.
 
 ### Human gates (the loop STOPS and asks)
 - Phase transitions (README "Status and order of work").
-- **Every `develop` → `main` release.**
+- **Every release:** only the owner creates a release tag ([ADR 0016](adr/0016-main-only-tagged-releases.md)).
 - Any issue labelled `needs-owner`: architecture changes, new dependencies, changing a
   lint/architecture/CI rule, protocol changes, anything costing money (CI minutes, accounts).
 - **Device testing:** latency, audio quality, Bluetooth, background behaviour can't be verified
@@ -95,4 +97,4 @@ The same applies when a task turns out bigger than its issue says: stop and ask 
   summary and move on.
 - Same gate failing twice for the same reason → stop, write up, ask owner.
 - Never weaken a gate, skip/disable a test, or add a suppression to get green.
-- Never push directly to `develop`/`main`, force-push shared branches, or touch other repos.
+- Never push directly to `main`, push tags, force-push shared branches, or touch other repos.

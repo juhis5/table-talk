@@ -1,3 +1,7 @@
+---
+status: superseded by ADR-0016
+---
+
 # The owner's merge is the gate on main
 
 Only the owner merges release PRs from `develop` into `main`, and that merge is the human gate for

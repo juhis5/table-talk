@@ -46,7 +46,7 @@ Required attribution lines added by tooling (for example a `Co-Authored-By:` tra
 ## Commit messages
 
 Format: [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). Feature PRs are
-squash-merged, so the PR title becomes the commit on `develop` and must follow this too.
+squash-merged, so the PR title becomes the commit on `main` and must follow this too.
 
 ```text
 <type>[(<scope>)]: <what this commit does>

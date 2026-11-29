@@ -15,13 +15,13 @@ Mechanics depend on current Claude Code features — Phase 1 researches and sets
 
 ```text
 You are the LEAD (Opus). Read CLAUDE.md and docs/AI-WORKFLOW.md. Run one iteration of the loop:
-fix develop first if CI is red; triage open issues; research unknowns with researcher subagents;
+fix main first if CI is red; triage open issues; research unknowns with researcher subagents;
 write/refine issues with test lists; implement up to 5 Todo issues (skip ones labelled
 needs-owner or blocked, and iOS issues when not on macOS) with Sonnet implementer subagents (parallel worktrees when they don't overlap, tests first); verify each with
 the `check` command yourself; run a fresh-context review; address or reply to every CodeRabbit and cubic
-comment; then enable auto-merge into develop.
-Turn anything discovered into new issues. If a milestone is complete, open a release PR
-develop -> main with the device-test checklist and stop for my approval. Stop at every human gate
+comment; then enable auto-merge into main.
+Turn anything discovered into new issues. If a milestone is complete, write the release notes and
+device-test steps in a needs-owner issue for a green main commit and stop; I test and tag. Stop at every human gate
 and finish with a short report: merged, blocked, needs-owner, and what I should test on my
 devices.
 ```

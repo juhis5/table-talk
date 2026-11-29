@@ -69,8 +69,8 @@ Each chosen rule must say **where it is enforced**: editor/Claude hook (instant)
 
 - Command-line builds that agents can run headless: `xcodebuild` / Tuist and `./gradlew` tasks,
   wrapped in one entry point (e.g. `make check` or `just check`) with two modes: **affected-only**
-  (default — detects what changed vs `develop` and runs only what it can affect) and `--all`
-  (everything; used on release PRs). See `workflow/ci.md`. Research the best
+  (default — detects what changed vs `main` and runs only what it can affect) and `--all`
+  (everything; runs on every push to `main`). See `workflow/ci.md`. Research the best
   current tooling for change detection and affected-module testing on Gradle and SwiftPM/Xcode.
 - Toolchain pinning (Xcode version, Swift, JDK, Gradle, AGP, Kotlin) and how it's documented.
 - Dependency management (SPM, Gradle version catalog) and updates (Renovate vs Dependabot).
@@ -95,9 +95,9 @@ Each chosen rule must say **where it is enforced**: editor/Claude hook (instant)
     repo).
   - Deliver: the workflow design, an estimated minutes-per-PR table (docs / Android / iOS-logic /
     iOS-app / both) and monthly estimate vs the free quota, and a usage-report job.
-- **Branch model is decided** (see `workflow/branching.md`): feature → `develop`
-  auto-merge on green CI + clean review; `develop` → `main` needs owner approval. Research and
-  document the exact GitHub rulesets / branch protection and auto-merge settings for both, and
+- **Branch model is decided** (see `workflow/branching.md`): feature → `main`
+  auto-merge on green CI + clean review; a release is a tag the owner creates (ADR 0016). Research and
+  document the exact GitHub rulesets / branch protection and auto-merge settings, and
   whether a GitHub App/token is needed for the lead to enable auto-merge.
 - The full CI gate list in `workflow/ci.md` is the minimum: design the workflows, required
   status check names, affected-detection rules + conservative fallbacks, caching, the release-PR
@@ -132,13 +132,13 @@ Research current Claude Code capabilities (they change fast — read the officia
 
 - Empty `ios/` and `android/` skeleton apps (one placeholder screen, one trivial pure-logic unit
   each) where `check` (affected-only) and `check --all` both work locally, CI runs the same two
-  tiers (feature PR vs release PR), and everything is green. Prove affected-detection: a change
+  tiers (feature PR vs push to `main`), and everything is green. Prove affected-detection: a change
   in one module runs only that module's (and dependents') tests; a build-config change falls back
   to the full platform suite.
 - Deliberately broken sample (e.g. a layer violation, a lint error) proven to **fail** each gate,
   then removed — evidence the gates actually bite.
 - `docs/adr/` (ADRs), `docs/ARCHITECTURE.md`, `CLAUDE.md` files, `.claude/` harness,
   `.github/` workflows + templates (with **measured** minutes for a docs-only, an Android-only
-  and an iOS PR, plus cache hit rates on a second run), `develop` branch protection + auto-merge working (proven by
-  one trivial PR that auto-merges), `main` protection requiring owner approval.
+  and an iOS PR, plus cache hit rates on a second run), `main` ruleset + auto-merge working (proven by
+  one trivial PR that auto-merges).
 - Docs organised per `workflow/knowledge.md`.
