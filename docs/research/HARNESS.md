@@ -391,14 +391,23 @@ force-push and deletion. **Owner approval problem:** the lead acts with the owne
 credentials, so release PRs are authored by the owner, and GitHub never lets an author approve
 their own PR. A "1 approval" rule would make `main` unmergeable. Options:
 
-1. **(Recommended for now) 0 required approvals; the owner's merge is the approval.** Only the
-   owner merges into `main`. Agents are stopped from doing it by Claude permissions
-   (`deny: Bash(gh pr merge*)` for PRs whose base is `main`, enforced by a `PreToolUse` hook
-   that checks the base branch) and by the loop rules. Auto-merge is never enabled on `main`.
-2. **Separate agent identity:** agents use a GitHub App (or a machine-user account) to push and
-   open PRs. Then the owner is a real second person, "1 approval from a code owner"
-   (CODEOWNERS `* @juhis5`) works, and rulesets can also restrict the App. More setup (App
-   creation, token handling in the loop), so a Phase 1 follow-up if option 1 proves too weak.
+1. **0 required approvals; the owner's merge is the approval.** Only the owner merges into
+   `main`. Agents are kept away from it by a `PreToolUse` hook that inspects Bash commands and
+   denies any merge whose base is `main`: `gh pr merge` (it looks up the PR's base), and
+   `gh api` calls to the REST merge endpoint (`PUT …/pulls/{n}/merge`) or the GraphQL
+   `mergePullRequest` / `enablePullRequestAutoMerge` mutations. There is **no** global
+   `deny: Bash(gh pr merge*)` rule, because a deny rule can't be overridden by a hook and would
+   also block the lead's `develop` auto-merge. Auto-merge is never enabled on `main`.
+   **Residual risk:** this is a client-side guard plus loop rules, not server-side enforcement.
+   Any request made with the owner's token by another route (a script, curl, an HTTP library)
+   can still merge, and GitHub can't tell the agent from the owner. Acceptable while there is
+   nothing to release (Phase 1), **not** a real owner-only gate.
+2. **Separate agent identity (recommended before the first release PR, end of Phase 2):** agents
+   use a GitHub App (or a machine-user account) to push and open PRs. Then the owner is a real
+   second person, "1 approval from a code owner" (CODEOWNERS `* @juhis5`) works server-side,
+   and the `main` ruleset can deny the App's merges. This is the only option that actually
+   enforces the owner-only release gate in `docs/AI-WORKFLOW.md`. Costs: creating the App,
+   handling its token in the loop on the Mac and in cloud sessions.
 
  "Only from `develop`/`hotfix/*`" can't be expressed as a ruleset condition [U] → a
 `hygiene` step fails PRs to `main` from any other head branch.
