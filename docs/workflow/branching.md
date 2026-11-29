@@ -17,7 +17,8 @@ feature/<issue>-<slug>  ──auto-merge──▶  main  ──owner creates tag
   squash merges only, empty bypass list. 0 approvals, because agents use the owner's
   credentials and the owner can't approve their own PR. "Branch up to date" is not required:
   without a merge queue it re-runs CI on every open PR (`docs/research/HARNESS.md` §6.3).
-- Agents never create or push tags or GitHub releases. A Claude Code hook (TAB-14) will block it.
+- Agents never create or push tags or GitHub releases. A Claude Code hook (TAB-14) will block
+  `git push` of a tag and `gh release create`; scripts and raw API calls aren't covered.
 - Every push to `main` runs the full suite. A red `main` is a stop-the-line event: the loop
   fixes or reverts before anything else.
 - Agents never push directly to `main`.

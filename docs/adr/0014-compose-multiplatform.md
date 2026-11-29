@@ -1,5 +1,5 @@
 ---
-status: accepted, UI part superseded by ADR-0017
+status: accepted
 ---
 
 # One Kotlin codebase with Compose Multiplatform; audio and networking stay native

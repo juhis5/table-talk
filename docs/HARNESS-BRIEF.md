@@ -102,7 +102,7 @@ Each chosen rule must say **where it is enforced**: editor/Claude hook (instant)
   needed for the lead to enable auto-merge.
 - The full CI gate list in `workflow/ci.md` is the minimum: design the workflows, required
   status check names, affected-detection rules + conservative fallbacks, caching, the full run on
-  full run, and a flaky-test policy.
+  every push to `main`, and a flaky-test policy.
 - **External AI PR reviewer** (see `workflow/ai-review.md`): compare current
   options for a **private repo** — free-tier limits, price, config against repo rules, Actions
   minutes consumed, data/privacy terms — and recommend one. Verify pricing on vendor sites; it

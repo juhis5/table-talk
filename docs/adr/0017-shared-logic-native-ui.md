@@ -22,7 +22,8 @@ snapshot images of both apps in each PR.
 ## Consequences
 
 - Each screen is built twice, but only the layout. State, strings and actions come from the
-  shared view models, so the two apps can't disagree on what a screen shows or does.
+  shared view models, so both apps work from the same data and logic. Whether the two screens
+  present it the same way is checked by the component spec and the snapshot images.
 - A token changes in one place, the JSON file. The generated Swift and Kotlin files are checked
   in, so builds and Xcode don't need Node; CI regenerates them and fails if they differ from
   what is committed.
