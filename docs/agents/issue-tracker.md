@@ -1,8 +1,8 @@
 # Issue tracker: Linear
 
 Issues and specs live in Linear, team **Table Talk** (key `TAB`), not GitHub
-Issues. Use the Linear MCP tools. Writing rules for titles and descriptions are
-in [docs/WRITING.md](../WRITING.md).
+Issues. Use the Linear MCP tools. How to word titles and descriptions is in
+[docs/LINEAR-ISSUES.md](../LINEAR-ISSUES.md).
 
 ## Conventions
 
