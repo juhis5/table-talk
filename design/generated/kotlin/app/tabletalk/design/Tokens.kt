@@ -17,6 +17,7 @@ object Tokens {
         fontFamily = FontFamily.SansSerif,
         fontSize = 16.sp,
         fontWeight = FontWeight(400),
+        letterSpacing = 0.sp,
         lineHeight = 24.sp,
     )
 }

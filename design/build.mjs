@@ -36,13 +36,20 @@ const FONT_WEIGHTS = {
   800: ".heavy",
   900: ".black",
 };
-const TYPOGRAPHY_FIELDS = ["fontFamily", "fontSize", "fontWeight", "lineHeight"];
+const TYPOGRAPHY_FIELDS = ["fontFamily", "fontSize", "fontWeight", "letterSpacing", "lineHeight"];
 
-const px = (token, value) => {
-  const match = /^(\d+(?:\.\d+)?)px$/.exec(value);
-  return match ? Number.parseFloat(match[1]) : unsupported(token, `the dimension "${value}" (only px)`);
+// Values use the DTCG 2025.10 shapes: dimensions are { value, unit } and colours are sRGB objects
+// whose optional hex the generators read.
+const px = (token, dimension) =>
+  dimension?.unit === "px" && typeof dimension.value === "number"
+    ? dimension.value
+    : unsupported(token, `the dimension ${JSON.stringify(dimension)} (only { value, unit: "px" })`);
+const hex = (token) => {
+  const { colorSpace, hex: value } = token.$value ?? {};
+  return colorSpace === "srgb" && /^#[0-9A-Fa-f]{6}$/.test(value)
+    ? value.slice(1)
+    : unsupported(token, `the colour ${JSON.stringify(token.$value)} (only sRGB with a #RRGGBB hex)`);
 };
-const hex = (token) => (/^#[0-9A-Fa-f]{6}$/.test(token.$value) ? token.$value.slice(1) : unsupported(token, `the colour "${token.$value}" (only #RRGGBB)`));
 
 // Each entry holds one token's output for both platforms, so a type can't be added to only one.
 const GENERATORS = {
@@ -68,19 +75,23 @@ const GENERATORS = {
     }
     const family = lookup(FONT_FAMILIES, v.fontFamily) ?? unsupported(token, `the fontFamily "${v.fontFamily}"`);
     const weight = lookup(FONT_WEIGHTS, v.fontWeight) ?? unsupported(token, `the fontWeight "${v.fontWeight}"`);
+    if (typeof v.lineHeight !== "number") unsupported(token, `the lineHeight ${JSON.stringify(v.lineHeight)} (only a number)`);
     const name = camel(token.path);
+    const lineHeight = px(token, v.fontSize) * v.lineHeight;
     return {
       kotlin: [
         `val ${name} = TextStyle(`,
         `    fontFamily = ${family.kotlin},`,
         `    fontSize = ${px(token, v.fontSize)}.sp,`,
         `    fontWeight = FontWeight(${v.fontWeight}),`,
-        `    lineHeight = ${px(token, v.lineHeight)}.sp,`,
+        `    letterSpacing = ${px(token, v.letterSpacing)}.sp,`,
+        `    lineHeight = ${lineHeight}.sp,`,
         ")",
       ],
       swift: [
         `public static let ${name} = Font.system(size: ${px(token, v.fontSize)}, weight: ${weight}, design: ${family.swiftDesign})`,
-        `public static let ${name}LineHeight: CGFloat = ${px(token, v.lineHeight)}`,
+        `public static let ${name}LetterSpacing: CGFloat = ${px(token, v.letterSpacing)}`,
+        `public static let ${name}LineHeight: CGFloat = ${lineHeight}`,
       ],
     };
   },
