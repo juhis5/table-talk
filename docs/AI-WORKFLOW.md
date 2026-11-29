@@ -73,7 +73,7 @@ plan, implement or review.
   finding is fixed or answered with a reason.
 - **`check` (affected-only) is green locally and the required CI gate is green.**
 - Codacy findings on the change are fixed or explained in the PR ([Codacy](workflow/codacy.md)).
-- No deleted/weakened tests, except redundant ones the lead prunes
+- No weakened tests; no deleted tests, except redundant ones the lead prunes
   ([Testing](workflow/testing.md#keeping-the-suite-lean)); no new suppressions without `approved-suppression`.
 - Docs/ADRs/skills updated if behaviour, a decision or a rule changed.
 - Conventional Commit title; PR links the issue; commit, PR and issue text follows

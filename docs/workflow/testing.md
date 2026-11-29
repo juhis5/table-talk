@@ -60,7 +60,7 @@ table above says; don't test a rule again through the UI when a shared test alre
 the same bug, or one case-list test could replace several), the implementer says so in the PR.
 The lead may then merge or remove it in its own `test:` PR that names the remaining test covering
 each removed case. The fresh-context reviewer must confirm that coverage before the PR leaves
-draft.
+draft. The planned test-count check ([CI](ci.md)) must let such a reviewed pruning PR through.
 
 **Speed.** `just check` runs only the affected tests; run that, not `--all`, while working
 ([CI](ci.md)). The `retro` skill's test-loop check flags slow runs, full runs where an affected
