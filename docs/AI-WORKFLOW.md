@@ -26,6 +26,12 @@ features, but keep the roles, gates and rules.
 | **Implementer** | Sonnet | Implements exactly one issue on its own branch, **tests first**, runs all gates, opens a PR to `develop` | Changes scope; edits lint configs/baselines/architecture rules/CI; adds suppressions; deletes or weakens existing tests; touches other issues' files |
 | **Reviewer** | Opus, **fresh context** | Reviews a PR given only the diff + issue + intent, against `review-checklist` ([`REVIEW-CHECKLIST.md`](REVIEW-CHECKLIST.md)); checks the tests first | Sees the lead's plan or conversation (keeps it unbiased) |
 
+The lead is the Claude session that works on a change, such as the agent in a project thread.
+It runs the loop below for that change and starts researchers, implementers and the reviewer as
+subagents. A project coordinator session, if there is one, isn't a lead: it passes the owner's
+requests to threads, relays messages, and edits Linear for a thread that can't. It doesn't
+plan, implement or review.
+
 ## The loop
 
 ```
