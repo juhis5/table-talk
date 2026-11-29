@@ -1,54 +1,55 @@
 package app.tabletalk.table
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import app.tabletalk.roster.JoinResult
 import app.tabletalk.roster.Participant
 import app.tabletalk.roster.ParticipantId
 import app.tabletalk.roster.Roster
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 
-/**
- * Joins and leaves the table as this device and exposes the result as [uiState].
- *
- * Actions are called from the UI thread, one at a time.
- */
+// Until peers arrive over the network, this device is the only participant.
+private val LOCAL_ID = ParticipantId("local")
+
+/** Joins and leaves the table as this device and exposes the result as [uiState]. */
 class TableViewModel(
     private val deviceName: DeviceName,
     initialRoster: Roster = Roster(),
 ) : ViewModel() {
-    private var roster = initialRoster
-    private val state = MutableStateFlow(initialRoster.toUiState())
+    private val roster = MutableStateFlow(initialRoster)
 
-    val uiState: StateFlow<TableUiState> = state.asStateFlow()
+    val uiState: StateFlow<TableUiState> =
+        roster
+            .map { it.toUiState() }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, initialRoster.toUiState())
 
     /** Seats this device under its current name; does nothing if it is seated or the table is full. */
     fun join() {
-        val result = roster.join(Participant(LOCAL_ID, deviceName.current()))
-        if (result is JoinResult.Joined) show(result.roster)
+        roster.update { current ->
+            when (val result = current.join(Participant(LOCAL_ID, deviceName.current()))) {
+                is JoinResult.Joined -> result.roster
+                JoinResult.AlreadyJoined, JoinResult.TableFull -> current
+            }
+        }
     }
 
     /** Removes this device from the table. */
     fun leave() {
-        show(roster.leave(LOCAL_ID))
+        roster.update { it.leave(LOCAL_ID) }
     }
 
-    private fun show(newRoster: Roster) {
-        roster = newRoster
-        state.value = newRoster.toUiState()
-    }
-
-    private fun Roster.toUiState() =
-        TableUiState(
-            title = TITLE,
+    private fun Roster.toUiState(): TableUiState {
+        val isJoined = LOCAL_ID in this
+        return TableUiState(
+            title = "Table",
             participantNames = participants.map { it.name },
-            isJoined = LOCAL_ID in this,
+            isJoined = isJoined,
+            actionLabel = if (isJoined) "Leave" else "Join",
         )
-
-    private companion object {
-        // Until peers arrive over the network, this device is the only participant.
-        val LOCAL_ID = ParticipantId("local")
-        const val TITLE = "Table"
     }
 }

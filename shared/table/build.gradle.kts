@@ -14,5 +14,3 @@ kotlin {
         }
     }
 }
-
-extra["mutationThreshold"] = 90

@@ -3,10 +3,15 @@ package app.tabletalk.table
 import app.tabletalk.roster.Participant
 import app.tabletalk.roster.ParticipantId
 import app.tabletalk.roster.Roster
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -22,13 +27,19 @@ class TableViewModelTest {
 
     private val device = FakeDeviceName("Ana's Pixel")
 
+    @BeforeTest
+    fun useTestMainDispatcher() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @AfterTest
+    fun restoreMainDispatcher() = Dispatchers.resetMain()
+
     private fun viewModel(roster: Roster = Roster()) = TableViewModel(device, roster)
 
     @Test
     fun startsWithAnEmptyTableTheDeviceHasNotJoined() {
         val state = viewModel().uiState.value
 
-        assertEquals(TableUiState(title = "Table", participantNames = emptyList(), isJoined = false), state)
+        assertEquals(TableUiState("Table", emptyList(), isJoined = false, actionLabel = "Join"), state)
     }
 
     @Test
@@ -86,8 +97,27 @@ class TableViewModelTest {
         }
 
     @Test
-    fun showsTheTitleTable() {
+    fun titlesTheScreenTable() {
         assertEquals("Table", viewModel().uiState.value.title)
+    }
+
+    @Test
+    fun offersLeaveOnceTheDeviceHasJoined() {
+        val viewModel = viewModel()
+
+        viewModel.join()
+
+        assertEquals("Leave", viewModel.uiState.value.actionLabel)
+    }
+
+    @Test
+    fun offersJoinAgainAfterTheDeviceLeaves() {
+        val viewModel = viewModel()
+        viewModel.join()
+
+        viewModel.leave()
+
+        assertEquals("Join", viewModel.uiState.value.actionLabel)
     }
 
     @Test

@@ -12,11 +12,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import app.tabletalk.design.Tokens
 import app.tabletalk.table.TableUiState
 
-/** The table: its title, who is at it, and a button to join or leave. */
+/** The table: its title, who is at it, and one button that joins or leaves. */
 @Composable
 fun TableScreen(
     state: TableUiState,
@@ -39,10 +38,8 @@ fun TableScreen(
                     Text(text = name, style = MaterialTheme.typography.bodyLarge)
                 }
             }
-            if (state.isJoined) {
-                Button(onClick = onLeave, shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.leave)) }
-            } else {
-                Button(onClick = onJoin, shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.join)) }
+            Button(onClick = if (state.isJoined) onLeave else onJoin, shape = MaterialTheme.shapes.medium) {
+                Text(state.actionLabel)
             }
         }
     }

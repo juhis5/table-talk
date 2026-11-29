@@ -21,8 +21,8 @@ class TableScreenTest {
         onLeave: () -> Unit = {},
     ) = compose.setContent { TableTalkTheme { TableScreen(state, onJoin, onLeave) } }
 
-    private val notJoined = TableUiState(title = "Table", participantNames = listOf("Ben"), isJoined = false)
-    private val joined = TableUiState(title = "Table", participantNames = listOf("Ben", "Ana"), isJoined = true)
+    private val notJoined = TableUiState("Table", listOf("Ben"), isJoined = false, actionLabel = "Join")
+    private val joined = TableUiState("Table", listOf("Ben", "Ana"), isJoined = true, actionLabel = "Leave")
 
     @Test
     fun showsTheTitleAndEveryParticipant() {

@@ -11,7 +11,10 @@ apply.
 - Android code implements ports defined in shared code (`AndroidDeviceName`); logic goes in
   `shared/`, not here.
 - A UI change needs a re-recorded snapshot: `./gradlew :android:app:recordRoborazziDebug`, then
-  look at the PNG in `app/src/test/snapshots/` before committing it.
+  look at the PNG in `app/src/test/snapshots/` before committing it. Record on Linux (a cloud
+  session or CI), never on macOS: verification compares with a threshold of 0 and fonts render
+  differently.
+- Screens define no UI strings: labels live in the shared `TableUiState`.
 - Composables take `modifier: Modifier = Modifier` as their first optional parameter and never read a
   view model; the activity does.
 - Tests run on the JVM with Robolectric: `just check-kotlin :android:app`.
