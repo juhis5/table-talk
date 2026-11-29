@@ -24,7 +24,8 @@ if ! just --version 2>/dev/null | grep -q "$JUST_VERSION"; then
 fi
 
 sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-if [ ! -x "$sdkmanager" ]; then
+cmdline_marker="$ANDROID_HOME/cmdline-tools/latest/.table-talk-build"
+if [ ! -x "$sdkmanager" ] || [ "$(cat "$cmdline_marker" 2>/dev/null)" != "$ANDROID_CMDLINE_TOOLS_BUILD" ]; then
   log "installing Android command-line tools $ANDROID_CMDLINE_TOOLS_BUILD"
   tmp="$(mktemp -d)"
   curl -fsSL -o "$tmp/tools.zip" \
@@ -33,6 +34,7 @@ if [ ! -x "$sdkmanager" ]; then
   mkdir -p "$ANDROID_HOME/cmdline-tools"
   rm -rf "$ANDROID_HOME/cmdline-tools/latest"
   mv "$tmp/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+  echo "$ANDROID_CMDLINE_TOOLS_BUILD" > "$cmdline_marker"
   rm -rf "$tmp"
 fi
 if [ ! -d "$ANDROID_HOME/${ANDROID_PLATFORM//;//}" ] || [ ! -d "$ANDROID_HOME/${ANDROID_BUILD_TOOLS//;//}" ]; then

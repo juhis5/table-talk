@@ -8,7 +8,8 @@ depend on the Sentry SDK. Owner decision F5, 2026-11-29. Design: `docs/research/
 
 ## Consequences
 
-- The Sentry SDKs attach a persistent installation ID by default. The integration strips it
-  before sending, and a test checks that no event carries it.
+- No event carries a persistent device or installation identifier. The integration checks what
+  the pinned Sentry SDK versions attach by default, strips any such ID before sending, and a test
+  checks that no event carries one.
 - Turning reports off deletes reports already queued on the phone, so nothing collected before
   the opt-out is sent after the phone reconnects. A test covers this too.
