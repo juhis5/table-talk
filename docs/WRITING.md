@@ -3,7 +3,7 @@
 Most text in this project is written by AI agents and read by people: the owner, future
 contributors, and anyone browsing the public repo. These rules keep that text short, specific and
 human. They apply to commit messages, PR titles and descriptions, Linear issues and comments, and
-review replies.
+review replies. Code comments: [CODE-COMMENTS.md](CODE-COMMENTS.md).
 
 Sources: [Conventional Commits 1.0](https://www.conventionalcommits.org/en/v1.0.0/),
 [How to Write a Git Commit Message](https://cbea.ms/git-commit/),
@@ -77,16 +77,8 @@ lock. It now lives in the foreground service with the audio session.
 Refs: TAB-14
 ```
 
-Bad:
-
-```text
-fix: Comprehensive improvements to hotspot handling 🚀
-
-This commit enhances the robustness of the hotspot functionality by
-ensuring that it seamlessly persists across various lifecycle events.
-- Updated HotspotManager.kt
-- Updated AudioService.kt
-```
+Bad: `fix: Comprehensive improvements to hotspot handling 🚀`, with a body that says "enhances
+the robustness" and lists the changed files.
 
 ## Pull requests
 
@@ -103,69 +95,7 @@ ensuring that it seamlessly persists across various lifecycle events.
 
 ## Linear issues
 
-Issues live in the Linear team **Table Talk** (key `TAB`). Type goes in the label (Bug, Feature,
-Improvement), not the title.
-
-- **Title:** the task, as an imperative phrase a person can scan in a list. 60 characters or
-  less. "Measure Bluetooth latency on Pixel 8", not "Latency investigation".
-- **Description:** only what the person or agent doing the work needs. Copy the template below and
-  delete sections that don't apply.
-- **One issue, one outcome.** If it needs a plan or a discussion, that's a document. If it has
-  many parts, split it.
-- **Agent detail** (implementation plans, file lists, logs) goes in a collapsed section at the end,
-  so the top stays readable:
-
-  ```text
-  +++ Agent notes
-
-  Details for agents go here.
-
-  +++
-  ```
-
-- **Comments and status updates:** what changed, what's next, what's blocked. Two or three lines.
-
-Issue template (paste into Linear: Settings, Teams, Table Talk, Templates):
-
-```markdown
-<One or two sentences: what needs to happen and why.>
-
-**Done when**
-- <checkable outcome>
-- <checkable outcome>
-
-**Tests to write first**
-- <test case> (pure logic only; delete for other work)
-
-**Scope**
-- May change: <files or modules>
-- Out of scope: <what not to touch>
-
-**Read first**
-- <skills, docs, ADRs>
-
-**Blocked by**
-- <TAB-issue, or delete>
-
-Definition of done: docs/AI-WORKFLOW.md, "Definition of done".
-```
-
-Bug template:
-
-```markdown
-**What happens**
-<Actual behaviour, with the exact error or numbers.>
-
-**Expected**
-<What should happen.>
-
-**Steps**
-1. <step>
-2. <step>
-
-**Device**
-<Phone model, OS version, earbuds, app build.>
-```
+Titles, descriptions, templates and comments: [LINEAR-ISSUES.md](LINEAR-ISSUES.md).
 
 ## Before you post
 

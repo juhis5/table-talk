@@ -61,5 +61,6 @@ knowledge_base:
     filePatterns:
       - "CLAUDE.md"
       - "docs/WRITING.md"
+      - "docs/LINEAR-ISSUES.md"
       - "docs/CODE-COMMENTS.md"
       - "docs/REVIEW-CHECKLIST.md"
