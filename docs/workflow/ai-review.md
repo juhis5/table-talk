@@ -7,7 +7,7 @@ because different models catch different blind spots:
 
 | Reviewer | Runs on | Configured in |
 |---|---|---|
-| CodeRabbit | Every non-draft PR to `develop` and `main` | [`.coderabbit.yaml`](../../.coderabbit.yaml), which points it at the rule docs |
+| CodeRabbit | Every non-draft PR to `main` | [`.coderabbit.yaml`](../../.coderabbit.yaml), which points it at the rule docs |
 | cubic | Every PR (set by the owner) | cubic's own settings. Its free tier has a monthly review limit |
 
 Rules:

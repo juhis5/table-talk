@@ -39,8 +39,8 @@ Each chosen rule must say **where it is enforced**: editor/Claude hook (instant)
 
 ## 3. Code style, formatting, linting, static analysis
 
-- **Swift:** SwiftFormat vs Apple `swift-format`; SwiftLint (rule set, strictness, custom rules);
-  Periphery (dead code); compiler strictness (Swift 6 strict concurrency, warnings as errors).
+- **Swift:** decided (ADR 0017): SwiftLint and Apple `swift-format` for `ios/`, no Periphery;
+  research their rule sets, strictness and custom rules; compiler strictness (Swift 6 strict concurrency, warnings as errors).
 - **Kotlin/Android:** ktlint vs ktfmt; **detekt** (complexity, code smells — the Kotlin
   counterpart of PMD); Android Lint (warnings as errors, baseline policy); compiler
   `allWarningsAsErrors`; evaluate whether **PMD/CPD** adds anything (e.g. copy-paste detection)
@@ -59,18 +59,19 @@ Each chosen rule must say **where it is enforced**: editor/Claude hook (instant)
 - What is tested where: unit (pure logic, strict test-first), integration (codec round-trip,
   loopback transport), device-only manual tests (latency, Bluetooth) with a checklist in
   `docs/TESTING.md`.
-- Optional: snapshot/UI tests — decide if worth it at this size.
+- Snapshot/UI tests are decided (owner, 2026-11-29): Roborazzi for Compose, SwiftUI snapshot
+  tests on macOS CI (ADR 0017).
 - **Pragmatic TDD is decided** (see `workflow/testing.md`): research how to make it stick
   with agents — test-list-in-issue format, a CI check that test count never drops and flags
-  changed/removed assertions, and **mutation testing** for core modules (Pitest for Kotlin,
-  Muter or alternatives for Swift — check maturity and CI cost).
+  changed/removed assertions, and **mutation testing** for core modules (Pitest on the shared
+  Kotlin logic; for Swift, check whether Muter or an alternative is worth it).
 
 ## 5. Build, dependencies, versions
 
 - Command-line builds that agents can run headless: `xcodebuild` / Tuist and `./gradlew` tasks,
   wrapped in one entry point (e.g. `make check` or `just check`) with two modes: **affected-only**
-  (default — detects what changed vs `develop` and runs only what it can affect) and `--all`
-  (everything; used on release PRs). See `workflow/ci.md`. Research the best
+  (default — detects what changed vs `main` and runs only what it can affect) and `--all`
+  (everything; runs on every push to `main`). See `workflow/ci.md`. Research the best
   current tooling for change detection and affected-module testing on Gradle and SwiftPM/Xcode.
 - Toolchain pinning (Xcode version, Swift, JDK, Gradle, AGP, Kotlin) and how it's documented.
 - Dependency management (SPM, Gradle version catalog) and updates (Renovate vs Dependabot).
@@ -95,13 +96,13 @@ Each chosen rule must say **where it is enforced**: editor/Claude hook (instant)
     repo).
   - Deliver: the workflow design, an estimated minutes-per-PR table (docs / Android / iOS-logic /
     iOS-app / both) and monthly estimate vs the free quota, and a usage-report job.
-- **Branch model is decided** (see `workflow/branching.md`): feature → `develop`
-  auto-merge on green CI + clean review; `develop` → `main` needs owner approval. Research and
-  document the exact GitHub rulesets / branch protection and auto-merge settings for both, and
-  whether a GitHub App/token is needed for the lead to enable auto-merge.
+- **Branch model is decided** (see `workflow/branching.md`): feature → `main` auto-merge on green CI
+  and a clean review; a release is a tag the owner creates (ADR 0016). Research and document the exact
+  GitHub rulesets / branch protection and auto-merge settings, and whether a GitHub App/token is
+  needed for the lead to enable auto-merge.
 - The full CI gate list in `workflow/ci.md` is the minimum: design the workflows, required
-  status check names, affected-detection rules + conservative fallbacks, caching, the release-PR
-  full run, and a flaky-test policy.
+  status check names, affected-detection rules + conservative fallbacks, caching, the full run on
+  every push to `main`, and a flaky-test policy.
 - **External AI PR reviewer** (see `workflow/ai-review.md`): compare current
   options for a **private repo** — free-tier limits, price, config against repo rules, Actions
   minutes consumed, data/privacy terms — and recommend one. Verify pricing on vendor sites; it
@@ -132,13 +133,13 @@ Research current Claude Code capabilities (they change fast — read the officia
 
 - Empty `ios/` and `android/` skeleton apps (one placeholder screen, one trivial pure-logic unit
   each) where `check` (affected-only) and `check --all` both work locally, CI runs the same two
-  tiers (feature PR vs release PR), and everything is green. Prove affected-detection: a change
+  tiers (feature PR vs push to `main`), and everything is green. Prove affected-detection: a change
   in one module runs only that module's (and dependents') tests; a build-config change falls back
   to the full platform suite.
 - Deliberately broken sample (e.g. a layer violation, a lint error) proven to **fail** each gate,
   then removed — evidence the gates actually bite.
-- `docs/adr/` (ADRs), `docs/ARCHITECTURE.md`, `CLAUDE.md` files, `.claude/` harness,
-  `.github/` workflows + templates (with **measured** minutes for a docs-only, an Android-only
-  and an iOS PR, plus cache hit rates on a second run), `develop` branch protection + auto-merge working (proven by
-  one trivial PR that auto-merges), `main` protection requiring owner approval.
+- `docs/adr/` (ADRs), `docs/ARCHITECTURE.md`, `CLAUDE.md` files, `.claude/` harness, `.github/`
+  workflows + templates (with **measured** minutes for a docs-only, an Android-only and an iOS PR,
+  plus cache hit rates on a second run), `main` ruleset + auto-merge working (proven by one trivial
+  PR that auto-merges).
 - Docs organised per `workflow/knowledge.md`.

@@ -1,19 +1,19 @@
 # CI: two tiers
 
-What runs where (local, feature PR, release PR), how "affected" is decided, and how CI stays inside the free quota. Part of the [AI workflow](../AI-WORKFLOW.md).
+What runs where (local, feature PR, `main`), how "affected" is decided, and how CI stays inside the free quota. Part of the [AI workflow](../AI-WORKFLOW.md).
 
-Speed and cost both matter, so checks are scoped to the change everywhere **except the release
-PR**. One entry point, two modes:
+Speed and cost both matter, so checks are scoped to the change everywhere **except on
+`main`**. One entry point, two modes:
 
-- `check` — **affected-only**: works out what changed (vs. `develop`) and runs only the checks
+- `check` — **affected-only**: works out what changed (vs. `main`) and runs only the checks
   and tests that change can affect.
 - `check --all` — **everything**, both platforms.
 
 | Where | What runs |
 |---|---|
 | **Local** (git hooks + agents before pushing) | `check` (affected-only). Format + lint on changed files in pre-commit (seconds); affected tests before push. |
-| **Feature PR → `develop`** (auto-merge gate) | `check` (affected-only) in CI. |
-| **Release PR `develop` → `main`** (owner approves) | `check --all`: full build of both platforms (debug + release), all tests, all integration tests, mutation testing, full coverage, dependency/license audit. The owner's device-test results are also required here. |
+| **Feature PR → `main`** (auto-merge gate) | `check` (affected-only) in CI. |
+| **Push to `main`** (after each merge) | `check --all`: full build of both platforms (debug + release), all tests, all integration tests, mutation testing, full coverage, dependency/license audit. The owner tags only a commit whose run is green ([ADR 0016](../adr/0016-main-only-tagged-releases.md)). |
 
 ## How "affected" is decided
 
@@ -35,7 +35,7 @@ PR**. One entry point, two modes:
 1. **Format check** (Swift + Kotlin + markdown/YAML).
 2. **Lint + static analysis**, warnings as errors (SwiftLint, detekt, Android Lint, …).
 3. **Architecture tests** (module/layer dependency rules).
-4. **Build** of the affected platform (debug; release build only in the release tier).
+4. **Build** of the affected platform (debug; release build only in the full run on `main`).
 5. **Unit tests** of affected modules + **shared test-vector suite** when the protocol is touched.
 6. **Integration tests** related to the affected modules (codec round-trip, loopback transport).
 7. **Coverage gate** on affected core modules; **test-count / test-weakening check**.
@@ -43,8 +43,8 @@ PR**. One entry point, two modes:
 9. **PR hygiene** always: Conventional Commit title, linked issue, no new suppressions without
    the `approved-suppression` label (only the owner/lead adds it).
 
-Trade-off accepted: if affected-detection ever misses something, `develop` can break and it's
-caught by the release PR's full run at the latest. Any such miss becomes a bug issue against the
+Trade-off accepted: if affected-detection ever misses something, `main` can break, and the full
+run after that merge catches it. Any such miss becomes a bug issue against the
 detection rules. Flaky test policy: a flaky test is quarantined only via an issue with owner
 approval, never silently retried until green.
 
@@ -55,12 +55,12 @@ included, are free. Keep CI cheap anyway: **macOS runners are slower and scarcer
 repo could go private again. Design goal: **stay inside the free tier**, with a spending limit of
 $0 so CI can never cost money by accident. Principles (Phase 1 designs and measures them):
 
-1. **Affected-only everywhere except the release PR** (above). One always-running **aggregate
+1. **Affected-only everywhere except on `main`** (above). One always-running **aggregate
    "gate" job** is the single required check, so skipped jobs don't block auto-merge.
 2. **Linux for everything possible, macOS only when unavoidable.** Kotlin/Android, all format +
-   lint tools (SwiftLint/SwiftFormat run on Linux too), and **pure-logic Swift packages (no Apple
+   lint tools (SwiftLint and swift-format run on Linux too), and **pure-logic Swift packages (no Apple
    frameworks) build and test on Linux**. macOS runs only the Xcode app build + Apple-framework
-   tests, and on feature PRs only when iOS app code is affected. The release PR always runs it.
+   tests, and on feature PRs only when iOS app code is affected. Every push to `main` runs it.
 3. **Aggressive, correct caching.** Gradle (build cache, configuration cache, dependencies,
    wrapper), SPM / build products, tool binaries (SwiftLint etc.), prebuilt libopus per platform
    (built once, cached/stored as an artifact, rebuilt only when its version changes). Cache keys
@@ -69,9 +69,9 @@ $0 so CI can never cost money by accident. Principles (Phase 1 designs and measu
 4. **Fail fast and cheap first.** Format + lint (seconds) gate the expensive build/test jobs.
 5. **Never waste a run:** cancel in-progress runs on a new push (`concurrency`), skip drafts,
    `timeout-minutes` on every job, no Android emulator tests in CI (JVM/Robolectric instead), no
-   scheduled full runs (the release PR is the full run).
-6. **Branch "up to date" re-runs:** requiring PRs to be up to date with `develop` re-runs CI
-   every time `develop` moves — Phase 1 weighs that cost vs. risk (or uses a merge queue).
+   scheduled full runs (each push to `main` is the full run).
+6. **Branch "up to date" re-runs:** requiring PRs to be up to date with `main` re-runs CI
+   every time `main` moves — Phase 1 weighs that cost vs. risk (or uses a merge queue).
 7. **Count bot costs too:** AI reviewers or actions that consume Actions minutes count against
    the budget.
 8. **Measure:** a monthly CI-minutes report (Linux vs macOS, per workflow) in a Linear issue;

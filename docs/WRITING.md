@@ -46,7 +46,7 @@ Required attribution lines added by tooling (for example a `Co-Authored-By:` tra
 ## Commit messages
 
 Format: [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). Feature PRs are
-squash-merged, so the PR title becomes the commit on `develop` and must follow this too.
+squash-merged, so the PR title becomes the commit on `main` and must follow this too.
 
 ```text
 <type>[(<scope>)]: <what this commit does>
@@ -88,8 +88,10 @@ the robustness" and lists the changed files.
   and delete the rest.
 - **Length:** a normal PR description fits on one screen, about 200 words or less. A long
   description usually means the PR should be split.
-- **Linear:** put `Fixes TAB-12` (or `Refs TAB-12` if it doesn't finish the issue) in the
-  description so Linear links the PR and moves the issue.
+- **Linear:** put `Fixes TAB-12` in the description only of the PR that finishes the issue;
+  Linear links that PR and moves the issue through In Review to Done. A PR that only contributes
+  uses `Refs TAB-12`. Don't name other issues at all, in the title, description or branch: Linear
+  links any PR that mentions an issue id, and that can move the issue's status by mistake.
 - **Review replies:** say what you changed, or why you won't, in one or two sentences. No thanks,
   no apologies.
 

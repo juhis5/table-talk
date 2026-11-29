@@ -12,12 +12,14 @@ But apply it where it pays:
 | Wrappers around platform APIs (audio session, hotspot, sockets) | Thin wrapper behind an interface; test the logic using it with fakes. Don't unit-test the OS. |
 | Integration (codec round-trip, loopback over localhost UDP) | Automated integration tests in CI where the platform allows. |
 | UI | A few behaviour tests on key flows (start/join table); no pixel tests unless Phase 1 says otherwise. |
-| Latency, Bluetooth, echo, background, battery | **Device-only, manual** — checklist in `docs/TESTING.md` (created in Phase 1), results recorded in the issue/release PR. |
+| Latency, Bluetooth, echo, background, battery | **Device-only, manual** — checklist in `docs/TESTING.md` (created in Phase 1), results recorded in the issue or the release issue. |
 
 Rules that keep agents honest:
 - Implementers may **add** tests but not delete, skip or loosen existing ones; the reviewer and a
   CI check (e.g. test count must not drop; changed assertions flagged) enforce this.
 - Bug fix = a failing test that reproduces the bug first.
 - Coverage gate on pure-logic modules only (Phase 1 sets the number). Coverage alone is gameable,
-  so Phase 1 also evaluates **mutation testing** for core modules (e.g. Pitest for Kotlin, Muter
-  for Swift) — it catches tests that execute code but assert nothing.
+  so core modules also get **mutation testing** (Pitest on the shared Kotlin logic) — it catches
+  tests that execute code but assert nothing.
+- Snapshot tests for each UI: Roborazzi for the Compose screens, SwiftUI snapshot tests on macOS
+  CI ([ADR 0017](../adr/0017-shared-logic-native-ui.md)).

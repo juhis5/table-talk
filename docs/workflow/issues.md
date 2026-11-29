@@ -15,7 +15,7 @@ Linear has no Blocked status.
 | Todo | Ready to start: meets the template in [LINEAR-ISSUES.md](../LINEAR-ISSUES.md) and has no open blocker | Lead, once the issue is fully written; the owner, for issues they write themselves |
 | In Progress | Someone is working on it | The implementer, on starting: assign yourself and set In Progress. Linear also sets it when a draft PR opens |
 | In Review | A PR is open and waiting for review or CI | Linear, when the PR is opened |
-| Done | The PR is merged into `develop` | Linear, on merge. Work without a PR (research, decisions): the lead, with a closing comment that links the result |
+| Done | The PR is merged into `main` | Linear, on merge. Work without a PR (research, decisions): the lead, with a closing comment that links the result |
 | Canceled | Won't be done | Lead or owner, with a comment saying why. Agents cancel only issues they created |
 | Duplicate | Same as another issue | Lead, marking which issue it duplicates |
 
@@ -31,7 +31,8 @@ Rules:
   was tried, then move on.
 - **Device tests:** the lead creates a separate issue assigned to the owner, with the steps and
   numbers to report. The code issue can be Done before the device test.
-- `develop` → `main` releases are tracked as Linear project milestones, not per issue.
+- Releases are tracked as Linear project milestones. The release itself is one `needs-owner`
+  issue with the notes, the commit and the device-test steps ([branching](branching.md)).
 
 ## Linear settings
 
@@ -39,7 +40,7 @@ Set once by the owner, in Linear: Settings, Teams, Table Talk, Workflow, Pull re
 
 - On draft PR open: **In Progress**
 - On PR open: **In Review**
-- On PR merge: **Done**, for PRs into `develop`. Leave PRs into `main` without an action.
+- On PR merge: **Done**.
 
 ## Labels
 

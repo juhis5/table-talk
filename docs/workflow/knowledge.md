@@ -18,7 +18,7 @@ fetched, and closed issues are effectively forgotten. So nothing that must still
 | Research findings | `docs/research/*.md` | On demand |
 | Tasks, acceptance criteria, progress, discussion, device-test results | **Linear issues (team TAB) / GitHub PRs** | When fetched |
 | Roadmap / phases | Linear projects and milestones | When fetched |
-| Releases | GitHub releases + CHANGELOG generated from commits | — |
+| Releases | Version tags on `main` that the owner creates; release notes and device-test results in the release issue in Linear ([ADR 0016](../adr/0016-main-only-tagged-releases.md)) | When fetched |
 
 Locations marked (Phase 1) don't exist yet; Phase 1 creates them.
 

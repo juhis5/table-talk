@@ -43,10 +43,14 @@ What the harness must cover: **[`docs/HARNESS-BRIEF.md`](docs/HARNESS-BRIEF.md)*
 ## Hard requirements
 
 1. **No internet.** No servers, no accounts, no cellular data. Discovery and audio are fully
-   local. Works in airplane mode with Wi-Fi / Bluetooth turned on.
+   local. Works in airplane mode with Wi-Fi / Bluetooth turned on. The one exception: optional,
+   opt-in crash and error reports are sent later, when the phone is back online
+   ([ADR 0008](docs/adr/0008-opt-in-deferred-diagnostics.md)).
 2. **iPhone ↔ Android works first.** Every design choice must work across both platforms.
-3. **Low latency.** Target mouth-to-ear **≤ 150 ms with Bluetooth earbuds**, ≤ 60 ms with wired
-   headphones. Every buffer is a deliberate, measured choice.
+3. **Low latency.** As low as the hardware allows. Target mouth-to-ear **≤ 150 ms with Bluetooth
+   earbuds**, ≤ 60 ms with wired headphones, as targets to reach rather than limits to stop at.
+   Every buffer is a deliberate, measured choice
+   ([ADR 0015](docs/adr/0015-latency-as-low-as-possible.md)).
 4. **Works with the screen locked / app in background** for the whole session.
 5. **No echo, no self-hearing.** A listener never hears their own voice back, and crosstalk (my
    mic picking up my neighbour's real voice and re-sending it) is suppressed.
@@ -92,9 +96,11 @@ Do not rely on memory — this space changes; cite sources with links and dates.
 ### Why native, not a web app
 
 Browsers can't do offline phone-to-phone audio without a signalling server, and iOS Safari stops
-mic capture when the screen locks. So the app is native: one Kotlin codebase with Compose
-Multiplatform for logic and UI, and platform code (Swift on iOS, Kotlin/C++ on Android) for audio
-and networking. See [ADR 0014](docs/adr/0014-compose-multiplatform.md).
+mic capture when the screen locks. So the app is native: one Kotlin Multiplatform codebase for
+the logic, a native UI on each phone (SwiftUI on iOS, Jetpack Compose on Android) built from shared
+design tokens, and platform code (Swift on iOS, Kotlin/C++ on Android) for audio and networking.
+See ADRs [0014](docs/adr/0014-compose-multiplatform.md) and
+[0017](docs/adr/0017-shared-logic-native-ui.md).
 
 ### Latency budget (Bluetooth earbuds, estimates — measure them)
 
@@ -140,17 +146,19 @@ Bandwidth is trivial: Opus speech at ~24 kbps × up to 5 peers.
 ### Repo layout (starting proposal — Phase 1 finalises it)
 
 ```
-shared/     Kotlin Multiplatform: protocol, jitter buffer, mixer, session, Compose UI
-android/    thin Android app + Android audio/hotspot adapters
-ios/        thin iOS app + Swift audio/network adapters
+shared/     Kotlin Multiplatform: protocol, jitter buffer, mixer, session, view models
+design/     design tokens (DTCG JSON) that generate the Swift and Kotlin themes
+android/    Android app: Compose UI + Android audio/hotspot adapters
+ios/        iOS app: SwiftUI + Swift audio/network adapters
 docs/       ARCHITECTURE.md, PROTOCOL.md, TESTING.md, adr/, research/, test-vectors/
 .claude/    agents, skills, commands, hooks for the AI loop
 .github/    CI workflows, issue templates
 ```
 
-Shared logic (packet framing, jitter buffer, mixer, session) and the UI are written once in
+Shared logic (packet framing, jitter buffer, mixer, session, view models) is written once in
 Kotlin and compiled for both platforms, so the two apps can't disagree on the wire protocol
-([ADR 0014](docs/adr/0014-compose-multiplatform.md)).
+([ADR 0014](docs/adr/0014-compose-multiplatform.md)). Each app draws its own screens from the
+shared view models and design tokens ([ADR 0017](docs/adr/0017-shared-logic-native-ui.md)).
 
 ---
 
@@ -163,7 +171,9 @@ Kotlin and compiled for both platforms, so the two apps can't disagree on the wi
 - Debug overlay on both: connection state, packet loss, jitter buffer ms, estimated latency.
 - **Latency test mode** that measures mouth-to-ear honestly in both directions; method documented
   in `docs/TESTING.md`.
-- Exit criteria: ≤ 150 ms each direction with Bluetooth earbuds, no echo, survives 30 min with
+- Exit criteria: ≤ 150 ms each direction with Bluetooth earbuds (or, if the hardware can't reach
+  it, a measured breakdown of where the time goes and continued work on the parts we control, per
+  ADR 0015), no echo, survives 30 min with
   screens locked.
 
 Phase 3: start/join UI, mute, per-person volume, talking indicator, reconnect, 3+ people, 2-hour
@@ -202,15 +212,15 @@ research and implementation to Sonnet subagents and verify everything they bring
 
 Already decided — don't re-open these, design within them (see README "Decided" and
 docs/AI-WORKFLOW.md):
-  - Branching: feature branches -> PR to `develop` (auto-merge on green CI gate + clean
-    fresh-context review + all AI-review comments addressed); `develop` -> `main` only via a
-    release PR I approve. Never push directly to `develop` or `main`.
+  - Branching: feature branches -> PR to `main` (auto-merge on green CI gate + clean
+    fresh-context review + all AI-review comments addressed); a release is a tag I create.
+    Never push directly to `main`.
   - Pragmatic TDD: strict test-first for pure logic, shared test vectors on both platforms,
     tests may not be deleted/weakened, mutation testing on core modules.
   - Knowledge: durable knowledge in repo (short CLAUDE.md, skills, ARCHITECTURE.md, PROTOCOL.md,
     TESTING.md, ADRs in docs/adr/); tasks/progress/discussion only in Linear issues (team TAB) and GitHub PRs.
   - CI in two tiers: `check` = affected-only (local hooks, agents, feature PRs), `check --all` =
-    full suite only on the develop -> main release PR. Conservative fallback to the full platform
+    full suite on every push to `main`. Conservative fallback to the full platform
     suite on build/tooling/CI config changes.
   - CI must stay inside the free GitHub quota on a private repo ($0 spending limit): Linux for
     everything possible, macOS only when iOS app code is affected, strong caching, fail fast.
@@ -222,7 +232,7 @@ Step 1 — Phase 0, prior art. Research existing apps/products/open-source proje
 README "Phase 0". Run several researcher subagents in parallel (e.g. App Store/Play apps,
 hardware/adjacent products, open-source/GitHub). Cite sources with links and dates. Write
 docs/research/PRIOR-ART.md with a comparison table and a build / pivot / don't-build
-recommendation. Open it as a PR to `develop`, then STOP and ask me to decide (human gate).
+recommendation. Open it as a PR to `main`, then STOP and ask me to decide (human gate).
 
 Step 2 — only if I say "build": Phase 1 research. Research everything in docs/HARNESS-BRIEF.md
 with current sources and latest stable versions — never from memory. Write
@@ -233,13 +243,12 @@ propose:
   - the exact format/lint/static-analysis/architecture-test tool set and where each is enforced
     (Claude hook, git hook, CI),
   - the `check` / `check --all` entry point and the affected-detection rules + fallbacks,
-  - the CI workflows: required aggregate gate job, path/module detection, caching, release-PR
-    full run, estimated minutes per PR type vs the free quota, usage report,
+  - the CI workflows: required aggregate gate job, path/module detection, caching, full run
+    on `main`, estimated minutes per PR type vs the free quota, usage report,
   - the external AI PR reviewer choice (verified current pricing for a private repo),
   - the CLAUDE.md files, .claude/ agents (model per role), skills, commands, hooks and
     permissions for the autonomous loop,
-  - GitHub labels, issue + PR templates, exact branch protection/ruleset settings for `develop`
-    and `main`, and how auto-merge gets enabled.
+  - GitHub labels, issue + PR templates, exact ruleset settings for `main`, and how auto-merge gets enabled.
 Ask me about every real fork (AskUserQuestion). STOP for approval before setting anything up.
 
 Step 3 — after I approve: write the harness setup as Linear issues in team TAB (per docs/LINEAR-ISSUES.md, each
@@ -270,11 +279,11 @@ Later sessions (after Phase 1): use the loop prompt in
 - **Phase 0 outcome: build** (2026-11-29). Undertone, the closest competitor, never connected
   iPhone ↔ Android in the owner's test and its Android app crashed. A working cross-platform
   link with measured latency is the gap we fill.
-- **Branching:** feature PRs auto-merge into `develop` on green CI + clean AI review;
-  `develop` → `main` requires owner approval. See `docs/workflow/branching.md`.
+- **Branching:** feature PRs auto-merge into `main` on green CI + clean review; a release is a
+  tag the owner creates. See `docs/workflow/branching.md` and ADR 0016.
 - **Testing:** pragmatic TDD — strict test-first for pure logic, device tests for audio.
 - **Knowledge:** durable knowledge in repo docs (CLAUDE.md, skills, ADRs); tasks and progress in
   Linear issues (team TAB).
-- **CI:** affected-only checks locally and on feature PRs; full suite only on the release PR;
+- **CI:** affected-only checks locally and on feature PRs; full suite on every push to `main`;
   must stay inside the free GitHub quota.
 - **AI review:** an external AI PR reviewer from a different vendor, advisory.
