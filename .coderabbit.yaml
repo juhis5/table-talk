@@ -1,0 +1,75 @@
+# CodeRabbit: external AI PR reviewer (advisory second opinion).
+# See docs/workflow/ai-review.md and docs/research/HARNESS.md §6.7.
+language: en-US
+reviews:
+  profile: chill            # advisory; the in-loop reviewer and CI gates are the hard checks
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  # Writing rules for PR titles and descriptions: docs/WRITING.md. Warnings only (advisory).
+  pre_merge_checks:
+    title:
+      mode: warning
+      requirements: >-
+        Conventional Commit format "<type>: <subject>" or "<type>(<scope>): <subject>" (scope is
+        optional), with type one of feat, fix, docs, test, refactor, perf, build, ci, chore,
+        revert. Subject in imperative mood, lowercase after
+        the colon, no trailing period, whole title 72 characters or less. No emoji.
+    description:
+      mode: warning
+    custom_checks:
+      - name: "Human-readable writing"
+        mode: warning
+        instructions: >-
+          Check the PR description and the commit messages against docs/WRITING.md. Fail if any
+          of these hold: it opens with filler ("This PR...", "In this commit") instead of the
+          point; it uses any word or pattern from the "Words and patterns to avoid" section of
+          docs/WRITING.md; it contains emoji; it lists changed files or narrates the diff;
+          it has a bullet list over about seven items or nested bullets; it ends with a summary or
+          sign-off; it keeps empty template sections; it claims tests pass without saying what was
+          run; or it is much longer than about 200 words without need. Pass otherwise. Required
+          tool attribution lines (Co-Authored-By trailers, a one-line "Generated with" footer) are
+          allowed.
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - main
+  path_instructions:
+    - path: "**/*"
+      instructions: >-
+        Review against docs/REVIEW-CHECKLIST.md and the project rules in CLAUDE.md, .claude/skills/,
+        docs/ARCHITECTURE.md, docs/AI-WORKFLOW.md and docs/workflow/ (once they exist). Pay attention to the
+        "Agent-written code" section of the checklist. Flag: layer/module boundary violations, platform
+        imports in core modules, allocation/locks/logging on the real-time audio thread, deleted
+        or weakened tests, new lint suppressions, and docs that contradict the code.
+    - path: "{ios,android}/**"
+      instructions: >-
+        Check code comments and doc comments against docs/CODE-COMMENTS.md. Flag comments that
+        restate the code, narrate the change ("Now we...", "Step 1:", "This fixes..."), changelog or
+        authorship notes, commented-out code, TODOs without a TAB- Linear issue, inline comments
+        over two lines, @param/@return tags that only repeat names, public declarations without a
+        doc comment, and missing units on time, size or rate values. Mark these as nits unless a
+        comment is wrong or misleading.
+    - path: "docs/**/*.md"
+      instructions: >-
+        Check facts are consistent across docs (one fact, one place), links work, and research
+        claims cite a source and date. No status or progress belongs in markdown files.
+knowledge_base:
+  # "auto" turns Linear off for public repos, so enable it explicitly.
+  linear:
+    usage: enabled
+    team_keys:
+      - "TAB"
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "CLAUDE.md"
+      - "docs/WRITING.md"
+      - "docs/LINEAR-ISSUES.md"
+      - "docs/CODE-COMMENTS.md"
+      - "docs/REVIEW-CHECKLIST.md"
+chat:
+  integrations:
+    linear:
+      usage: enabled

@@ -1,0 +1,82 @@
+# CI: two tiers
+
+What runs where (local, feature PR, `main`), how "affected" is decided, and how CI stays inside the free quota. Part of the [AI workflow](../AI-WORKFLOW.md).
+
+Speed and cost both matter, so checks are scoped to the change everywhere **except on
+`main`**. One entry point, two modes:
+
+- `check` — **affected-only**: works out what changed (vs. `main`) and runs only the checks
+  and tests that change can affect.
+- `check --all` — **everything**, both platforms.
+
+| Where | What runs |
+|---|---|
+| **Local** (git hooks + agents before pushing) | `check` (affected-only). Format + lint on changed files in pre-commit (seconds); affected tests before push. |
+| **Feature PR → `main`** (auto-merge gate) | `check` (affected-only) in CI. |
+| **Push to `main`** (after each merge) | `check --all`: full build of both platforms (debug + release), all tests, all integration tests, mutation testing, full coverage, dependency/license audit. The owner tags only a commit whose run is green ([ADR 0016](../adr/0016-main-only-tagged-releases.md)). |
+
+## How "affected" is decided
+
+- **By file path → platform/area:** `ios/` → iOS checks, `android/` → Android checks,
+  `docs/**/*.md` only → markdown checks, `docs/test-vectors/` or `docs/PROTOCOL.md` → protocol
+  test-vector suites on **both** platforms.
+- **By module graph → tests:** changed module + every module that depends on it (Gradle
+  affected-module detection + build cache; Swift: changed packages + dependents).
+- **Changed files only** for format/lint; architecture tests run whenever any module of that
+  platform changes (they're cheap and catch cross-module violations).
+- **Conservative fallback — run the full suite for that platform** when detection can't be
+  trusted: build/tooling config changed (Gradle files, version catalog, `Package.swift`, Xcode
+  project/Tuist manifests, lint configs), CI workflows changed, or the toolchain version changed.
+  When in doubt, test more.
+- The detection logic itself has tests (given changed paths → expected jobs/modules).
+
+## What each affected check includes (when triggered)
+
+1. **Format check** (Swift + Kotlin + markdown/YAML).
+2. **Lint + static analysis**, warnings as errors (SwiftLint, detekt, Android Lint, …).
+3. **Architecture tests** (module/layer dependency rules).
+4. **Build** of the affected platform (debug; release build only in the full run on `main`).
+5. **Unit tests** of affected modules + **shared test-vector suite** when the protocol is touched.
+6. **Integration tests** related to the affected modules (codec round-trip, loopback transport).
+7. **Coverage gate** on affected core modules; **test-count / test-weakening check**.
+8. **Secret scanning** always (cheap); dependency/license check when dependencies change.
+9. **PR hygiene** always: Conventional Commit title, linked issue, no new suppressions without
+   the `approved-suppression` label (only the owner/lead adds it).
+
+Trade-off accepted: if affected-detection ever misses something, `main` can break, and the full
+run after that merge catches it. Any such miss becomes a bug issue against the
+detection rules. Flaky test policy: a flaky test is quarantined only via an issue with owner
+approval, never silently retried until green.
+
+## CI must be cheap (hard requirement)
+
+The repo is public (owner decision 2026-11-29), so standard GitHub-hosted runners, macOS
+included, are free. Keep CI cheap anyway: **macOS runners are slower and scarcer**, and the
+repo could go private again. Design goal: **stay inside the free tier**, with a spending limit of
+$0 so CI can never cost money by accident. Principles (Phase 1 designs and measures them):
+
+1. **Affected-only everywhere except on `main`** (above). One always-running **aggregate
+   "gate" job** is the single required check, so skipped jobs don't block auto-merge.
+2. **Linux for everything possible, macOS only when unavoidable.** Kotlin/Android, all format +
+   lint tools (SwiftLint and swift-format run on Linux too), and **pure-logic Swift packages (no Apple
+   frameworks) build and test on Linux**. macOS runs only the Xcode app build + Apple-framework
+   tests, and on feature PRs only when iOS app code is affected. Every push to `main` runs it.
+3. **Aggressive, correct caching.** Gradle (build cache, configuration cache, dependencies,
+   wrapper), SPM / build products, tool binaries (SwiftLint etc.), prebuilt libopus per platform
+   (built once, cached/stored as an artifact, rebuilt only when its version changes). Cache keys
+   from lockfiles/versions; measure hit rates. Caches are also what make affected-only builds
+   fast.
+4. **Fail fast and cheap first.** Format + lint (seconds) gate the expensive build/test jobs.
+5. **Never waste a run:** cancel in-progress runs on a new push (`concurrency`), skip drafts,
+   `timeout-minutes` on every job, no Android emulator tests in CI (JVM/Robolectric instead), no
+   scheduled full runs (each push to `main` is the full run).
+6. **Branch "up to date" re-runs:** requiring PRs to be up to date with `main` re-runs CI
+   every time `main` moves — Phase 1 weighs that cost vs. risk (or uses a merge queue).
+7. **Count bot costs too:** AI reviewers or actions that consume Actions minutes count against
+   the budget.
+8. **Measure:** a monthly CI-minutes report (Linux vs macOS, per workflow) in a Linear issue;
+   budget per typical PR set in Phase 1 (e.g. docs PR ≈ 0–1 min, Android-only PR a few Linux
+   minutes, macOS only when iOS app code changed).
+
+Evaluate a **self-hosted runner on the owner's Mac** for iOS jobs (free minutes but the Mac must
+be on, and check GitHub's current self-hosted runner pricing/terms) vs. hosted macOS runners.
