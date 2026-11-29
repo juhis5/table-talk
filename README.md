@@ -203,7 +203,7 @@ Already decided — don't re-open these, design within them (see README "Decided
 docs/AI-WORKFLOW.md):
   - Branching: feature branches -> PR to `develop` (auto-merge on green CI gate + clean
     fresh-context review + all AI-review comments addressed); `develop` -> `main` only via a
-    release PR I approve. Never push directly to `develop` or `main`.
+    release PR I merge. Never push directly to `develop` or `main`.
   - Pragmatic TDD: strict test-first for pure logic, shared test vectors on both platforms,
     tests may not be deleted/weakened, mutation testing on core modules.
   - Knowledge: durable knowledge in repo (short CLAUDE.md, skills, ARCHITECTURE.md, PROTOCOL.md,

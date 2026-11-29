@@ -3,9 +3,8 @@
 Offline, low-latency voice between nearby headphones. Overview: [README.md](README.md). This file stays
 a list of pointers; Phase 1 adds harness and platform rules in their own files.
 
-**Don't grow scope on your own.** Build only what the issue or Juho asked for. Any new tool,
-service, process, check, issue or requirement is a question for Juho first, with cost and benefit
-([AI-WORKFLOW.md](docs/AI-WORKFLOW.md#scope-stays-where-the-owner-put-it)).
+**Don't grow scope on your own.** Anything beyond what the issue or the owner asked for goes to
+the owner as a question first: [the rule](docs/AI-WORKFLOW.md#scope-stays-where-the-owner-put-it).
 
 Read the matching file before you write:
 

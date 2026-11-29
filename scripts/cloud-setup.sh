@@ -18,7 +18,21 @@ mkdir -p "$TOOLS_DIR"
 
 log() { echo "cloud-setup: $*" >&2; }
 
-if ! just --version 2>/dev/null | grep -q "$JUST_VERSION"; then
+# Temporary download directories; removed on any exit, including a failed curl or tar.
+tmp_dirs=()
+cleanup() { for dir in "${tmp_dirs[@]}"; do rm -rf "$dir"; done; }
+trap cleanup EXIT
+new_tmp() { tmp="$(mktemp -d)"; tmp_dirs+=("$tmp"); }
+
+if ! command -v java >/dev/null; then
+  log "no java on PATH: sdkmanager needs a JDK (17 or newer)"
+  exit 1
+fi
+if ! grep -q 'VERSION_ID="24.04"' /etc/os-release 2>/dev/null; then
+  log "warning: the Swift download is the Ubuntu 24.04 build; this isn't Ubuntu 24.04"
+fi
+
+if ! just --version 2>/dev/null | grep -qF "just $JUST_VERSION"; then
   log "installing just $JUST_VERSION"
   python3 -m pip install --quiet --break-system-packages "rust-just==$JUST_VERSION"
 fi
@@ -27,7 +41,7 @@ sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
 cmdline_marker="$ANDROID_HOME/cmdline-tools/latest/.table-talk-build"
 if [ ! -x "$sdkmanager" ] || [ "$(cat "$cmdline_marker" 2>/dev/null)" != "$ANDROID_CMDLINE_TOOLS_BUILD" ]; then
   log "installing Android command-line tools $ANDROID_CMDLINE_TOOLS_BUILD"
-  tmp="$(mktemp -d)"
+  new_tmp
   curl -fsSL -o "$tmp/tools.zip" \
     "https://dl.google.com/android/repository/commandlinetools-linux-${ANDROID_CMDLINE_TOOLS_BUILD}_latest.zip"
   unzip -q "$tmp/tools.zip" -d "$tmp"
@@ -35,16 +49,18 @@ if [ ! -x "$sdkmanager" ] || [ "$(cat "$cmdline_marker" 2>/dev/null)" != "$ANDRO
   rm -rf "$ANDROID_HOME/cmdline-tools/latest"
   mv "$tmp/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
   echo "$ANDROID_CMDLINE_TOOLS_BUILD" > "$cmdline_marker"
-  rm -rf "$tmp"
 fi
-if [ ! -d "$ANDROID_HOME/${ANDROID_PLATFORM//;//}" ] || [ ! -d "$ANDROID_HOME/${ANDROID_BUILD_TOOLS//;//}" ]; then
-  log "installing $ANDROID_PLATFORM and $ANDROID_BUILD_TOOLS"
+if [ ! -d "$ANDROID_HOME/${ANDROID_PLATFORM//;//}" ] || [ ! -d "$ANDROID_HOME/${ANDROID_BUILD_TOOLS//;//}" ] ||
+  [ ! -x "$ANDROID_HOME/platform-tools/adb" ]; then
+  log "installing platform-tools, $ANDROID_PLATFORM and $ANDROID_BUILD_TOOLS"
+  # No licence step: this sdkmanager build accepts licences itself ("--licenses is no longer
+  # needed"), checked with an empty licences directory.
   "$sdkmanager" --install "platform-tools" "$ANDROID_PLATFORM" "$ANDROID_BUILD_TOOLS" >/dev/null
 fi
 
 if [ ! -x "$SWIFT_DIR/usr/bin/swift" ]; then
   log "installing Swift $SWIFT_VERSION"
-  tmp="$(mktemp -d)"
+  new_tmp
   name="swift-${SWIFT_VERSION}-RELEASE-ubuntu24.04"
   # The toolchain is about 1 GB; resume if the connection drops part-way.
   curl -fsSL --retry 5 --retry-all-errors -C - -o "$tmp/swift.tar.gz" \
@@ -52,7 +68,6 @@ if [ ! -x "$SWIFT_DIR/usr/bin/swift" ]; then
   tar -xzf "$tmp/swift.tar.gz" -C "$tmp"
   rm -rf "$SWIFT_DIR"
   mv "$tmp/$name" "$SWIFT_DIR"
-  rm -rf "$tmp"
 fi
 
 # Print the environment for the caller (the SessionStart hook appends it to $CLAUDE_ENV_FILE).
