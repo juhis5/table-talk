@@ -29,6 +29,15 @@ Licenses are in [LICENSES/](LICENSES/).
 
 ## Local changes
 
+The always-loaded cost is each skill's `description`, so those are kept
+short. Bodies load only when a skill runs.
+
+
+- `verification-before-completion` and `receiving-code-review`: rewritten
+  to about a third of their length, keeping the rules but dropping the
+  all-caps warnings and "red flag" tables, which `writing-for-agents`
+  advises against. Adapted from obra/superpowers under its MIT license.
+- Shorter descriptions for `code-review`, `codebase-design` and `research`.
 - Removed the `agents/` folders (Codex metadata, not used by Claude Code).
 - `code-review` and `wayfinder`: point at
   [docs/agents/issue-tracker.md](../../docs/agents/issue-tracker.md)
