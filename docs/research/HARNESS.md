@@ -37,6 +37,29 @@ These are the real forks. Everything else below has a clear recommendation.
 Alternatives to F1: make the repo **public** (everything is free, including Actions minutes on
 standard runners), or stay on Free and **merge by hand** (no auto-merge, CI is advisory only).
 
+### Update 2026-11-29: owner chose F1 = make the repo public
+
+This changes several recommendations below. Where this block and a later section disagree,
+this block wins; the ADRs will record the final state.
+
+- **CI cost:** standard GitHub-hosted runners, **including macOS**, are free for public repos
+  [U, verify on the billing page]. The cost model in §6.2–6.4 then only matters as a speed
+  budget, and the $0 guarantee holds without a spending limit.
+- **F2 changes → hosted macOS, no self-hosted runner.** GitHub advises against self-hosted
+  runners on public repos, because a fork PR could run code on the owner's Mac [U]. Keep the
+  `ios-app` job on hosted `macos-latest`.
+- **Fork PRs:** set "Require approval for all outside collaborators" for workflow runs, and never
+  expose secrets (e.g. `SENTRY_AUTH_TOKEN`) to `pull_request` workflows from forks. The release
+  tier that uploads symbols runs only on `develop` → `main` PRs from the same repo.
+- **Branch protection, rulesets and auto-merge** are available for public repos on Free [D], so
+  §6.6 applies as written. Merge queue is still unavailable for personal-account repos [D].
+- **F3:** CodeRabbit offers its paid features free for public/open-source repos [U, verify]; if so,
+  that gives line-by-line review instead of summaries.
+- **Secret scanning and push protection** are free for public repos [U, verify] → enable both.
+- **Licence:** a public repo with no `LICENSE` file is "all rights reserved": people can read it
+  but not reuse it. Choosing an open-source licence later is possible; taking one back is not.
+
+
 ---
 
 ## 1. Folder structure and module boundaries
