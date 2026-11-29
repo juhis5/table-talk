@@ -27,8 +27,13 @@ check *flags:
         esac
     done <<< "$areas"
     just check-scripts
-    # Advisory until the owner makes Codacy blocking (ADR 0020), so its findings don't fail check.
-    just codacy || echo "codacy: findings or tool errors above (advisory, not failing check)"
+    # Advisory until the owner makes Codacy blocking (ADR 0020), so its result doesn't fail check.
+    codacy_status=0; just codacy || codacy_status=$?
+    case "$codacy_status" in
+        0) ;;
+        1) echo "codacy: findings above (advisory)" ;;
+        *) echo "codacy: tool error, exit $codacy_status (advisory)" ;;
+    esac
 
 # Markdown links resolve.
 check-docs:
@@ -49,12 +54,15 @@ codacy:
     #!/usr/bin/env bash
     set -euo pipefail
     if ! command -v codacy-analysis >/dev/null; then echo "codacy: skipped, codacy-analysis not installed"; exit 0; fi
-    # Fetched each run, not committed, so local patterns never drift from the cloud's.
+    # Patterns are fetched from codacy.com, not committed; a cached copy is used when that fails.
     if [ -n "${CODACY_API_TOKEN:-}" ] && [ -f .codacy/codacy.config.json ]; then
-        codacy-analysis update-config --reset --no-update-notifier >/dev/null
+        codacy-analysis update-config --reset --no-update-notifier >/dev/null ||
+            echo "codacy: could not refresh patterns, using the cached copy"
     elif [ -n "${CODACY_API_TOKEN:-}" ]; then
         codacy-analysis init --remote gh juhis5 table-talk >/dev/null
-    elif [ ! -f .codacy/codacy.config.json ]; then
+    elif [ -f .codacy/codacy.config.json ]; then
+        echo "codacy: CODACY_API_TOKEN unset, using cached patterns"
+    else
         echo "codacy: skipped, set CODACY_API_TOKEN to fetch the repo's patterns"; exit 0
     fi
     codacy-analysis analyze --diff origin/main --install-dependencies --no-update-notifier

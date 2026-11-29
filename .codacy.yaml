@@ -1,6 +1,6 @@
 ---
-# Codacy reads this from the default branch. Tool rules live in each tool's own config file;
-# this file only says what Codacy skips. Why Codacy: docs/adr/0020-codacy-for-code-quality.md.
+# Codacy reads this from the default branch. Patterns are set on codacy.com; this file only
+# lists paths Codacy skips. Why Codacy: docs/adr/0020-codacy-for-code-quality.md.
 exclude_paths:
   # Vendored skills, copied from upstream (.claude/skills/README.md).
   - ".claude/skills/**"

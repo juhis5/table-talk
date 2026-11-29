@@ -51,7 +51,9 @@ if ! command -v npm >/dev/null; then
   log "no npm on PATH: skipping the Codacy analysis CLI (needs Node.js 20 or newer)"
 elif [ "$(codacy-analysis --version 2>/dev/null)" != "$CODACY_ANALYSIS_VERSION" ]; then
   log "installing codacy-analysis $CODACY_ANALYSIS_VERSION"
-  npm install --global --silent "@codacy/analysis-cli@$CODACY_ANALYSIS_VERSION"
+  # Advisory tool: a failed install must not stop the toolchains `just check` needs.
+  npm install --global --silent "@codacy/analysis-cli@$CODACY_ANALYSIS_VERSION" ||
+    log "codacy-analysis install failed; just codacy will skip"
 fi
 
 sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
