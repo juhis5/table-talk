@@ -33,6 +33,7 @@ class HasIssueLinkTest(unittest.TestCase):
         for body in [
             "<!-- Fixes TAB-12 -->",
             "<!--\nFixes TAB-12\n-->\nFixes TAB-",
+            "Why\n<!--\nFixes TAB-12",
         ]:
             with self.subTest(body):
                 self.assertFalse(has_issue_link(body))

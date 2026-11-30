@@ -11,7 +11,8 @@ Usage:
 import re
 import sys
 
-HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+# GitHub hides everything after an unclosed `<!--`, so the end of the text closes a comment too.
+HTML_COMMENT = re.compile(r"<!--.*?(?:-->|\Z)", re.DOTALL)
 LINK = re.compile(r"\b(?:Fixes|Refs) TAB-[0-9]+\b", re.IGNORECASE)
 
 
