@@ -13,8 +13,9 @@ final class UserDefaultsConsentStore: NSObject, ConsentStore {
     var consent: CrashReportConsent {
         get {
             let saved = defaults.string(forKey: Self.key)
-            let answers: [CrashReportConsent] = [.allowed, .declined]
-            return answers.first(where: { $0.name == saved }) ?? .notAsked
+            if saved == CrashReportConsent.allowed.name { return .allowed }
+            if saved == CrashReportConsent.declined.name { return .declined }
+            return .notAsked
         }
         set { defaults.set(newValue.name, forKey: Self.key) }
     }
