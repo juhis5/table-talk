@@ -2,8 +2,8 @@
 
 This repo is built by AI agents. This file is the short core every agent needs: who does what,
 how work flows, when a PR is done, and when to stop and ask the owner. Details live in the parts
-below; read one only when the task needs it. The roles below are agents in `.claude/agents/`,
-and hooks in `.claude/settings.json` enforce some of the rules
+below; read one only when the task needs it. The researcher, implementer and reviewer roles are
+agents in `.claude/agents/`, and hooks in `.claude/settings.json` enforce some of the rules
 ([running the loop](workflow/running-the-loop.md)).
 
 | Read this part | When you are |

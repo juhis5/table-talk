@@ -15,7 +15,7 @@ sync) without catching anything the gate and the tag don't.
 ## Consequences
 
 - The human gate moves from merging a release PR to creating the tag. Agents never create or push
-  tags or GitHub releases. A Claude Code `PreToolUse` hook blocks it (`scripts/agent_hooks.py`): `git push` of a
+  tags or GitHub releases. A Claude Code `PreToolUse` hook will block it (TAB-14): `git push` of a
   tag and `gh release create`. A script or raw API call isn't covered. It is a client-side guard;
   agents use the owner's credentials, so the server can't tell them apart.
 - The `main` ruleset requires a PR, the `gate` check and resolved conversations, blocks

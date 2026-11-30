@@ -18,8 +18,8 @@ adapters (`ios/`). Read the root [CLAUDE.md](../../CLAUDE.md), [ios/CLAUDE.md](.
   state, the look from the generated `Tokens`. Logic goes in `shared/`, not in Swift.
 - Swift code only implements ports that shared code defines.
 - Building and testing need macOS. In a cloud session, run `just check` (SwiftLint and
-  swift-format there) and say plainly in your report that the build and tests didn't run; CI's
-  ios job runs them. Never fake an iOS build or work around the missing Mac
+  swift-format there) and say plainly in your report that the iOS build and tests didn't run;
+  CI's ios job runs them. Never fake an iOS build or work around the missing Mac
   ([docs/agents/where-agents-run.md](../../docs/agents/where-agents-run.md)).
 - Commit on your branch per [docs/WRITING.md](../../docs/WRITING.md). Don't push or open a PR
   unless the lead asks you to.

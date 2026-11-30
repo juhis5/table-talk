@@ -43,6 +43,7 @@ PUSH_OPTIONS_WITH_VALUE = {"-o", "--push-option", "--repo", "--receive-pack", "-
 GH_OPTIONS_WITH_VALUE = {"-R", "--repo"}
 PUSH_TAG_FLAGS = {"--tags", "--follow-tags", "--mirror"}
 TAG_NAME = re.compile(r"^v\d")
+SUBSTITUTION = re.compile(r"`([^`]*)`|\$\(([^()]*)\)")
 
 
 def commands_in(command_line):
@@ -66,7 +67,8 @@ def commands_in(command_line):
     if current:
         commands.append(current)
 
-    found = []
+    # Commands inside `...` and $(...) run too.
+    found = [inner for match in SUBSTITUTION.finditer(command_line) for inner in commands_in(match.group(1) or match.group(2))]
     for words in commands:
         # FOO=bar and wrappers such as `env` or `time` before the command
         while words and (os.path.basename(words[0]) in WRAPPERS or ("=" in words[0] and not words[0].startswith("-"))):
@@ -86,7 +88,13 @@ def git_subcommand(words):
     return (words[i], words[i + 1 :]) if i < len(words) else (None, [])
 
 
-def pushes_a_tag(args):
+def is_local_tag(name):
+    """True when name is a tag in the current repository, so `git push origin <name>` pushes it."""
+    result = subprocess.run(["git", "show-ref", "--verify", "--quiet", f"refs/tags/{name}"], capture_output=True, check=False)
+    return result.returncode == 0
+
+
+def pushes_a_tag(args, is_tag=is_local_tag):
     """True when `git push <args>` would push or delete a tag."""
     positional = []
     i = 0
@@ -106,6 +114,8 @@ def pushes_a_tag(args):
     for refspec in refspecs:
         for side in refspec.lstrip("+").split(":"):
             if side.startswith("refs/tags/") or TAG_NAME.match(side):
+                return True
+            if side and not side.startswith("refs/") and is_tag(side):
                 return True
     return False
 
@@ -138,22 +148,24 @@ def bash_block_reason(command_line):
 
 READ_ONLY_GIT = {"diff", "log", "show", "status", "rev-parse", "merge-base", "ls-files", "blame"}
 READ_ONLY_PROGRAMS = {"cat", "head", "tail", "wc", "ls", "grep", "rg", "diff", "pwd", "echo"}
+# Options that make an otherwise read-only command write a file.
+WRITING_OPTIONS = ("--output",)
 
 
 def is_read_only(command_line):
-    """True when every command in the line only reads: git's read commands, `just check`, cat and the like."""
+    """True when every command in the line only reads: git's read commands, cat and the like."""
+    # Substitutions and redirections can hide a write, so the reviewer goes without them.
+    if "`" in command_line or "$(" in command_line or ">" in command_line:
+        return False
     commands = commands_in(command_line)
     if not commands:
         return False
     for words in commands:
         program = os.path.basename(words[0])
-        if any(word in (">", ">>", "<>") for word in words):
+        if any(word.startswith(WRITING_OPTIONS) for word in words[1:]):
             return False
         if program == "git":
             if git_subcommand(words)[0] not in READ_ONLY_GIT:
-                return False
-        elif program == "just":
-            if words[1:2] != ["check"]:
                 return False
         elif program not in READ_ONLY_PROGRAMS:
             return False
@@ -212,8 +224,8 @@ def review_bash(payload):
     if is_read_only(payload.get("tool_input", {}).get("command", "")):
         return 0
     print(
-        "Blocked: the reviewer is read-only. Use git diff, log, show or status, `just check`, or "
-        "cat, grep and the like, one command at a time, with no output redirection.",
+        "Blocked: the reviewer is read-only. Use git diff, log, show or status, or cat, grep and "
+        "the like, without substitutions, redirections or output options.",
         file=sys.stderr,
     )
     return BLOCK

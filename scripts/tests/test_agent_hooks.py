@@ -9,6 +9,7 @@ import unittest
 
 from agent_hooks import (
     bash_block_reason,
+    pushes_a_tag,
     edit_block_reason,
     has_unpushed_work,
     is_read_only,
@@ -45,6 +46,8 @@ class GuardBashTest(unittest.TestCase):
             "git fetch\ngit push --tags",
             "env git push --tags",
             "time git push origin v1.2.0",
+            "echo `git push --tags`",
+            "echo $(git push origin v1.2.0)",
         ]:
             with self.subTest(command=command):
                 self.assertEqual(bash_block_reason(command), "pushing a tag")
@@ -69,6 +72,14 @@ class GuardBashTest(unittest.TestCase):
         ]:
             with self.subTest(command=command):
                 self.assertIsNone(bash_block_reason(command))
+
+
+class LocalTagTest(unittest.TestCase):
+    def test_blocks_a_short_name_that_is_a_local_tag(self):
+        self.assertTrue(pushes_a_tag(["origin", "release-foo"], is_tag=lambda name: name == "release-foo"))
+
+    def test_lets_a_branch_through(self):
+        self.assertFalse(pushes_a_tag(["-u", "origin", "feature/x"], is_tag=lambda name: False))
 
 
 class GuardEditTest(unittest.TestCase):
@@ -134,14 +145,16 @@ class HasUnpushedWorkTest(unittest.TestCase):
 
 class ReviewerBashTest(unittest.TestCase):
     def test_lets_reading_through(self):
-        for command in ["git diff origin/main...HEAD", "git -C /repo log --oneline -5", "just check",
+        for command in ["git diff origin/main...HEAD", "git -C /repo log --oneline -5",
                         "cat docs/REVIEW-CHECKLIST.md | head -40", "rg -n agent_hooks scripts"]:
             with self.subTest(command=command):
                 self.assertTrue(is_read_only(command))
 
     def test_blocks_anything_that_writes(self):
         for command in ["git commit -am x", "git push", "just fix", "echo x > ios/.swiftlint.yml",
-                        "sed -i s/a/b/ README.md", "git diff && rm -rf build", "gh pr comment 18 -b x", ""]:
+                        "sed -i s/a/b/ README.md", "git diff && rm -rf build", "gh pr comment 18 -b x", "",
+                        "just check", "git diff &> notes", "git diff --output=notes", "cat README.md `touch x`",
+                        "cat $(touch x)"]:
             with self.subTest(command=command):
                 self.assertFalse(is_read_only(command))
 

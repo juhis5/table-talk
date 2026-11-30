@@ -15,11 +15,7 @@
       "Bash(git add *)",
       "Bash(git commit *)",
       "Bash(git switch *)",
-      "Bash(git fetch*)",
-      "Bash(git push -u origin claude/*)",
-      "Bash(git push -u origin feature/*)",
-      "Bash(git push -u origin fix/*)",
-      "Bash(git push -u origin chore/*)"
+      "Bash(git fetch*)"
     ],
     "deny": [
       "Bash(git push --force*)",

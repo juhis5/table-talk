@@ -33,12 +33,13 @@ The lead follows the loop in [AI-WORKFLOW.md](../AI-WORKFLOW.md#the-loop). The s
 3. Implement: small glue and config yourself, feature code through an implementer. Implementers
    that touch different modules can run in parallel.
 4. Run `just check` yourself and read the output. Open the PR as a draft.
-5. **Fresh review.** Start `reviewer` with only three things: the fixed point to diff against
+5. **Fresh review.** Start two `reviewer` agents in parallel, one for the Standards axis and one
+   for Spec, so their findings don't mix. Give each only the axis, the fixed point to diff against
    (usually `origin/main`), the Linear issue's text, and one line on the intent. Never pass your
    plan or the conversation. Fix every finding or answer it with a reason, then mark the PR ready
    and tick "Fresh review: findings addressed" in its description.
-6. Answer every CodeRabbit and cubic comment, fix or reply, and resolve the thread
-   ([external AI review](ai-review.md)).
+6. Fix or explain the Codacy findings ([Codacy](codacy.md)). Answer every CodeRabbit and cubic
+   comment, fix or reply, and resolve the thread ([external AI review](ai-review.md)).
 7. Enable auto-merge into `main` once the reviews are clean; GitHub merges when CI is green.
    Wait for the AI reviewers first.
 
@@ -54,9 +55,9 @@ gets around them.
 | Block config edits | Blocks edits to lint configs (detekt, `.editorconfig`, SwiftLint, swift-format, Codacy), lint baselines and `design/generated/`. Changing a lint rule is an owner gate; generated files come from their command. |
 | Tag and release guard | Blocks pushing a tag and `gh release create`. Only the owner releases ([ADR 0016](../adr/0016-main-only-tagged-releases.md)). Merging a feature PR, auto-merge included, isn't blocked. |
 | `just check` on stop | When the lead or an implementer stops with uncommitted or unpushed work, runs `just check`; if it fails, the agent keeps going and fixes it. It runs once per stop, so a red check can't loop. |
-| Read-only reviewer | The `reviewer` agent's own hook lets through only commands that read: git's read commands, `just check`, cat, grep and the like. |
+| Read-only reviewer | The `reviewer` agent's own hook lets through only commands that read: git's read commands, cat, grep and the like. |
 
-The settings also allow the build, test and git commands the loop uses, deny force-pushes, and
+The settings also allow the build, test and local git commands the loop uses, deny force-pushes, and
 deny reading build output. The `main` ruleset on GitHub blocks direct pushes to `main`. `.ignore` keeps the same paths out of searches.
 
 ## Prompt for a loop run
@@ -68,7 +69,8 @@ You are the lead. Read CLAUDE.md and docs/AI-WORKFLOW.md, then run one iteration
 fix main first if CI is red; take up to 5 Todo issues in Linear team TAB (skip needs-owner and
 blocked ones); research unknowns with the researcher agent; implement each with the matching
 implementer agent, tests first; run `just check` yourself; run the reviewer agent on each PR
-before it leaves draft and address every finding; answer every CodeRabbit and cubic comment.
+before it leaves draft, once per axis, and address every finding; fix or explain Codacy findings;
+answer every CodeRabbit and cubic comment.
 Turn anything you discover into a new issue, never extra scope. Stop at every human gate, and
 finish with a short report: what's ready to merge, what's blocked, what needs the owner, and what
 the owner should test on a device.
