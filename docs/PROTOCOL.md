@@ -3,7 +3,7 @@
 The wire format of a packet between participants at a table. The code is in `shared/protocol`; the
 golden fixtures in its `commonTest` pin the exact bytes.
 
-A packet is an 9-byte header followed by the payload, one Opus frame. Version 1:
+A packet is a 9-byte header followed by the payload, one Opus frame. Version 1:
 
 | Bytes | Field | Type | Meaning |
 |---|---|---|---|
