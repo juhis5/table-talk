@@ -2,11 +2,13 @@ package app.tabletalk.protocol
 
 // Values come from docs/PROTOCOL.md.
 private const val VERSION = 1
-private const val HEADER_SIZE_BYTES = 8
+private const val HEADER_SIZE_BYTES = 9
 private const val VERSION_OFFSET = 0
-private const val SENDER_ID_OFFSET = 1
-private const val SEQUENCE_NUMBER_OFFSET = 2
-private const val TIMESTAMP_OFFSET = 4
+private const val FLAGS_OFFSET = 1
+private const val SENDER_ID_OFFSET = 2
+private const val SEQUENCE_NUMBER_OFFSET = 3
+private const val TIMESTAMP_OFFSET = 5
+private const val MAX_FLAGS = 0xFF
 private const val MAX_SENDER_ID = 0xFF
 private const val MAX_SEQUENCE_NUMBER = 0xFFFF
 private const val MAX_TIMESTAMP_SAMPLES = 0xFFFFFFFFL
@@ -14,18 +16,22 @@ private const val BYTE_MASK = 0xFF
 private const val BITS_PER_BYTE = 8
 
 /**
- * The 8-byte header of a version 1 packet, big-endian on the wire.
+ * The 9-byte header of a version 1 packet, big-endian on the wire.
  *
  * [senderId] is the sender's number at the table, assigned by the host. [sequenceNumber] grows by
  * one per packet from a sender and wraps from 65535 to 0. [timestampSamples] is the frame's position on
- * the sender's audio clock in 48 kHz samples and wraps at 2^32.
+ * the sender's audio clock in 48 kHz samples and wraps at 2^32. [flags] is a byte of bits with none
+ * defined yet: senders write 0 and decoding keeps whatever arrives, so a later build can define a bit
+ * without a new version.
  */
 data class PacketHeader(
     val senderId: Int,
     val sequenceNumber: Int,
     val timestampSamples: Long,
+    val flags: Int = 0,
 ) {
     init {
+        require(flags in 0..MAX_FLAGS) { "Flags $flags is outside 0..$MAX_FLAGS" }
         require(senderId in 0..MAX_SENDER_ID) { "Sender id $senderId is outside 0..$MAX_SENDER_ID" }
         require(sequenceNumber in 0..MAX_SEQUENCE_NUMBER) {
             "Sequence number $sequenceNumber is outside 0..$MAX_SEQUENCE_NUMBER"
@@ -45,6 +51,7 @@ class Packet(
     fun encode(): ByteArray {
         val bytes = ByteArray(HEADER_SIZE_BYTES + payload.size)
         bytes[VERSION_OFFSET] = VERSION.toByte()
+        bytes[FLAGS_OFFSET] = header.flags.toByte()
         bytes[SENDER_ID_OFFSET] = header.senderId.toByte()
         putBigEndian(bytes, offset = SEQUENCE_NUMBER_OFFSET, value = header.sequenceNumber.toLong(), size = 2)
         putBigEndian(bytes, offset = TIMESTAMP_OFFSET, value = header.timestampSamples, size = 4)
@@ -63,6 +70,7 @@ class Packet(
         private fun readV1(bytes: ByteArray): Packet {
             val header =
                 PacketHeader(
+                    flags = bytes[FLAGS_OFFSET].toInt() and BYTE_MASK,
                     senderId = bytes[SENDER_ID_OFFSET].toInt() and BYTE_MASK,
                     sequenceNumber = readBigEndian(bytes, offset = SEQUENCE_NUMBER_OFFSET, size = 2).toInt(),
                     timestampSamples = readBigEndian(bytes, offset = TIMESTAMP_OFFSET, size = 4),

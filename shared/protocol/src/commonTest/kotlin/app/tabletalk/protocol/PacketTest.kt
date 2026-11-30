@@ -18,17 +18,17 @@ class PacketTest {
         listOf(
             Fixture(
                 name = "typical header",
-                hex = "010312344d2f9a01",
-                packet = Packet(PacketHeader(3, 0x1234, 0x4D2F9A01L), byteArrayOf()),
+                hex = "012a0312344d2f9a01",
+                packet = Packet(PacketHeader(3, 0x1234, 0x4D2F9A01L, flags = 0x2A), byteArrayOf()),
             ),
             Fixture(
                 name = "maximum values",
-                hex = "01ffffffffffffff",
-                packet = Packet(PacketHeader(255, 65535, 0xFFFFFFFFL), byteArrayOf()),
+                hex = "01ffffffffffffffff",
+                packet = Packet(PacketHeader(255, 65535, 0xFFFFFFFFL, flags = 255), byteArrayOf()),
             ),
             Fixture(
                 name = "short payload",
-                hex = "0107000a0000bb80f8fffe",
+                hex = "010007000a0000bb80f8fffe",
                 packet =
                     Packet(
                         PacketHeader(7, 10, 48_000L),
@@ -57,7 +57,7 @@ class PacketTest {
 
     @Test
     fun rejectsInputShorterThanTheHeader() {
-        for (size in 0..7) {
+        for (size in 0..8) {
             assertEquals(DecodeResult.TooShort, Packet.decode(ByteArray(size) { 1 }), "size $size")
         }
     }
@@ -84,5 +84,7 @@ class PacketTest {
         assertFailsWith<IllegalArgumentException> { PacketHeader(0, 65536, 0L) }
         assertFailsWith<IllegalArgumentException> { PacketHeader(0, 0, -1L) }
         assertFailsWith<IllegalArgumentException> { PacketHeader(0, 0, 0x1_0000_0000L) }
+        assertFailsWith<IllegalArgumentException> { PacketHeader(0, 0, 0L, flags = -1) }
+        assertFailsWith<IllegalArgumentException> { PacketHeader(0, 0, 0L, flags = 256) }
     }
 }
