@@ -87,7 +87,8 @@ final class SentryCrashReporter: NSObject, CrashReporter {
 }
 
 extension Options {
-    /// Crashes only: no sessions, breadcrumbs, tracing, profiling, replay, hang or watchdog tracking.
+    /// Crashes and app hangs (as ANRs on Android) only: no sessions, breadcrumbs, tracing, profiling,
+    /// replay, failed-request events, swizzling or watchdog tracking.
     fileprivate func limitData() {
         enableCrashHandler = true
         sendDefaultPii = false
@@ -99,7 +100,9 @@ extension Options {
         enableNetworkTracking = false
         enableFileIOTracing = false
         enableAutoPerformanceTracing = false
-        enableAppHangTracking = false
+        enableAppHangTracking = true
+        enableCaptureFailedRequests = false
+        enableSwizzling = false
         enableWatchdogTerminationTracking = false
         attachScreenshot = false
         attachViewHierarchy = false

@@ -40,7 +40,8 @@ targets:
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: true
         # The tokens define light colours only, so the status bar must stay dark in dark mode too.
         INFOPLIST_KEY_UIUserInterfaceStyle: Light
-        INFOPLIST_KEY_SentryDSN: $(SENTRY_DSN)
+        # Xcode merges this file into the generated Info.plist; it holds keys with no INFOPLIST_KEY_.
+        INFOPLIST_FILE: TableTalk/Info.plist
         OTHER_LDFLAGS: [$(inherited), -framework, Shared]
     dependencies:
       - package: Sentry

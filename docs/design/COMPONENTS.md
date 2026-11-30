@@ -26,7 +26,8 @@ Shows who is at the table and lets this device join or leave. `TableScreen` on b
 ## Crash report question
 
 A one-time question on first launch, shown over the table screen while the user has not answered.
-`FirstLaunchQuestion` on Android (a Material 3 `AlertDialog`); `firstLaunchQuestion` (a SwiftUI alert) on iOS.
+`FirstLaunchQuestion` on Android (a Material 3 `AlertDialog`); `firstLaunchQuestion` (a SwiftUI
+alert) on iOS.
 
 - **Data:** `CrashReportsUiState` from the shared `CrashReportsViewModel`: `showFirstLaunchQuestion`,
   `questionTitle`, `questionBody`, `allowLabel`, `declineLabel`. Strings and actions come from the
@@ -39,8 +40,9 @@ A one-time question on first launch, shown over the table screen while the user 
 
 ## Settings screen
 
-Holds the switch that turns crash reports on or off. `SettingsScreen` on both, a sheet on iOS, reached from the
-settings button on the table screen (`settingsButtonLabel`); back returns to the table.
+Holds the switch that turns crash reports on or off. `SettingsScreen` on both, a sheet on iOS,
+reached from the settings button on the table screen (`settingsButtonLabel`); back returns to the
+table.
 
 - **Data:** `CrashReportsUiState`: `settingsTitle`, `switchLabel`, `isEnabled`.
 - **Layout:** title on top in the primary colour, then one row: the switch label on the left and

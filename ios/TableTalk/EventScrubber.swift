@@ -2,9 +2,10 @@ import Foundation
 import Sentry
 
 /// Removes what could identify the phone or its owner from `event`: the user (which carries the
-/// installation id), the server name, the device name and id in the device context, and the free
-/// text of the message and of each exception, which could hold personal data. The device model,
-/// the exception types and the stack traces stay, so crashes can be grouped.
+/// installation id), the server name, the device name and id in the device context, the per-device
+/// app hash in the app context, and the free text of the message and of each exception, which could
+/// hold personal data. The device model, the exception types and the stack traces stay, so crashes
+/// can be grouped.
 func scrubbed(_ event: Event) -> Event {
     event.user = nil
     event.serverName = nil
@@ -16,6 +17,7 @@ func scrubbed(_ event: Event) -> Event {
         }
         event.context?["device"] = device
     }
+    event.context?["app"]?["device_app_hash"] = nil
     return event
 }
 

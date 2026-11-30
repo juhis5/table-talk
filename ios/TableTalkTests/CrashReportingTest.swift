@@ -27,6 +27,17 @@ struct CrashReportingTest {
     }
 
     @Test
+    func scrubbingRemovesThePerDeviceAppHash() {
+        let event = Event()
+        event.context = ["app": ["device_app_hash": "per-device", "app_version": "1.0"]]
+
+        let app = scrubbed(event).context?["app"]
+
+        #expect(app?["device_app_hash"] == nil)
+        #expect(app?["app_version"] as? String == "1.0")
+    }
+
+    @Test
     func scrubbingDropsFreeTextButKeepsTheExceptionType() {
         let event = scrubbed(identifyingEvent())
 
@@ -37,21 +48,45 @@ struct CrashReportingTest {
 
     @Test
     func eventWithoutATimeIsDropped() {
-        #expect(sent(Event(), after: Date(timeIntervalSince1970: 200)) == nil)
+        let event = Event()
+        event.timestamp = nil
+
+        #expect(sent(event, after: Date(timeIntervalSince1970: 200)) == nil)
     }
 
     @Test
-    func missingOrUnreadableConsentTimeBecomesNow() throws {
+    func missingConsentTimeBecomesNowAndIsKept() throws {
         let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let consentTime = root.appending(path: "consent-time")
+        let clock = SteppingClock()
+        let reporter = SentryCrashReporter(
+            dsn: "",
+            reportsDirectory: root,
+            consentTimeFile: consentTime,
+            clock: clock.next
+        )
+
+        let first = reporter.consentTime()
+
+        #expect(reporter.consentTime() == first)
+        try? FileManager.default.removeItem(at: root)
+    }
+
+    @Test
+    func unreadableConsentTimeBecomesNow() throws {
+        let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let consentTime = root.appending(path: "consent-time")
+        try Data("garbage".utf8).write(to: consentTime)
         let now = Date(timeIntervalSince1970: 500)
         let reporter = SentryCrashReporter(
-            dsn: "", reportsDirectory: root, consentTimeFile: consentTime, clock: { now })
+            dsn: "",
+            reportsDirectory: root,
+            consentTimeFile: consentTime,
+            clock: { now }
+        )
 
-        #expect(reporter.consentTime() == now)
-        try Data("garbage".utf8).write(to: consentTime)
-        #expect(reporter.consentTime() == now)
         #expect(reporter.consentTime() == now)
         try? FileManager.default.removeItem(at: root)
     }
@@ -81,7 +116,11 @@ struct CrashReportingTest {
         try Data("queued".utf8).write(to: reports.appending(path: "INSTALLATION"))
         try Data("1".utf8).write(to: consentTime)
         let reporter = SentryCrashReporter(
-            dsn: "", reportsDirectory: reports, consentTimeFile: consentTime, clock: Date.init)
+            dsn: "",
+            reportsDirectory: reports,
+            consentTimeFile: consentTime,
+            clock: Date.init
+        )
 
         reporter.stop()
 
@@ -95,10 +134,25 @@ struct CrashReportingTest {
         let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         let consentTime = root.appending(path: "consent-time")
         let reporter = SentryCrashReporter(
-            dsn: "", reportsDirectory: root, consentTimeFile: consentTime, clock: Date.init)
+            dsn: "",
+            reportsDirectory: root,
+            consentTimeFile: consentTime,
+            clock: Date.init
+        )
 
         reporter.start()
 
         #expect(!FileManager.default.fileExists(atPath: consentTime.path))
+    }
+}
+
+/// A clock that moves one second forward on every read, so a value read back can't be mistaken
+/// for a fresh one.
+private final class SteppingClock {
+    private var seconds: TimeInterval = 0
+
+    func next() -> Date {
+        seconds += 1
+        return Date(timeIntervalSince1970: seconds)
     }
 }
