@@ -5,7 +5,7 @@
   "respectsExistingLineBreaks": true,
   "lineBreakBeforeEachArgument": false,
   "rules": {
-    "AllPublicDeclarationsHaveDocumentation": false,
+    "AllPublicDeclarationsHaveDocumentation": true,
     "UseTripleSlashForDocumentationComments": true,
     "OrderedImports": true,
     "NoBlockComments": true

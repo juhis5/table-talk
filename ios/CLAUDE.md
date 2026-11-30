@@ -15,7 +15,7 @@ apply.
 - Building and testing need macOS, so cloud sessions run only `just check-swift` (SwiftLint and
   swift-format); CI's ios job runs `just check-ios`.
 - A UI change needs a new snapshot. Delete the old PNG in `TableTalkTests/__Snapshots__/` and
-  push: the ios job records a new one, fails, and uploads it as the `ios-snapshots` artifact.
+  push: the ios job records a new one, fails, and uploads it as the `ios-review` artifact.
   Look at it before committing it. Record only on CI, because rendering differs between iOS
   versions.
 - No suppressions (`swiftlint:disable`) or lowered thresholds: fix the code. Warnings fail the

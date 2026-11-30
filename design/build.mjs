@@ -95,6 +95,7 @@ const GENERATORS = {
       ],
       swift: [
         `public static let ${name} = Font.system(size: ${px(token, v.fontSize)}, weight: ${weight}, design: ${family.swiftDesign})`,
+        `public static let ${name}Size: CGFloat = ${px(token, v.fontSize)}`,
         `public static let ${name}LetterSpacing: CGFloat = ${px(token, v.letterSpacing)}`,
         `public static let ${name}LineHeight: CGFloat = ${lineHeight}`,
       ],

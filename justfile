@@ -139,7 +139,14 @@ check-ios:
     just check-swift
     ./gradlew :shared:roster:iosSimulatorArm64Test :shared:table:iosSimulatorArm64Test
     just ios-project
+    # The Swift package versions are pinned like a lockfile: CI resolves them only when the file
+    # is missing, then fails so the new file gets reviewed and committed.
+    resolved=ios/TableTalk.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+    if [ ! -f "$resolved" ]; then
+        xcodebuild -resolvePackageDependencies -quiet -project ios/TableTalk.xcodeproj -scheme TableTalk
+        echo "ios: resolved Swift packages into $resolved; review and commit it"; exit 1
+    fi
     udid="$(xcrun simctl list devices available --json | python3 scripts/ios_simulator.py)"
     xcodebuild test -quiet -project ios/TableTalk.xcodeproj -scheme TableTalk \
-        -destination "platform=iOS Simulator,id=$udid"
+        -disableAutomaticPackageResolution -destination "platform=iOS Simulator,id=$udid"
     echo "ios: ok"

@@ -7,6 +7,7 @@ public enum Tokens {
     public static let spaceMd: CGFloat = 16
     public static let radiusMd: CGFloat = 12
     public static let typeBody = Font.system(size: 16, weight: .regular, design: .default)
+    public static let typeBodySize: CGFloat = 16
     public static let typeBodyLetterSpacing: CGFloat = 0
     public static let typeBodyLineHeight: CGFloat = 24
 }

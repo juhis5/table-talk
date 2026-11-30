@@ -22,7 +22,6 @@ struct TableScreen: View {
             }
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.roundedRectangle(radius: Tokens.radiusMd))
-            .tint(Tokens.colorPrimary)
         }
         .padding(Tokens.spaceMd)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

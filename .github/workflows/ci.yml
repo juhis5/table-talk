@@ -137,14 +137,15 @@ jobs:
         env:
           # Where a snapshot that differs is written; the TEST_RUNNER_ prefix passes it to the simulator.
           TEST_RUNNER_SNAPSHOT_ARTIFACTS: ${{ runner.temp }}/snapshot-failures
-      # A missing snapshot is recorded next to the test and a differing one goes to snapshot-failures.
-      # Download them to review, and commit an approved image to ios/TableTalkTests/__Snapshots__.
+      # A missing snapshot is recorded next to the test, a differing one goes to snapshot-failures,
+      # and a missing Package.resolved is created. Download them to review, then commit what's right.
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ios-snapshots
+          name: ios-review
           path: |
             ios/TableTalkTests/__Snapshots__/
+            ios/TableTalk.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
             ${{ runner.temp }}/snapshot-failures/
           if-no-files-found: ignore
 

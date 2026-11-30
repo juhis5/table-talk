@@ -8,6 +8,7 @@ struct TableTalkApp: App {
     var body: some Scene {
         WindowGroup {
             TableScreen(state: table.state, onJoin: table.viewModel.join, onLeave: table.viewModel.leave)
+                .tableTalkTheme()
         }
     }
 }
