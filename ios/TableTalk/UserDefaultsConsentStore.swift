@@ -13,7 +13,7 @@ final class UserDefaultsConsentStore: NSObject, ConsentStore {
     var consent: CrashReportConsent {
         get {
             let saved = defaults.string(forKey: Self.key)
-            return CrashReportConsent.entries.first { $0.name == saved } ?? .notAsked
+            return CrashReportConsent.entries.first(where: { $0.name == saved }) ?? .notAsked
         }
         set { defaults.set(newValue.name, forKey: Self.key) }
     }
