@@ -31,8 +31,8 @@ When following a rule would make the code harder to read, don't follow it, and s
 
 ## Names
 
-- Say what a thing is or does in the domain's words: `JitterBuffer`, `playoutDelayMs`, `peerId`.
-  The glossary (`GLOSSARY.md`, once it exists) wins over invented synonyms.
+- Say what a thing is or does in the domain's words: `JitterBuffer`, `playoutDelayMs`, `participantId`.
+  The [glossary](../GLOSSARY.md) wins over invented synonyms.
 - Units in the name when the type doesn't carry them: `delayMs`, `sampleRateHz`, `sizeBytes`.
 - Booleans read as questions: `isMuted`, `hasJoined`.
 - No `Manager`, `Helper`, `Util`, `Data` or `Impl` names. They hide what the type does.
