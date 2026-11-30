@@ -11,6 +11,9 @@ interface CrashReporter {
     /** Begins collecting crashes and sending them when the phone is online. */
     fun start()
 
-    /** Stops collecting and deletes reports queued on the phone, so none is sent later. */
+    /**
+     * Stops collecting and deletes reports queued on the phone and the consent time, so none is
+     * sent later. Safe to call when [start] was not called.
+     */
     fun stop()
 }

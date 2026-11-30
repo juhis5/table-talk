@@ -29,8 +29,10 @@ class SentryCrashReporter(
 
     override fun start() {
         if (dsn.isBlank()) return
-        if (!consentTimeFile.exists()) consentTimeFile.writeText(clock().toString())
-        val consentTimeMillis = consentTimeFile.readText().toLongOrNull() ?: 0L
+        // A missing or unreadable consent time is reset to now, so no older report slips through.
+        val consentTimeMillis =
+            consentTimeFile.takeIf { it.exists() }?.readText()?.toLongOrNull()
+                ?: clock().also { consentTimeFile.writeText(it.toString()) }
         SentryAndroid.init(context) { options ->
             initOptions = options
             options.dsn = dsn

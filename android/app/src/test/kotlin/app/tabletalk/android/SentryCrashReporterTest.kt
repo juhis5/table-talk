@@ -82,7 +82,7 @@ class SentryCrashReporterTest {
 
         captureAnEvent()
 
-        assertTrue(queuedText(reportsDir).contains("boom"), "nothing queued in $reportsDir")
+        assertTrue(queuedText(reportsDir).contains(EXCEPTION_TYPE), "nothing queued in $reportsDir")
 
         reporter.stop()
 
@@ -105,6 +105,7 @@ class SentryCrashReporterTest {
         assertFalse(queued.contains("Ana's Pixel"), "device name leaked: $queued")
         assertFalse(queued.contains("\"user\""), "user leaked: $queued")
         assertFalse(queued.contains("server_name"), "server name leaked: $queued")
+        assertFalse(queued.contains(EXCEPTION_MESSAGE), "exception message leaked: $queued")
     }
 
     @Test
@@ -127,7 +128,17 @@ class SentryCrashReporterTest {
 
         captureAnEvent()
 
-        assertFalse(queuedText(reportsDir).contains("boom"), "an event from before consent was queued")
+        assertFalse(queuedText(reportsDir).contains(EXCEPTION_TYPE), "an event from before consent was queued")
+    }
+
+    @Test
+    fun anUnreadableConsentTimeIsResetToTheClockTime() {
+        consentTimeFile.writeText("12")
+        consentTimeFile.appendText("x")
+
+        SentryCrashReporter(context, folder.root.resolve("sentry"), REFUSING_DSN, clock).start()
+
+        assertEquals("10000", consentTimeFile.readText())
     }
 
     @Test
@@ -157,7 +168,7 @@ class SentryCrashReporterTest {
     }
 
     private fun captureAnEvent() {
-        Sentry.captureException(IllegalStateException("boom"))
+        Sentry.captureException(IllegalStateException(EXCEPTION_MESSAGE))
         Sentry.flush(FLUSH_MILLIS)
     }
 
@@ -166,5 +177,7 @@ class SentryCrashReporterTest {
         const val REFUSING_DSN = "http://key@127.0.0.1:9/1"
         const val FLUSH_MILLIS = 5_000L
         const val A_DAY_MILLIS = 86_400_000L
+        const val EXCEPTION_TYPE = "IllegalStateException"
+        const val EXCEPTION_MESSAGE = "table of Ana"
     }
 }

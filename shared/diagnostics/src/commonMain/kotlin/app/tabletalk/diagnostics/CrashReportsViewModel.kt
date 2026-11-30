@@ -23,8 +23,13 @@ class CrashReportsViewModel(
         if (store.consent == CrashReportConsent.Allowed) reporter.start()
     }
 
-    /** Remembers "allowed", closes the question and starts the reporter. */
+    /**
+     * Remembers "allowed", closes the question and starts the reporter. It stops the reporter
+     * first, so anything an interrupted or failed opt-out left on the phone is deleted and the
+     * consent time starts again.
+     */
     fun allow() {
+        reporter.stop()
         store.consent = CrashReportConsent.Allowed
         reporter.start()
         state.value = CrashReportConsent.Allowed.toUiState()

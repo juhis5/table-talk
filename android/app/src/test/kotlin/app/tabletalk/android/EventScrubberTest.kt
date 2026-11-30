@@ -2,6 +2,8 @@ package app.tabletalk.android
 
 import io.sentry.SentryEvent
 import io.sentry.protocol.Device
+import io.sentry.protocol.Message
+import io.sentry.protocol.SentryException
 import io.sentry.protocol.User
 import java.util.Date
 import kotlin.test.Test
@@ -42,6 +44,27 @@ class EventScrubberTest {
     }
 
     @Test
+    fun dropsMessagesButKeepsTheExceptionType() {
+        val event =
+            SentryEvent().apply {
+                message = Message().apply { formatted = "table of Ana" }
+                exceptions =
+                    listOf(
+                        SentryException().apply {
+                            type = "IllegalStateException"
+                            value = "table of Ana"
+                        },
+                    )
+            }
+
+        val exception = scrubbed(event).exceptions?.single()
+
+        assertNull(event.message)
+        assertNull(exception?.value)
+        assertEquals("IllegalStateException", exception?.type)
+    }
+
+    @Test
     fun passesAnEventWithoutIdentifiersThrough() {
         val event = SentryEvent()
 
@@ -58,5 +81,12 @@ class EventScrubberTest {
         val event = SentryEvent(Date(3_000))
 
         assertEquals(event, sentAfter(event, consentTimeMillis = 2_000))
+    }
+
+    @Test
+    fun anEventWithoutATimeIsDropped() {
+        val event = SentryEvent().apply { timestamp = null }
+
+        assertNull(sentAfter(event, consentTimeMillis = 2_000))
     }
 }

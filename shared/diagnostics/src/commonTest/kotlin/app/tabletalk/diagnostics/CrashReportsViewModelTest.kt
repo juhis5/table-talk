@@ -74,12 +74,12 @@ class CrashReportsViewModelTest {
     }
 
     @Test
-    fun allowingStartsTheReporterRemembersTheAnswerAndClosesTheQuestion() {
+    fun allowingClearsLeftoversStartsTheReporterRemembersTheAnswerAndClosesTheQuestion() {
         val (viewModel, store) = viewModel(CrashReportConsent.NotAsked)
 
         viewModel.allow()
 
-        assertEquals(listOf("start"), reporter.calls)
+        assertEquals(listOf("stop", "start"), reporter.calls)
         assertEquals(CrashReportConsent.Allowed, store.consent)
         assertFalse(viewModel.uiState.value.showFirstLaunchQuestion)
         assertTrue(viewModel.uiState.value.isEnabled)
@@ -114,7 +114,7 @@ class CrashReportsViewModelTest {
 
         viewModel.allow()
 
-        assertEquals(listOf("start"), reporter.calls)
+        assertEquals(listOf("stop", "start"), reporter.calls)
         assertEquals(CrashReportConsent.Allowed, store.consent)
         assertTrue(viewModel.uiState.value.isEnabled)
     }
