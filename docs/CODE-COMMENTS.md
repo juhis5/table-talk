@@ -27,7 +27,7 @@ rename or restructure the code first, and comment only if it is still unclear.
 - **The code looks wrong but isn't.** Unidiomatic code that a later agent would "simplify" into a
   bug.
 - **It implements an external spec.** Link the RFC section or the `PROTOCOL.md` section.
-- **Something is unfinished.** `// TODO(TAB-12): handle a second peer rejoining`. A TODO without a
+- **Something is unfinished.** `// TODO(TAB-12): handle a second participant rejoining`. A TODO without a
   Linear issue is not allowed.
 
 ## Don't write
