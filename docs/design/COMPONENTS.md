@@ -6,8 +6,8 @@ platform; tokens come from `design/tokens.json`. One entry per component, added 
 
 ## Table screen
 
-Shows who is at the table and lets this device join or leave. Android: `TableScreen`; the iOS
-version arrives with TAB-11.
+Shows who is at the table and lets this device join or leave. `TableScreen` on both: Compose in
+`android/app`, SwiftUI in `ios/TableTalk`.
 
 - **Data:** `TableUiState` from the shared `TableViewModel`: `title`, `participantNames`,
   `isJoined`, `actionLabel`. State, strings and actions all come from the view model; a screen
@@ -20,4 +20,5 @@ version arrives with TAB-11.
   is true) and it calls the view model's `join()` or `leave()` to match. Corner radius
   `radius.md`, primary colour, text in `type.body`.
 - **Background:** `color.surface`.
-- **Snapshot:** `android/app/src/test/snapshots/` holds the approved image of the joined state.
+- **Snapshot:** the approved image of the joined state, in `android/app/src/test/snapshots/` and
+  `ios/TableTalkTests/__Snapshots__/`.

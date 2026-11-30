@@ -104,12 +104,54 @@ jobs:
   ios:
     needs: changes
     if: needs.changes.outputs.ios == 'true'
-    runs-on: macos-latest
-    timeout-minutes: 30
+    # A fixed image, Xcode and simulator runtime (the runtime is in the justfile), not the newest:
+    # the snapshot is compared pixel by pixel, and a new Xcode or iOS renders text differently.
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Gradle builds the shared Kotlin framework the app links.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version-file: .java-version
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+      - name: Install SwiftLint and XcodeGen
+        env:
+          SWIFTLINT_VERSION: 0.65.1
+          SWIFTLINT_SHA256: c1e429b0599cf1b516f369a2d9ec04eaf0e436f3c12b637df8851fa52ff694d0
+          XCODEGEN_VERSION: 2.47.0
+          XCODEGEN_SHA256: 6ef12a3ef5327c2c713397f46d9160550f8b1cdc5c925cd884d65c77c9f696cd
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 5 -o swiftlint.zip \
+            "https://github.com/realm/SwiftLint/releases/download/$SWIFTLINT_VERSION/portable_swiftlint.zip"
+          echo "$SWIFTLINT_SHA256  swiftlint.zip" | shasum -a 256 --check
+          unzip -q swiftlint.zip swiftlint -d swiftlint
+          curl -fsSL --retry 5 -o xcodegen.zip \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+          echo "$XCODEGEN_SHA256  xcodegen.zip" | shasum -a 256 --check
+          unzip -q xcodegen.zip
+          echo "$RUNNER_TEMP/swiftlint" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
       - run: just check-ios
+        env:
+          # Where a snapshot that differs is written; the TEST_RUNNER_ prefix passes it to the simulator.
+          TEST_RUNNER_SNAPSHOT_ARTIFACTS: ${{ runner.temp }}/snapshot-failures
+      # A missing snapshot is recorded next to the test, a differing one goes to snapshot-failures,
+      # and a missing Package.resolved is created. Download them to review, then commit what's right.
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-review
+          path: |
+            ios/TableTalkTests/__Snapshots__/
+            ios/TableTalk.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+            ${{ runner.temp }}/snapshot-failures/
+          if-no-files-found: ignore
 
   gate:
     if: always()
