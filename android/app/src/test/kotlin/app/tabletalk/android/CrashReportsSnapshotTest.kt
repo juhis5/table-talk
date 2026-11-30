@@ -52,7 +52,7 @@ class CrashReportsSnapshotTest {
 
     @Test
     fun settingsWithCrashReportsOn() {
-        compose.setContent { TableTalkTheme { SettingsScreen(state, onEnabledChange = {}) } }
+        compose.setContent { TableTalkTheme { SettingsScreen(state, onAllow = {}, onDecline = {}) } }
 
         compose.onRoot().captureRoboImage()
     }

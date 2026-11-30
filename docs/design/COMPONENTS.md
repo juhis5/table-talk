@@ -47,6 +47,6 @@ settings button on the table screen (`settingsButtonLabel`); back returns to the
 - **Layout:** title on top in the primary colour, then one row: the switch label on the left and
   the switch on the right. The whole row toggles. Padding and spacing are `space.md`; background
   `color.surface`.
-- **Behaviour:** the switch calls `setEnabled(Boolean)`. Switching off also deletes reports queued
-  on the phone.
+- **Behaviour:** the switch calls `allow()` when switched on and `decline()` when switched
+  off. Switching off also deletes reports queued on the phone.
 - **Snapshot:** the screen with the switch on, in `android/app/src/test/snapshots/`.

@@ -101,7 +101,7 @@ class CrashReportsViewModelTest {
     fun switchingOffStopsTheReporterAndRemembersTheAnswer() {
         val (viewModel, store) = viewModel(CrashReportConsent.Allowed)
 
-        viewModel.setEnabled(false)
+        viewModel.decline()
 
         assertEquals(listOf("start", "stop"), reporter.calls)
         assertEquals(CrashReportConsent.Declined, store.consent)
@@ -112,7 +112,7 @@ class CrashReportsViewModelTest {
     fun switchingOnStartsTheReporterAndRemembersTheAnswer() {
         val (viewModel, store) = viewModel(CrashReportConsent.Declined)
 
-        viewModel.setEnabled(true)
+        viewModel.allow()
 
         assertEquals(listOf("start"), reporter.calls)
         assertEquals(CrashReportConsent.Allowed, store.consent)
@@ -123,7 +123,7 @@ class CrashReportsViewModelTest {
     fun switchingOnFromTheUnansweredStateAlsoClosesTheQuestion() {
         val (viewModel, _) = viewModel(CrashReportConsent.NotAsked)
 
-        viewModel.setEnabled(true)
+        viewModel.allow()
 
         assertFalse(viewModel.uiState.value.showFirstLaunchQuestion)
     }

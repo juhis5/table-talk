@@ -1,7 +1,7 @@
 # Android
 
-The Compose app in `app/`. It depends on `:shared:table` only through `project(":...")` paths and
-is never depended on. Overview: [README.md](../README.md); the root [CLAUDE.md](../CLAUDE.md) rules
+The Compose app in `app/`. It depends on `:shared:table` and `:shared:diagnostics` only through
+`project(":...")` paths and is never depended on. Overview: [README.md](../README.md); the root [CLAUDE.md](../CLAUDE.md) rules
 apply.
 
 - Copy a pattern from [docs/EXEMPLARS.md](../docs/EXEMPLARS.md) instead of inventing one.

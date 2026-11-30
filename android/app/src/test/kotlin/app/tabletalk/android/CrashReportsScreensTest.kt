@@ -56,19 +56,43 @@ class CrashReportsScreensTest {
 
     @Test
     fun theSwitchShowsTheSavedAnswer() {
-        compose.setContent { TableTalkTheme { SettingsScreen(question.copy(isEnabled = true), onEnabledChange = {}) } }
+        compose.setContent {
+            TableTalkTheme { SettingsScreen(question.copy(isEnabled = true), onAllow = {}, onDecline = {}) }
+        }
 
         compose.onNodeWithText("Settings").assertExists()
         compose.onNodeWithText("Send crash reports").assertIsOn()
     }
 
     @Test
-    fun theSwitchReportsTheNewValueWhenPressed() {
-        val changes = mutableListOf<Boolean>()
-        compose.setContent { TableTalkTheme { SettingsScreen(question, onEnabledChange = { changes += it }) } }
+    fun switchingOnAllows() {
+        val answers = mutableListOf<String>()
+        compose.setContent {
+            TableTalkTheme {
+                SettingsScreen(question, onAllow = { answers += "allow" }, onDecline = { answers += "decline" })
+            }
+        }
 
         compose.onNodeWithText("Send crash reports").assertIsOff().performClick()
 
-        assertEquals(listOf(true), changes)
+        assertEquals(listOf("allow"), answers)
+    }
+
+    @Test
+    fun switchingOffDeclines() {
+        val answers = mutableListOf<String>()
+        compose.setContent {
+            TableTalkTheme {
+                SettingsScreen(
+                    question.copy(isEnabled = true),
+                    onAllow = { answers += "allow" },
+                    onDecline = { answers += "decline" },
+                )
+            }
+        }
+
+        compose.onNodeWithText("Send crash reports").assertIsOn().performClick()
+
+        assertEquals(listOf("decline"), answers)
     }
 }

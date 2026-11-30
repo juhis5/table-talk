@@ -14,6 +14,7 @@ class EventScrubberTest {
             serverName = "Ana's Pixel"
             contexts.setDevice(
                 Device().apply {
+                    id = "installation-id"
                     name = "Ana's Pixel"
                     model = "Pixel 8"
                 },
@@ -35,6 +36,14 @@ class EventScrubberTest {
         val device = scrubbed(identifiedEvent()).contexts.device
 
         assertNull(device?.name)
+        assertEquals("Pixel 8", device?.model)
+    }
+
+    @Test
+    fun dropsTheDeviceIdAndKeepsTheModel() {
+        val device = scrubbed(identifiedEvent()).contexts.device
+
+        assertNull(device?.id)
         assertEquals("Pixel 8", device?.model)
     }
 

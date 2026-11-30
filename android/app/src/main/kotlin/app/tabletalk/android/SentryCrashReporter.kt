@@ -12,27 +12,52 @@ import java.io.File
  *
  * [reportsDir] is a directory only this reporter uses: Sentry queues unsent reports there, so
  * [stop] can delete exactly them. A blank [dsn] turns the reporter into a no-op.
+ *
+ * The time of the first [start] is kept in the app's files until [stop], and events from before
+ * it are dropped, so nothing from before consent or during an opted-out period is sent. [stop]
+ * also deletes the installation id file the SDK keeps, so a later opt-in starts with a new one.
  */
 class SentryCrashReporter(
     private val context: Context,
     private val reportsDir: File,
     private val dsn: String,
 ) : CrashReporter {
+    private val consentTimeFile = File(context.filesDir, CONSENT_TIME_FILE)
+    private var initOptions: SentryAndroidOptions? = null
+
     override fun start() {
         if (dsn.isBlank()) return
+        if (!consentTimeFile.exists()) consentTimeFile.writeText(System.currentTimeMillis().toString())
+        val consentTimeMillis = consentTimeFile.readText().toLongOrNull() ?: 0L
         SentryAndroid.init(context) { options ->
+            initOptions = options
             options.dsn = dsn
             options.cacheDirPath = reportsDir.absolutePath
             options.release = "app.tabletalk@${BuildConfig.VERSION_NAME}+${BuildConfig.VERSION_CODE}"
             options.dist = BuildConfig.VERSION_CODE.toString()
             options.limitData()
-            options.setBeforeSend { event, _ -> scrubbed(event) }
+            options.setBeforeSend { event, _ -> sentAfter(event, consentTimeMillis)?.let(::scrubbed) }
         }
     }
 
     override fun stop() {
+        // Nothing queued in memory may be sent after opting out, and the caller must not wait.
+        initOptions?.apply {
+            shutdownTimeoutMillis = 0
+            flushTimeoutMillis = 0
+        }
+        initOptions = null
         Sentry.close()
         reportsDir.deleteRecursively()
+        consentTimeFile.delete()
+        File(context.filesDir, SDK_INSTALLATION_FILE).delete()
+    }
+
+    private companion object {
+        const val CONSENT_TIME_FILE = "crash-reports-consent-time"
+
+        // The name sentry-android 8.66.0 gives the file holding its persistent installation id.
+        const val SDK_INSTALLATION_FILE = "INSTALLATION"
     }
 
     // Crashes and ANRs only: no sessions, breadcrumbs, screenshots, tracing, profiling or replay.

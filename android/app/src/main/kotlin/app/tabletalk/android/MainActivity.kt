@@ -27,7 +27,7 @@ class MainActivity : ComponentActivity() {
             TableTalkTheme {
                 if (isSettingsOpen) {
                     BackHandler { isSettingsOpen = false }
-                    SettingsScreen(crashState, onEnabledChange = crashReports::setEnabled)
+                    SettingsScreen(crashState, onAllow = crashReports::allow, onDecline = crashReports::decline)
                 } else {
                     TableScreen(
                         state,

@@ -24,17 +24,17 @@ class CrashReportsViewModel(
     }
 
     /** Remembers "allowed", closes the question and starts the reporter. */
-    fun allow() = setEnabled(true)
+    fun allow() {
+        store.consent = CrashReportConsent.Allowed
+        reporter.start()
+        state.value = CrashReportConsent.Allowed.toUiState()
+    }
 
     /** Remembers "declined", closes the question and stops the reporter, deleting queued reports. */
-    fun decline() = setEnabled(false)
-
-    /** Applies the settings switch: on starts the reporter, off stops it and deletes queued reports. */
-    fun setEnabled(enabled: Boolean) {
-        val answer = if (enabled) CrashReportConsent.Allowed else CrashReportConsent.Declined
-        store.consent = answer
-        if (enabled) reporter.start() else reporter.stop()
-        state.value = answer.toUiState()
+    fun decline() {
+        store.consent = CrashReportConsent.Declined
+        reporter.stop()
+        state.value = CrashReportConsent.Declined.toUiState()
     }
 
     private fun CrashReportConsent.toUiState() =

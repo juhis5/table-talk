@@ -23,7 +23,8 @@ import app.tabletalk.diagnostics.CrashReportsUiState
 @Composable
 fun SettingsScreen(
     state: CrashReportsUiState,
-    onEnabledChange: (Boolean) -> Unit,
+    onAllow: () -> Unit,
+    onDecline: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
@@ -40,7 +41,11 @@ fun SettingsScreen(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .toggleable(value = state.isEnabled, role = Role.Switch, onValueChange = onEnabledChange),
+                        .toggleable(
+                            value = state.isEnabled,
+                            role = Role.Switch,
+                            onValueChange = { isOn -> if (isOn) onAllow() else onDecline() },
+                        ),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
