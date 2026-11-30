@@ -85,11 +85,12 @@ def commands_in(command_line):
 
 def split_string(words):
     """The command string and the words after it when words[0] is env's -S option, in any of its
-    spellings (`-S CMD`, `-SCMD`, `-iS CMD`, `--split-string=CMD`), otherwise None."""
+    spellings (`-S CMD`, `-SCMD`, `-iS CMD`, `--split-string=CMD`, `--split CMD`), otherwise None."""
     first = words[0]
     if first.startswith("--"):
         name, has_value, value = first.partition("=")
-        if name != "--split-string":
+        # getopt_long takes any unambiguous prefix, and only --split-string starts with --s.
+        if len(name) < 3 or not "--split-string".startswith(name):
             return None
         return (value, words[1:]) if has_value else ((words[1:2] or [""])[0], words[2:])
     if "S" not in first:
