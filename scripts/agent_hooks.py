@@ -36,7 +36,9 @@ PROTECTED_PATHS = {
 SHELLS = {"bash", "sh", "zsh"}
 WRAPPERS = {"env", "command", "time", "nice", "nohup", "sudo", "exec"}
 # Wrapper options that take the next word, such as `env -u NAME` or `nice -n 5`.
-WRAPPER_OPTIONS_WITH_VALUE = {"-u", "--unset", "-C", "--chdir", "-S", "--split-string", "-n", "-g", "-p"}
+WRAPPER_OPTIONS_WITH_VALUE = {"-u", "--unset", "-C", "--chdir", "-n", "-g", "-p"}
+# `env -S 'cmd args'` runs its operand as a command line.
+SPLIT_STRING_OPTIONS = {"-S", "--split-string"}
 # Newline is punctuation too, so each line of a multi-line command is a command of its own.
 PUNCTUATION = "();<>|&\n"
 SEPARATOR_CHARS = set("&|;()\n")
@@ -73,7 +75,9 @@ def commands_in(command_line):
     found = [inner for match in SUBSTITUTION.finditer(command_line) for inner in commands_in(match.group(1) or match.group(2) or "")]
     for words in commands:
         # FOO=bar and wrappers such as `env` or `time` before the command
-        words = strip_wrappers(words)
+        words, embedded = strip_wrappers(words)
+        for line in embedded:
+            found.extend(commands_in(line))
         if len(words) >= 3 and os.path.basename(words[0]) in SHELLS and words[1] == "-c":
             found.extend(commands_in(words[2]))
         elif words:
@@ -82,17 +86,25 @@ def commands_in(command_line):
 
 
 def strip_wrappers(words):
-    """The command after any FOO=bar assignments and wrappers such as `env -u NAME`."""
+    """The command after FOO=bar assignments and wrappers such as `env -u NAME`, and any command
+    lines a wrapper runs from an option (`env -S`)."""
+    embedded = []
     while words:
         if "=" in words[0] and not words[0].startswith("-"):
             words = words[1:]
         elif os.path.basename(words[0]) in WRAPPERS:
             words = words[1:]
             while words and words[0].startswith("-"):
-                words = words[2:] if words[0] in WRAPPER_OPTIONS_WITH_VALUE else words[1:]
+                option = words[0].split("=", 1)[0]
+                if option in SPLIT_STRING_OPTIONS:
+                    has_value = "=" in words[0]
+                    embedded.append(words[0].split("=", 1)[1] if has_value else (words[1:2] or [""])[0])
+                    words = words[1:] if has_value else words[2:]
+                else:
+                    words = words[2:] if words[0] in WRAPPER_OPTIONS_WITH_VALUE else words[1:]
         else:
-            return words
-    return words
+            return words, embedded
+    return words, embedded
 
 
 def git_subcommand(words):
@@ -187,9 +199,8 @@ def is_read_only(command_line):
         if any(word.startswith(WRITING_OPTIONS) for word in words[1:]):
             return False
         if program == "git":
-            subcommand, _ = git_subcommand(words)
-            global_options = words[1 : words.index(subcommand)] if subcommand else words[1:]
-            if "-c" in global_options or subcommand not in READ_ONLY_GIT:
+            # -c anywhere, since a global option's value can look like a subcommand.
+            if "-c" in words or git_subcommand(words)[0] not in READ_ONLY_GIT:
                 return False
         elif program not in READ_ONLY_PROGRAMS:
             return False

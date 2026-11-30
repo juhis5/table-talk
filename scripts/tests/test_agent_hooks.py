@@ -50,6 +50,8 @@ class GuardBashTest(unittest.TestCase):
             "echo $(git push origin v1.2.0)",
             "echo `` && git push --tags",
             "env -u UNUSED git push --tags",
+            "env -S 'git push --tags'",
+            "env --split-string='git push origin v1.2.0'",
             "git push --repo=origin refs/tags/v1.2.0",
             "git push --repo origin v1.2.0",
         ]:
@@ -161,7 +163,8 @@ class ReviewerBashTest(unittest.TestCase):
                         "sed -i s/a/b/ README.md", "git diff && rm -rf build", "gh pr comment 18 -b x", "",
                         "just check", "git diff &> notes", "git diff --output=notes", "cat README.md `touch x`",
                         "cat $(touch x)", "git -c diff.external='touch x' diff --ext-diff HEAD~1 HEAD",
-                        "GIT_EXTERNAL_DIFF=x git diff", "git --config-env=diff.external=X diff"]:
+                        "GIT_EXTERNAL_DIFF=x git diff", "git --namespace diff -c diff.external=x diff --ext-diff",
+                        "git --config-env=diff.external=X diff"]:
             with self.subTest(command=command):
                 self.assertFalse(is_read_only(command))
 
