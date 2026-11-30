@@ -1,3 +1,7 @@
+---
+status: superseded by ADR-0021
+---
+
 # External AI reviewers are advisory
 
 CodeRabbit (Advanced plan, free for a public repo) reviews non-draft PRs into `main`,

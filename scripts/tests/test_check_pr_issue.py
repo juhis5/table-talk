@@ -12,7 +12,7 @@ class HasIssueLinkTest(unittest.TestCase):
             "Fixes TAB-12",
             "Refs TAB-3",
             "## Why\n\nThe hotspot drops on lock.\n\nFixes TAB-12\n\n## What changed",
-            "Fixes TAB-24\nFixes TAB-25",
+            "fixes tab-12",
         ]:
             with self.subTest(body):
                 self.assertTrue(has_issue_link(body))

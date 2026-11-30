@@ -50,8 +50,8 @@ Speed and cost both matter, so checks are scoped to the change everywhere **exce
 6. **Integration tests** related to the affected modules (codec round-trip, loopback transport).
 7. **Coverage gate** on affected core modules; **test-count / test-weakening check**.
 8. **Secret scanning** always (cheap); dependency/license check when dependencies change.
-9. **PR hygiene** always: Conventional Commit title and a linked Linear issue (`title` check), no new
-   suppressions without the `approved-suppression` label (only the owner/lead adds it).
+9. **PR hygiene** always: Conventional Commit title and a linked Linear issue (`title` check), no
+   new suppressions without the `approved-suppression` label (only the owner/lead adds it).
 
 Trade-off accepted: if affected-detection ever misses something, `main` can break, and the full
 run after that merge catches it. Any such miss becomes a bug issue against the

@@ -92,8 +92,8 @@ the robustness" and lists the changed files.
   Linear links that PR and moves the issue through In Review to Done. A PR that only contributes
   uses `Refs TAB-12`. Every PR needs one of the two, or the `title` check fails; a small chore
   without an issue of its own uses `Refs TAB-29`, the catch-all chores issue. Don't name other
-  issues at all, in the title, description or branch: Linear
-  links any PR that mentions an issue id, and that can move the issue's status by mistake.
+  issues at all, in the title, description or branch: Linear links any PR that mentions an issue
+  id, and that can move the issue's status by mistake.
 - **Review replies:** say what you changed, or why you won't, in one or two sentences. No thanks,
   no apologies.
 
