@@ -1,11 +1,29 @@
 """Tests for scripts/agent_hooks.py: the guards block tags, releases and config edits, and nothing else."""
 
+import json
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 
-from agent_hooks import bash_block_reason, edit_block_reason, has_unpushed_work
+from agent_hooks import (
+    bash_block_reason,
+    edit_block_reason,
+    has_unpushed_work,
+    is_read_only,
+    repo_root,
+    should_check_on_stop,
+)
+
+HOOKS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "agent_hooks.py")
+
+
+def run_git(cwd, *args):
+    env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.com",
+               GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.com")
+    subprocess.run(["git", "-c", "core.hooksPath=/dev/null", "-c", "push.negotiate=false", *args],
+                   cwd=cwd, env=env, check=True, capture_output=True)
 
 
 class GuardBashTest(unittest.TestCase):
@@ -24,6 +42,9 @@ class GuardBashTest(unittest.TestCase):
             "git fetch && git push --tags",
             "FOO=1 git push --tags",
             "bash -c 'git push origin v1.2.0'",
+            "git fetch\ngit push --tags",
+            "env git push --tags",
+            "time git push origin v1.2.0",
         ]:
             with self.subTest(command=command):
                 self.assertEqual(bash_block_reason(command), "pushing a tag")
@@ -44,6 +65,7 @@ class GuardBashTest(unittest.TestCase):
             "gh release list",
             "git log --tags",
             "echo 'git push --tags'",
+            "git commit -m 'Release notes\n\ngit push --tags is the owner\'s job'",
         ]:
             with self.subTest(command=command):
                 self.assertIsNone(bash_block_reason(command))
@@ -84,21 +106,16 @@ class HasUnpushedWorkTest(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.remote = os.path.join(self.tmp.name, "remote.git")
         self.clone = os.path.join(self.tmp.name, "clone")
-        self.run_git(self.tmp.name, "init", "-q", "--bare", "-b", "main", self.remote)
-        self.run_git(self.tmp.name, "clone", "-q", self.remote, self.clone)
+        run_git(self.tmp.name, "init", "-q", "--bare", "-b", "main", self.remote)
+        run_git(self.tmp.name, "clone", "-q", self.remote, self.clone)
         self.commit("first")
-        self.run_git(self.clone, "push", "-q", "-u", "origin", "main")
-
-    def run_git(self, cwd, *args):
-        env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.com",
-                   GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.com")
-        subprocess.run(["git", "-c", "core.hooksPath=/dev/null", "-c", "push.negotiate=false", *args], cwd=cwd, env=env, check=True, capture_output=True)
+        run_git(self.clone, "push", "-q", "-u", "origin", "main")
 
     def commit(self, name):
         with open(os.path.join(self.clone, name), "w", encoding="utf-8") as file:
             file.write(name)
-        self.run_git(self.clone, "add", name)
-        self.run_git(self.clone, "commit", "-q", "-m", name)
+        run_git(self.clone, "add", name)
+        run_git(self.clone, "commit", "-q", "-m", name)
 
     def test_false_when_everything_is_pushed(self):
         self.assertFalse(has_unpushed_work(self.clone))
@@ -113,6 +130,64 @@ class HasUnpushedWorkTest(unittest.TestCase):
         self.commit("second")
 
         self.assertTrue(has_unpushed_work(self.clone))
+
+
+class ReviewerBashTest(unittest.TestCase):
+    def test_lets_reading_through(self):
+        for command in ["git diff origin/main...HEAD", "git -C /repo log --oneline -5", "just check",
+                        "cat docs/REVIEW-CHECKLIST.md | head -40", "rg -n agent_hooks scripts"]:
+            with self.subTest(command=command):
+                self.assertTrue(is_read_only(command))
+
+    def test_blocks_anything_that_writes(self):
+        for command in ["git commit -am x", "git push", "just fix", "echo x > ios/.swiftlint.yml",
+                        "sed -i s/a/b/ README.md", "git diff && rm -rf build", "gh pr comment 18 -b x", ""]:
+            with self.subTest(command=command):
+                self.assertFalse(is_read_only(command))
+
+
+class StopTest(unittest.TestCase):
+    root = os.getcwd()
+
+    def test_skips_when_already_continuing_because_of_this_hook(self):
+        self.assertFalse(should_check_on_stop({"hook_event_name": "Stop", "stop_hook_active": True}, self.root))
+
+    def test_skips_subagents_other_than_implementers(self):
+        for agent_type in ["reviewer", "researcher", ""]:
+            with self.subTest(agent_type=agent_type):
+                payload = {"hook_event_name": "SubagentStop", "agent_type": agent_type}
+                self.assertFalse(should_check_on_stop(payload, self.root))
+
+
+class WorktreeTest(unittest.TestCase):
+    """Implementers edit in their own worktree, so the guard finds the repo from the edited file."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.repo = os.path.join(self.tmp.name, "repo")
+        os.makedirs(os.path.join(self.repo, "config", "detekt"))
+        with open(os.path.join(self.repo, "config", "detekt", "detekt.yml"), "w", encoding="utf-8") as file:
+            file.write("rules")
+        run_git(self.tmp.name, "init", "-q", "-b", "main", self.repo)
+        run_git(self.repo, "add", ".")
+        run_git(self.repo, "commit", "-q", "-m", "first")
+        self.worktree = os.path.join(self.repo, ".claude", "worktrees", "tab-1")
+        run_git(self.repo, "worktree", "add", "-q", "-b", "tab-1", self.worktree)
+
+    def test_finds_the_worktree_as_the_root(self):
+        path = os.path.join(self.worktree, "config", "detekt", "detekt.yml")
+
+        self.assertEqual(os.path.realpath(repo_root(path)), os.path.realpath(self.worktree))
+
+    def test_blocks_a_lint_config_edit_inside_the_worktree(self):
+        payload = {"tool_input": {"file_path": os.path.join(self.worktree, "config", "detekt", "detekt.yml")}}
+
+        result = subprocess.run([sys.executable, HOOKS, "guard-edit"], input=json.dumps(payload),
+                                capture_output=True, text=True, check=False)
+
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("config/detekt/detekt.yml holds the detekt rules", result.stderr)
 
 
 if __name__ == "__main__":

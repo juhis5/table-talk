@@ -45,17 +45,19 @@ The lead follows the loop in [AI-WORKFLOW.md](../AI-WORKFLOW.md#the-loop). The s
 ## What the harness enforces
 
 The hooks in `.claude/settings.json` run in every session and subagent. They are client-side
-guards for agents, not server-side rules: a script or a raw API call gets around them.
+guards for agents, not server-side rules: a script, a raw API call or a file edited through Bash
+gets around them.
 
 | Hook | Does |
 |---|---|
 | Format on edit | Formats an edited Kotlin file (Spotless) or `ios/` Swift file (swift-format), as the pre-commit hook does. |
 | Block config edits | Blocks edits to lint configs (detekt, `.editorconfig`, SwiftLint, swift-format, Codacy), lint baselines and `design/generated/`. Changing a lint rule is an owner gate; generated files come from their command. |
 | Tag and release guard | Blocks pushing a tag and `gh release create`. Only the owner releases ([ADR 0016](../adr/0016-main-only-tagged-releases.md)). Merging a feature PR, auto-merge included, isn't blocked. |
-| `just check` on stop | When the agent stops with uncommitted or unpushed work, runs `just check`; if it fails, the agent keeps going and fixes it. It runs once per stop, so a red check can't loop. |
+| `just check` on stop | When the lead or an implementer stops with uncommitted or unpushed work, runs `just check`; if it fails, the agent keeps going and fixes it. It runs once per stop, so a red check can't loop. |
+| Read-only reviewer | The `reviewer` agent's own hook lets through only commands that read: git's read commands, `just check`, cat, grep and the like. |
 
-The settings also allow the build, test and git commands the loop uses, deny force-pushes and
-pushes to `main`, and deny reading build output. `.ignore` keeps the same paths out of searches.
+The settings also allow the build, test and git commands the loop uses, deny force-pushes, and
+deny reading build output. The `main` ruleset on GitHub blocks direct pushes to `main`. `.ignore` keeps the same paths out of searches.
 
 ## Prompt for a loop run
 

@@ -24,7 +24,6 @@
     "deny": [
       "Bash(git push --force*)",
       "Bash(git push -f *)",
-      "Bash(git push origin main*)",
       "Read(./**/build/**)",
       "Read(./**/.build/**)",
       "Read(./**/.gradle/**)",
@@ -78,6 +77,17 @@
       }
     ],
     "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/agent_hooks.py\" stop",
+            "timeout": 1200
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
       {
         "hooks": [
           {

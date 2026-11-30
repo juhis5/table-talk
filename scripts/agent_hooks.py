@@ -1,9 +1,11 @@
 """Claude Code hooks for this repo, registered in .claude/settings.json.
 
     guard-bash   PreToolUse on Bash: blocks pushing tags and creating GitHub releases (ADR 0016).
+    review-bash  PreToolUse on Bash in the reviewer agent: lets only read-only commands through.
     guard-edit   PreToolUse on file edits: blocks edits to lint configs, baselines and generated files.
     format       PostToolUse on file edits: formats the edited Kotlin or Swift file.
-    stop         Stop: runs `just check` when there is unpushed work, and keeps the agent going if it fails.
+    stop         Stop, and SubagentStop for implementers: runs `just check` when there is unpushed
+                 work, and keeps the agent going if it fails.
 
 Each reads the hook's JSON on stdin. Exit 2 blocks the action (or the stop) and shows stderr to Claude.
 These are client-side guards: a script or a raw API call can get around them.
@@ -32,7 +34,10 @@ PROTECTED_PATHS = {
 }
 
 SHELLS = {"bash", "sh", "zsh"}
-SEPARATORS = {"&&", "||", ";", "|", "&", "(", ")", "\n"}
+WRAPPERS = {"env", "command", "time", "nice", "nohup", "sudo", "exec"}
+# Newline is punctuation too, so each line of a multi-line command is a command of its own.
+PUNCTUATION = "();<>|&\n"
+SEPARATOR_CHARS = set("&|;()\n")
 GIT_OPTIONS_WITH_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace"}
 PUSH_OPTIONS_WITH_VALUE = {"-o", "--push-option", "--repo", "--receive-pack", "--exec"}
 GH_OPTIONS_WITH_VALUE = {"-R", "--repo"}
@@ -42,7 +47,8 @@ TAG_NAME = re.compile(r"^v\d")
 
 def commands_in(command_line):
     """The simple commands in a shell line, as token lists, including those inside `bash -c`."""
-    lexer = shlex.shlex(command_line, posix=True, punctuation_chars=True)
+    lexer = shlex.shlex(command_line, posix=True, punctuation_chars=PUNCTUATION)
+    lexer.whitespace = " \t\r"
     lexer.whitespace_split = True
     try:
         tokens = list(lexer)
@@ -51,7 +57,7 @@ def commands_in(command_line):
         tokens = command_line.split()
     commands, current = [], []
     for token in tokens:
-        if token in SEPARATORS or set(token) <= set("&|;()"):
+        if set(token) <= SEPARATOR_CHARS:
             if current:
                 commands.append(current)
             current = []
@@ -62,8 +68,9 @@ def commands_in(command_line):
 
     found = []
     for words in commands:
-        while words and "=" in words[0] and not words[0].startswith("-"):
-            words = words[1:]  # FOO=bar before the command
+        # FOO=bar and wrappers such as `env` or `time` before the command
+        while words and (os.path.basename(words[0]) in WRAPPERS or ("=" in words[0] and not words[0].startswith("-"))):
+            words = words[1:]
         if len(words) >= 3 and os.path.basename(words[0]) in SHELLS and words[1] == "-c":
             found.extend(commands_in(words[2]))
         elif words:
@@ -129,6 +136,30 @@ def bash_block_reason(command_line):
     return None
 
 
+READ_ONLY_GIT = {"diff", "log", "show", "status", "rev-parse", "merge-base", "ls-files", "blame"}
+READ_ONLY_PROGRAMS = {"cat", "head", "tail", "wc", "ls", "grep", "rg", "diff", "pwd", "echo"}
+
+
+def is_read_only(command_line):
+    """True when every command in the line only reads: git's read commands, `just check`, cat and the like."""
+    commands = commands_in(command_line)
+    if not commands:
+        return False
+    for words in commands:
+        program = os.path.basename(words[0])
+        if any(word in (">", ">>", "<>") for word in words):
+            return False
+        if program == "git":
+            if git_subcommand(words)[0] not in READ_ONLY_GIT:
+                return False
+        elif program == "just":
+            if words[1:2] != ["check"]:
+                return False
+        elif program not in READ_ONLY_PROGRAMS:
+            return False
+    return True
+
+
 def edit_block_reason(path, root):
     """Why the file at path must not be edited, or None. Paths outside the repo are not ours to guard."""
     relative = os.path.relpath(os.path.realpath(path), os.path.realpath(root))
@@ -156,7 +187,15 @@ def edited_path(payload):
     return tool_input.get("file_path") or tool_input.get("notebook_path")
 
 
-def guard_bash(payload, _root):
+def repo_root(path):
+    """The top of the git checkout or worktree holding path, or None outside one."""
+    directory = path if os.path.isdir(path) else os.path.dirname(path)
+    while directory and not os.path.isdir(directory):
+        directory = os.path.dirname(directory)  # a new file in a new folder
+    return git(directory or ".", "rev-parse", "--show-toplevel")
+
+
+def guard_bash(payload):
     reason = bash_block_reason(payload.get("tool_input", {}).get("command", ""))
     if reason is None:
         return 0
@@ -169,9 +208,21 @@ def guard_bash(payload, _root):
     return BLOCK
 
 
-def guard_edit(payload, root):
+def review_bash(payload):
+    if is_read_only(payload.get("tool_input", {}).get("command", "")):
+        return 0
+    print(
+        "Blocked: the reviewer is read-only. Use git diff, log, show or status, `just check`, or "
+        "cat, grep and the like, one command at a time, with no output redirection.",
+        file=sys.stderr,
+    )
+    return BLOCK
+
+
+def guard_edit(payload):
     path = edited_path(payload)
-    reason = path and edit_block_reason(path, root)
+    root = path and repo_root(os.path.abspath(path))
+    reason = root and edit_block_reason(path, root)
     if not reason:
         return 0
     print(
@@ -184,9 +235,10 @@ def guard_edit(payload, root):
     return BLOCK
 
 
-def format_edited(payload, root):
+def format_edited(payload):
     path = edited_path(payload)
-    if not path:
+    root = path and repo_root(os.path.abspath(path))
+    if not root:
         return 0
     relative = os.path.relpath(os.path.realpath(path), os.path.realpath(root))
     command = formatter_for(relative.replace(os.sep, "/"), os.path.realpath(root))
@@ -215,9 +267,22 @@ def has_unpushed_work(root):
     return ahead not in (None, "0")
 
 
-def stop(payload, root):
+def should_check_on_stop(payload, root):
+    """Whether this stop runs `just check`: only with unpushed work, and for subagents only implementers."""
     # Claude is already continuing because of this hook: let it stop, or a red check loops forever.
-    if payload.get("stop_hook_active") or not has_unpushed_work(root):
+    if payload.get("stop_hook_active") or root is None:
+        return False
+    # The reviewer and researcher don't change files, so the lead's unfinished work isn't theirs to fix.
+    if payload.get("hook_event_name") == "SubagentStop" and not str(payload.get("agent_type", "")).startswith(
+        "implementer"
+    ):
+        return False
+    return has_unpushed_work(root)
+
+
+def stop(payload):
+    root = repo_root(payload.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
+    if not should_check_on_stop(payload, root):
         return 0
     if shutil.which("just") is None:
         print("stop hook: just is not installed, so `just check` didn't run", file=sys.stderr)
@@ -230,14 +295,19 @@ def stop(payload, root):
     return BLOCK
 
 
-HOOKS = {"guard-bash": guard_bash, "guard-edit": guard_edit, "format": format_edited, "stop": stop}
+HOOKS = {
+    "guard-bash": guard_bash,
+    "review-bash": review_bash,
+    "guard-edit": guard_edit,
+    "format": format_edited,
+    "stop": stop,
+}
 
 
 def main():
     if len(sys.argv) != 2 or sys.argv[1] not in HOOKS:
         sys.exit(f"usage: agent_hooks.py {{{','.join(HOOKS)}}} < hook-input.json")
-    root = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
-    sys.exit(HOOKS[sys.argv[1]](json.load(sys.stdin), root))
+    sys.exit(HOOKS[sys.argv[1]](json.load(sys.stdin)))
 
 
 if __name__ == "__main__":
