@@ -3,6 +3,7 @@ package app.tabletalk.android
 import io.sentry.SentryEvent
 import io.sentry.protocol.Device
 import io.sentry.protocol.User
+import java.util.Date
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -32,17 +33,10 @@ class EventScrubberTest {
     }
 
     @Test
-    fun dropsTheDeviceNameButKeepsTheModel() {
+    fun dropsTheDeviceNameAndIdButKeepsTheModel() {
         val device = scrubbed(identifiedEvent()).contexts.device
 
         assertNull(device?.name)
-        assertEquals("Pixel 8", device?.model)
-    }
-
-    @Test
-    fun dropsTheDeviceIdAndKeepsTheModel() {
-        val device = scrubbed(identifiedEvent()).contexts.device
-
         assertNull(device?.id)
         assertEquals("Pixel 8", device?.model)
     }
@@ -52,5 +46,17 @@ class EventScrubberTest {
         val event = SentryEvent()
 
         assertEquals(event, scrubbed(event))
+    }
+
+    @Test
+    fun anEventOlderThanTheConsentTimeIsDropped() {
+        assertNull(sentAfter(SentryEvent(Date(1_000)), consentTimeMillis = 2_000))
+    }
+
+    @Test
+    fun anEventNewerThanTheConsentTimeIsKept() {
+        val event = SentryEvent(Date(3_000))
+
+        assertEquals(event, sentAfter(event, consentTimeMillis = 2_000))
     }
 }

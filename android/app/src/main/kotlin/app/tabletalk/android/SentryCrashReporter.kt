@@ -14,20 +14,22 @@ import java.io.File
  * [stop] can delete exactly them. A blank [dsn] turns the reporter into a no-op.
  *
  * The time of the first [start] is kept in the app's files until [stop], and events from before
- * it are dropped, so nothing from before consent or during an opted-out period is sent. [stop]
- * also deletes the installation id file the SDK keeps, so a later opt-in starts with a new one.
+ * it are dropped, so nothing from before consent or during an opted-out period is sent. The SDK's
+ * installation id is scrubbed from every event, so it is never sent; [stop] deletes its file, but
+ * the SDK caches the id in memory, so an opt-in in the same process reuses it.
  */
 class SentryCrashReporter(
     private val context: Context,
     private val reportsDir: File,
     private val dsn: String,
+    private val clock: () -> Long,
 ) : CrashReporter {
     private val consentTimeFile = File(context.filesDir, CONSENT_TIME_FILE)
     private var initOptions: SentryAndroidOptions? = null
 
     override fun start() {
         if (dsn.isBlank()) return
-        if (!consentTimeFile.exists()) consentTimeFile.writeText(System.currentTimeMillis().toString())
+        if (!consentTimeFile.exists()) consentTimeFile.writeText(clock().toString())
         val consentTimeMillis = consentTimeFile.readText().toLongOrNull() ?: 0L
         SentryAndroid.init(context) { options ->
             initOptions = options

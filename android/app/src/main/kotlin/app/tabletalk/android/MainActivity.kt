@@ -51,6 +51,11 @@ class MainActivity : ComponentActivity() {
     private fun crashReportsViewModel() =
         CrashReportsViewModel(
             SharedPreferencesConsentStore(getSharedPreferences("diagnostics", Context.MODE_PRIVATE)),
-            SentryCrashReporter(applicationContext, File(cacheDir, "sentry"), BuildConfig.SENTRY_DSN),
+            SentryCrashReporter(
+                applicationContext,
+                File(cacheDir, "sentry"),
+                BuildConfig.SENTRY_DSN,
+                System::currentTimeMillis,
+            ),
         )
 }

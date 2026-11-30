@@ -1,8 +1,8 @@
 # Android
 
 The Compose app in `app/`. It depends on `:shared:table` and `:shared:diagnostics` only through
-`project(":...")` paths and is never depended on. Overview: [README.md](../README.md); the root [CLAUDE.md](../CLAUDE.md) rules
-apply.
+`project(":...")` paths and is never depended on. Overview: [README.md](../README.md); the root
+[CLAUDE.md](../CLAUDE.md) rules apply.
 
 - Copy a pattern from [docs/EXEMPLARS.md](../docs/EXEMPLARS.md) instead of inventing one.
 - Screens are thin: state and actions come from a shared view model, the look from
@@ -14,7 +14,7 @@ apply.
   look at the PNG in `app/src/test/snapshots/` before committing it. Record on Linux (a cloud
   session or CI), never on macOS: verification compares with a threshold of 0 and fonts render
   differently.
-- Screens define no UI strings: labels live in the shared `TableUiState`.
+- Screens define no UI strings: labels live in the shared UI states (`TableUiState` and `CrashReportsUiState`).
 - Composables take `modifier: Modifier = Modifier` as their first optional parameter and never read a
   view model; the activity does.
 - Tests run on the JVM with Robolectric: `just check-kotlin :android:app`.
