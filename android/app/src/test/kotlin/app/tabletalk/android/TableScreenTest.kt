@@ -19,7 +19,8 @@ class TableScreenTest {
         state: TableUiState,
         onJoin: () -> Unit = {},
         onLeave: () -> Unit = {},
-    ) = compose.setContent { TableTalkTheme { TableScreen(state, onJoin, onLeave) } }
+        onOpenSettings: () -> Unit = {},
+    ) = compose.setContent { TableTalkTheme { TableScreen(state, "Settings", onJoin, onLeave, onOpenSettings) } }
 
     private val notJoined = TableUiState("Table", listOf("Ben"), isJoined = false, actionLabel = "Join")
     private val joined = TableUiState("Table", listOf("Ben", "Ana"), isJoined = true, actionLabel = "Leave")
@@ -67,5 +68,15 @@ class TableScreenTest {
         compose.onNodeWithText("Leave").performClick()
 
         assertEquals(1, leaves)
+    }
+
+    @Test
+    fun reportsAnOpenWhenSettingsIsPressed() {
+        var opens = 0
+        show(joined, onOpenSettings = { opens++ })
+
+        compose.onNodeWithText("Settings").performClick()
+
+        assertEquals(1, opens)
     }
 }

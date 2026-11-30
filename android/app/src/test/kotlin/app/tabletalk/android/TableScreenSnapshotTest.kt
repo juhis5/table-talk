@@ -28,7 +28,9 @@ class TableScreenSnapshotTest {
     @Test
     fun tableWithTwoParticipantsAndTheDeviceJoined() {
         val state = TableUiState("Table", listOf("Ben's iPhone", "Ana's Pixel"), isJoined = true, actionLabel = "Leave")
-        compose.setContent { TableTalkTheme { TableScreen(state, onJoin = {}, onLeave = {}) } }
+        compose.setContent {
+            TableTalkTheme { TableScreen(state, "Settings", onJoin = {}, onLeave = {}, onOpenSettings = {}) }
+        }
 
         compose.onRoot().captureRoboImage()
     }

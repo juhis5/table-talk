@@ -22,3 +22,31 @@ Shows who is at the table and lets this device join or leave. `TableScreen` on b
 - **Background:** `color.surface`.
 - **Snapshot:** the approved image of the joined state, in `android/app/src/test/snapshots/` and
   `ios/TableTalkTests/__Snapshots__/`.
+
+## Crash report question
+
+A one-time question on first launch, shown over the table screen while the user has not answered.
+`FirstLaunchQuestion` on Android (a Material 3 `AlertDialog`); the iOS equivalent comes with the
+iOS app.
+
+- **Data:** `CrashReportsUiState` from the shared `CrashReportsViewModel`: `showFirstLaunchQuestion`,
+  `questionTitle`, `questionBody`, `allowLabel`, `declineLabel`. Strings and actions come from the
+  view model.
+- **Layout:** title, one plain sentence (reports never contain audio or personal data and are sent
+  later when the phone is online), then two text buttons: decline and allow.
+- **Behaviour:** only the buttons answer it; tapping outside or pressing back does not dismiss it.
+  Allow calls `allow()`, decline calls `decline()`. Nothing is collected or sent before an answer.
+- **Snapshot:** the question over the table screen, in `android/app/src/test/snapshots/`.
+
+## Settings screen
+
+Holds the switch that turns crash reports on or off. `SettingsScreen` on Android, reached from the
+settings button on the table screen (`settingsButtonLabel`); back returns to the table.
+
+- **Data:** `CrashReportsUiState`: `settingsTitle`, `switchLabel`, `isEnabled`.
+- **Layout:** title on top in the primary colour, then one row: the switch label on the left and
+  the switch on the right. The whole row toggles. Padding and spacing are `space.md`; background
+  `color.surface`.
+- **Behaviour:** the switch calls `setEnabled(Boolean)`. Switching off also deletes reports queued
+  on the phone.
+- **Snapshot:** the screen with the switch on, in `android/app/src/test/snapshots/`.

@@ -12,6 +12,7 @@ moduleGraphAssert {
         listOf("common", "jvm", "android", "ios").flatMap { setOf("${it}MainImplementation", "${it}MainApi") }
     allowed =
         arrayOf(
+            ":android:app -> :shared:diagnostics",
             ":android:app -> :shared:table",
             ":shared:table -> :shared:roster",
         )
