@@ -93,10 +93,15 @@ def split_string(words):
         if len(name) < 3 or not "--split-string".startswith(name):
             return None
         return (value, words[1:]) if has_value else ((words[1:2] or [""])[0], words[2:])
-    if "S" not in first:
-        return None
-    attached = first[first.index("S") + 1 :]
-    return (attached, words[1:]) if attached else ((words[1:2] or [""])[0], words[2:])
+    # getopt reads a cluster left to right, and an option that takes a value (-a, -C, -u) uses the
+    # rest of the word, so an S after one of those is part of its value.
+    for index, letter in enumerate(first[1:], start=1):
+        if letter == "S":
+            attached = first[index + 1 :]
+            return (attached, words[1:]) if attached else ((words[1:2] or [""])[0], words[2:])
+        if letter in "aCu":
+            return None
+    return None
 
 
 def strip_wrappers(words):
