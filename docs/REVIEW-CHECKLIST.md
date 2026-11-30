@@ -28,7 +28,7 @@ Never approve one that makes it worse.
 ## 3. Correctness
 
 - Does it do what the issue says, including edge cases: empty input, packet loss, reordering,
-  disconnects, a peer rejoining?
+  disconnects, a participant rejoining?
 - Concurrency: which thread or actor runs each piece? Shared state protected? Nothing on the
   real-time audio thread that allocates, locks, logs or awaits.
 - Errors: handled where something can be done about them, not swallowed. No empty `catch`.

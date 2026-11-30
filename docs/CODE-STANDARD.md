@@ -31,8 +31,8 @@ When following a rule would make the code harder to read, don't follow it, and s
 
 ## Names
 
-- Say what a thing is or does in the domain's words: `JitterBuffer`, `playoutDelayMs`, `peerId`.
-  The glossary (`GLOSSARY.md`, once it exists) wins over invented synonyms.
+- Say what a thing is or does in the domain's words: `JitterBuffer`, `playoutDelayMs`, `participantId`.
+  The [glossary](../GLOSSARY.md) wins over invented synonyms.
 - Units in the name when the type doesn't carry them: `delayMs`, `sampleRateHz`, `sizeBytes`.
 - Booleans read as questions: `isMuted`, `hasJoined`.
 - No `Manager`, `Helper`, `Util`, `Data` or `Impl` names. They hide what the type does.
@@ -49,7 +49,7 @@ When following a rule would make the code harder to read, don't follow it, and s
 - **Make illegal states unrepresentable.** Sealed types and enums for state machines, not
   nullable fields and flags that must agree.
 - **Errors:** handle them where something can be done; otherwise let them propagate. Expected
-  outcomes (packet late, peer gone) are values, not exceptions.
+  outcomes (packet late, participant gone) are values, not exceptions.
 - **No speculative generality.** No parameters, options or abstractions for needs that don't
   exist yet. Reuse an existing helper, but don't invent a shared abstraction from two similar
   snippets.
