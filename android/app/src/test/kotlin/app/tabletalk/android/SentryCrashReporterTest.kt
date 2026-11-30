@@ -142,6 +142,19 @@ class SentryCrashReporterTest {
     }
 
     @Test
+    fun anUnreadableConsentTimeFileLeavesReportingOffWithoutCrashing() {
+        val reportsDir = folder.root.resolve("sentry")
+        consentTimeFile.mkdirs()
+
+        SentryCrashReporter(context, reportsDir, REFUSING_DSN, clock).start()
+        captureAnEvent()
+
+        assertFalse(Sentry.isEnabled())
+        assertFalse(reportsDir.exists())
+        consentTimeFile.delete()
+    }
+
+    @Test
     fun startRecordsTheClockTimeAsTheConsentTime() {
         SentryCrashReporter(context, folder.root.resolve("sentry"), REFUSING_DSN, clock).start()
 
