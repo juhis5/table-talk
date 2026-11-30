@@ -17,6 +17,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "table-talk"
 
+include(":shared:protocol")
 include(":shared:roster")
 include(":shared:table")
 include(":android:app")
