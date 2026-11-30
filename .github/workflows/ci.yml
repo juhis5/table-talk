@@ -82,16 +82,18 @@ jobs:
       - env:
           MODULES: ${{ needs.changes.outputs.kotlin_full == 'true' && '--all' || needs.changes.outputs.kotlin_modules }}
         run: just check-kotlin $MODULES
-      # Coverage goes to Codacy only from the full run on main (ADR 0020): a PR checks only the
-      # affected modules, so its coverage would look like a drop. The tests already ran above, so
-      # Gradle only writes the reports.
+      # Only the full run on main uploads coverage, and Codacy stays advisory (ADR 0020), so a
+      # failed upload doesn't fail the job. The tests ran above, so this only writes the reports.
       - id: coverage
         if: github.event_name == 'push'
+        continue-on-error: true
         run: |
           ./gradlew koverXmlReport
           reports="$(find shared -path '*/build/reports/kover/report.xml' | sort | paste -sd, -)"
+          [ -n "$reports" ] || { echo "coverage: no Kover reports under shared/"; exit 1; }
           echo "reports=$reports" >> "$GITHUB_OUTPUT"
-      - if: github.event_name == 'push'
+      - if: github.event_name == 'push' && steps.coverage.outcome == 'success'
+        continue-on-error: true
         uses: codacy/codacy-coverage-reporter-action@89d6c85cfafaec52c72b6c5e8b2878d33104c699 # v1.3.0
         with:
           project-token: ${{ secrets.CODACY_PROJECT_TOKEN }}
