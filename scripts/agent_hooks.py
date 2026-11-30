@@ -98,8 +98,11 @@ def strip_wrappers(words):
                 option = words[0].split("=", 1)[0]
                 if option in SPLIT_STRING_OPTIONS:
                     has_value = "=" in words[0]
-                    embedded.append(words[0].split("=", 1)[1] if has_value else (words[1:2] or [""])[0])
-                    words = words[1:] if has_value else words[2:]
+                    operand = words[0].split("=", 1)[1] if has_value else (words[1:2] or [""])[0]
+                    trailing = words[1:] if has_value else words[2:]
+                    # env runs the split string with the remaining words appended, as one command.
+                    embedded.append(f"{operand} {shlex.join(trailing)}".strip())
+                    return [], embedded
                 else:
                     words = words[2:] if words[0] in WRAPPER_OPTIONS_WITH_VALUE else words[1:]
         else:

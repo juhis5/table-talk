@@ -52,6 +52,7 @@ class GuardBashTest(unittest.TestCase):
             "env -u UNUSED git push --tags",
             "env -S 'git push --tags'",
             "env --split-string='git push origin v1.2.0'",
+            "env -S 'git push' origin --tags",
             "git push --repo=origin refs/tags/v1.2.0",
             "git push --repo origin v1.2.0",
         ]:
@@ -59,7 +60,8 @@ class GuardBashTest(unittest.TestCase):
                 self.assertEqual(bash_block_reason(command), "pushing a tag")
 
     def test_blocks_creating_a_release(self):
-        for command in ["gh release create v1.2.0", "env -u UNUSED gh release create v1.2.0", "gh -R juhis5/table-talk release create v1.2.0 --notes x"]:
+        for command in ["gh release create v1.2.0", "env -u UNUSED gh release create v1.2.0", "gh -R juhis5/table-talk release create v1.2.0 --notes x",
+                        "env -S 'gh release' create v1"]:
             with self.subTest(command=command):
                 self.assertEqual(bash_block_reason(command), "creating a GitHub release")
 
@@ -164,7 +166,8 @@ class ReviewerBashTest(unittest.TestCase):
                         "just check", "git diff &> notes", "git diff --output=notes", "cat README.md `touch x`",
                         "cat $(touch x)", "git -c diff.external='touch x' diff --ext-diff HEAD~1 HEAD",
                         "GIT_EXTERNAL_DIFF=x git diff", "git --namespace diff -c diff.external=x diff --ext-diff",
-                        "git --config-env=diff.external=X diff"]:
+                        "git --config-env=diff.external=X diff",
+                        "env -S 'git diff' --output=notes"]:
             with self.subTest(command=command):
                 self.assertFalse(is_read_only(command))
 
