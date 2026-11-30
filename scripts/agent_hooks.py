@@ -35,6 +35,8 @@ PROTECTED_PATHS = {
 
 SHELLS = {"bash", "sh", "zsh"}
 WRAPPERS = {"env", "command", "time", "nice", "nohup", "sudo", "exec"}
+# Wrapper options that take the next word, such as `env -u NAME` or `nice -n 5`.
+WRAPPER_OPTIONS_WITH_VALUE = {"-u", "--unset", "-C", "--chdir", "-S", "--split-string", "-n", "-g", "-p"}
 # Newline is punctuation too, so each line of a multi-line command is a command of its own.
 PUNCTUATION = "();<>|&\n"
 SEPARATOR_CHARS = set("&|;()\n")
@@ -71,13 +73,26 @@ def commands_in(command_line):
     found = [inner for match in SUBSTITUTION.finditer(command_line) for inner in commands_in(match.group(1) or match.group(2) or "")]
     for words in commands:
         # FOO=bar and wrappers such as `env` or `time` before the command
-        while words and (os.path.basename(words[0]) in WRAPPERS or ("=" in words[0] and not words[0].startswith("-"))):
-            words = words[1:]
+        words = strip_wrappers(words)
         if len(words) >= 3 and os.path.basename(words[0]) in SHELLS and words[1] == "-c":
             found.extend(commands_in(words[2]))
         elif words:
             found.append(words)
     return found
+
+
+def strip_wrappers(words):
+    """The command after any FOO=bar assignments and wrappers such as `env -u NAME`."""
+    while words:
+        if "=" in words[0] and not words[0].startswith("-"):
+            words = words[1:]
+        elif os.path.basename(words[0]) in WRAPPERS:
+            words = words[1:]
+            while words and words[0].startswith("-"):
+                words = words[2:] if words[0] in WRAPPER_OPTIONS_WITH_VALUE else words[1:]
+        else:
+            return words
+    return words
 
 
 def git_subcommand(words):
@@ -97,18 +112,22 @@ def is_local_tag(name):
 def pushes_a_tag(args, is_tag=is_local_tag):
     """True when `git push <args>` would push or delete a tag."""
     positional = []
+    remote_from_option = False
     i = 0
     while i < len(args):
         arg = args[i]
         if arg in PUSH_TAG_FLAGS:
             return True
+        if arg == "--repo" or arg.startswith("--repo="):
+            remote_from_option = True
         if arg in PUSH_OPTIONS_WITH_VALUE:
             i += 2
             continue
         if not arg.startswith("-"):
             positional.append(arg)
         i += 1
-    refspecs = positional[1:]  # the first is the remote
+    # The first positional is the remote, unless --repo named it.
+    refspecs = positional if remote_from_option else positional[1:]
     if "tag" in refspecs:
         return True
     for refspec in refspecs:
@@ -157,6 +176,9 @@ def is_read_only(command_line):
     # Substitutions and redirections can hide a write, so the reviewer goes without them.
     if "`" in command_line or "$(" in command_line or ">" in command_line:
         return False
+    # Git config from the command line or the environment can run a helper, such as diff.external.
+    if "GIT_" in command_line or "--config-env" in command_line:
+        return False
     commands = commands_in(command_line)
     if not commands:
         return False
@@ -165,7 +187,9 @@ def is_read_only(command_line):
         if any(word.startswith(WRITING_OPTIONS) for word in words[1:]):
             return False
         if program == "git":
-            if git_subcommand(words)[0] not in READ_ONLY_GIT:
+            subcommand, _ = git_subcommand(words)
+            global_options = words[1 : words.index(subcommand)] if subcommand else words[1:]
+            if "-c" in global_options or subcommand not in READ_ONLY_GIT:
                 return False
         elif program not in READ_ONLY_PROGRAMS:
             return False

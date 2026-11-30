@@ -49,12 +49,15 @@ class GuardBashTest(unittest.TestCase):
             "echo `git push --tags`",
             "echo $(git push origin v1.2.0)",
             "echo `` && git push --tags",
+            "env -u UNUSED git push --tags",
+            "git push --repo=origin refs/tags/v1.2.0",
+            "git push --repo origin v1.2.0",
         ]:
             with self.subTest(command=command):
                 self.assertEqual(bash_block_reason(command), "pushing a tag")
 
     def test_blocks_creating_a_release(self):
-        for command in ["gh release create v1.2.0", "gh -R juhis5/table-talk release create v1.2.0 --notes x"]:
+        for command in ["gh release create v1.2.0", "env -u UNUSED gh release create v1.2.0", "gh -R juhis5/table-talk release create v1.2.0 --notes x"]:
             with self.subTest(command=command):
                 self.assertEqual(bash_block_reason(command), "creating a GitHub release")
 
@@ -64,6 +67,8 @@ class GuardBashTest(unittest.TestCase):
             "gh pr merge 17 --auto --squash --repo juhis5/table-talk",
             "git push -u origin claude/project-thread-n954m5",
             "git push -u origin feature/tab-14-harness",
+            "git push --repo=origin feature/tab-14-harness",
+            "env -u UNUSED gh pr merge --auto --squash 18",
             "git push -o ci.skip origin main",
             "git tag --list",
             "gh release list",
@@ -155,7 +160,8 @@ class ReviewerBashTest(unittest.TestCase):
         for command in ["git commit -am x", "git push", "just fix", "echo x > ios/.swiftlint.yml",
                         "sed -i s/a/b/ README.md", "git diff && rm -rf build", "gh pr comment 18 -b x", "",
                         "just check", "git diff &> notes", "git diff --output=notes", "cat README.md `touch x`",
-                        "cat $(touch x)"]:
+                        "cat $(touch x)", "git -c diff.external='touch x' diff --ext-diff HEAD~1 HEAD",
+                        "GIT_EXTERNAL_DIFF=x git diff", "git --config-env=diff.external=X diff"]:
             with self.subTest(command=command):
                 self.assertFalse(is_read_only(command))
 
