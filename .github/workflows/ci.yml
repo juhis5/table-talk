@@ -82,6 +82,20 @@ jobs:
       - env:
           MODULES: ${{ needs.changes.outputs.kotlin_full == 'true' && '--all' || needs.changes.outputs.kotlin_modules }}
         run: just check-kotlin $MODULES
+      # Coverage goes to Codacy only from the full run on main (ADR 0020): a PR checks only the
+      # affected modules, so its coverage would look like a drop. The tests already ran above, so
+      # Gradle only writes the reports.
+      - id: coverage
+        if: github.event_name == 'push'
+        run: |
+          ./gradlew koverXmlReport
+          reports="$(find shared -path '*/build/reports/kover/report.xml' | sort | paste -sd, -)"
+          echo "reports=$reports" >> "$GITHUB_OUTPUT"
+      - if: github.event_name == 'push'
+        uses: codacy/codacy-coverage-reporter-action@89d6c85cfafaec52c72b6c5e8b2878d33104c699 # v1.3.0
+        with:
+          project-token: ${{ secrets.CODACY_PROJECT_TOKEN }}
+          coverage-reports: ${{ steps.coverage.outputs.reports }}
 
   # The checked-in Kotlin and Swift themes match design/tokens.json.
   tokens:

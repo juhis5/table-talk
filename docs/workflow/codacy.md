@@ -11,6 +11,11 @@ folder. That needs `CODACY_API_TOKEN`, a Codacy account API token set in the clo
 settings; the MCP server reads the same variable. A run takes about a minute, and because
 `just check` runs it, so does the pre-push hook.
 
+For Kotlin and Swift, Codacy runs detekt and SwiftLint with the repo's own `config/detekt/detekt.yml`
+and `ios/.swiftlint.yml` rules, so it reports what `just check` already enforces. Coverage of the
+shared Kotlin modules is uploaded only from the full CI run on each push to `main`, with the
+`CODACY_PROJECT_TOKEN` repository secret; PRs don't upload it.
+
 ## Before opening a PR
 
 1. Commit your work. `just codacy` checks committed files that differ from `origin/main`, not
