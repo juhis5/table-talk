@@ -31,6 +31,8 @@ jobs:
       kotlin: ${{ steps.affected.outputs.kotlin }}
       kotlin_full: ${{ steps.affected.outputs.kotlin_full }}
       ios: ${{ steps.affected.outputs.ios }}
+      tokens: ${{ steps.affected.outputs.tokens }}
+      kotlin_modules: ${{ steps.affected.outputs.kotlin_modules }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -62,7 +64,8 @@ jobs:
       - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
       - run: just check-docs
 
-  # Shared Kotlin modules and the Android app, all on the JVM (ADRs 0014 and 0017).
+  # Shared Kotlin modules and the Android app, all on the JVM (ADRs 0014 and 0017). Checks only the
+  # modules the changes job selected; a full run adds mutation testing.
   kotlin:
     needs: changes
     if: needs.changes.outputs.kotlin == 'true'
@@ -70,10 +73,31 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version-file: .java-version
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
       - env:
-          FULL: ${{ needs.changes.outputs.kotlin_full == 'true' && '--all' || '' }}
-        run: just check-kotlin $FULL
+          MODULES: ${{ needs.changes.outputs.kotlin_full == 'true' && '--all' || needs.changes.outputs.kotlin_modules }}
+        run: just check-kotlin $MODULES
+
+  # The checked-in Kotlin and Swift themes match design/tokens.json.
+  tokens:
+    needs: changes
+    if: needs.changes.outputs.tokens == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: design/.nvmrc
+          cache: npm
+          cache-dependency-path: design/package-lock.json
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+      - run: just check-tokens
 
   # Hosted macOS (ADR 0006): free for a public repo, but the slowest job, so on PRs it runs only
   # when the iOS app, shared code, design tokens or the build config change.
@@ -89,12 +113,12 @@ jobs:
 
   gate:
     if: always()
-    needs: [changes, hygiene, docs, kotlin, ios]
+    needs: [changes, hygiene, docs, kotlin, tokens, ios]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
         with:
           # changes and hygiene are skipped only on draft PRs, which cannot merge.
-          allowed-skips: changes, hygiene, docs, kotlin, ios
+          allowed-skips: changes, hygiene, docs, kotlin, tokens, ios
           jobs: ${{ toJSON(needs) }}

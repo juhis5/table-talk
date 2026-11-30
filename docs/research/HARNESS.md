@@ -273,7 +273,7 @@ cross-module move:
 | Kotlin         | 2.4.21 [D]                       | version catalog                                              |
 | AGP            | 9.5.0 [D] (built-in Kotlin)      | version catalog                                              |
 | Gradle         | 9.9.3 [D] (AGP 9.5 needs ≥ 9.6)  | wrapper                                                      |
-| JDK            | 17 (AGP minimum) [D]             | `.java-version`, Gradle toolchain                            |
+| JDK            | 21 to run: Robolectric failed on JDK 17 for SDK 36 in CI (observed 2026-11-29). AGP's minimum JDK to run Gradle is 17 [D]. Bytecode targets 17, a choice of ours | `.java-version`, convention plugins |
 | compile/target SDK | 36 (Play requirement since 2026-08-31) [D] | convention plugin                              |
 | minSdk         | **29** (proposal)                | convention plugin                                            |
 

@@ -1,0 +1,12 @@
+{
+  "name": "table-talk-design",
+  "private": true,
+  "type": "module",
+  "description": "Generates the Kotlin and Swift themes from tokens.json (ADR 0017).",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "style-dictionary": "5.8.0"
+  }
+}

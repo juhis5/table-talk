@@ -1,0 +1,18 @@
+# Limits from docs/research/HARNESS.md section 3; SwiftLint uses the same numbers.
+complexity:
+  LongMethod:
+    allowedLines: 60
+  CyclomaticComplexMethod:
+    allowedComplexity: 10
+  LargeClass:
+    allowedLines: 400
+  LongParameterList:
+    allowedFunctionParameters: 5
+    allowedConstructorParameters: 5
+  NestedBlockDepth:
+    allowedDepth: 4
+
+naming:
+  FunctionNaming:
+    # Compose names composables like types.
+    ignoreAnnotated: ["Composable"]

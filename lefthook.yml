@@ -1,4 +1,10 @@
 # Git hooks (ADR 0012): the same checks as CI, earlier. Install once with `lefthook install`.
+pre-commit:
+  commands:
+    format-kotlin:
+      glob: "*.{kt,kts}"
+      run: scripts/format-staged.sh {staged_files}
+
 commit-msg:
   commands:
     conventional-subject:
