@@ -41,7 +41,7 @@ The lead follows the loop in [AI-WORKFLOW.md](../AI-WORKFLOW.md#the-loop). The s
 6. Fix or explain the Codacy findings ([Codacy](codacy.md)). Wait until both AI reviewers have
    reviewed the latest commit (cubic only while its monthly limit lasts), then answer every comment,
    fix or reply, and resolve the thread ([external AI review](ai-review.md)). A new push starts new
-   reviews, so wait again after each one.
+   reviews, so wait again after each one, and turn auto-merge off before pushing if it is on.
 7. Enable auto-merge into `main` once the reviews are clean. GitHub merges when CI and the
    `CodeRabbit` check are green.
 

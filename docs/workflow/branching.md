@@ -32,9 +32,10 @@ one open PR at a time. GitHub deletes the branch when that PR merges. To start t
 PR:
 
 1. Note the commits made after the merged PR's last commit (its head, shown on the PR page):
-   `git log --oneline <head>..<branch>`. Don't compare with `main` here: the squash merge gives
-   the PR's commits new ids, so `origin/main..<branch>` lists them all. Restarting the branch
-   drops the commits you noted.
+   `git log --oneline --first-parent --no-merges <head>..<branch>`. The two flags leave out a
+   merge of `main` and the commits it brought in. Don't compare with `main` here: the squash
+   merge gives the PR's commits new ids, so `origin/main..<branch>` lists them all. Restarting
+   the branch drops the commits you noted.
 2. Restart the branch from the latest `main` with
    `git fetch origin main && git checkout -B <branch> origin/main`, then
    bring those commits over with `git cherry-pick`, never by merging the old branch.

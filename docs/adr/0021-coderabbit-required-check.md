@@ -17,6 +17,9 @@ GitHub enforces the check even when an agent skips the recipe.
 - A CodeRabbit outage or a paused review blocks merges. The lead asks for a review with
   `@coderabbitai review`; if CodeRabbit stays down, the owner can take the check out of the
   ruleset, and puts it back once CodeRabbit reviews again.
+- The check blocks only while it is pending, failed or missing. If CodeRabbit skips a review or
+  hits its rate limit and still reports success, nothing blocks the merge; the lead watches for
+  that and asks for a review ([docs/workflow/ai-review.md](../workflow/ai-review.md)).
 - cubic isn't required, because its free tier has a monthly review limit. The lead waits for its
   check to finish before enabling auto-merge, unless the limit is used up.
 - CodeRabbit doesn't review drafts, so the check appears only once the PR is ready for review.
