@@ -94,7 +94,7 @@ class GuardEditTest(unittest.TestCase):
             "design/tokens.json",
             ".github/workflows/ci.yml",
             "docs/workflow/running-the-loop.md",
-            "/tmp/notes.md",
+            "/elsewhere/notes.md",
         ]:
             with self.subTest(path=path):
                 self.assertIsNone(edit_block_reason(os.path.join(self.root, path), self.root))
