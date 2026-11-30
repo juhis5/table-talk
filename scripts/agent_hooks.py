@@ -37,8 +37,6 @@ SHELLS = {"bash", "sh", "zsh"}
 WRAPPERS = {"env", "command", "time", "nice", "nohup", "sudo", "exec"}
 # Wrapper options that take the next word, such as `env -u NAME` or `nice -n 5`.
 WRAPPER_OPTIONS_WITH_VALUE = {"-u", "--unset", "-C", "--chdir", "-n", "-g", "-p"}
-# `env -S 'cmd args'` runs its operand as a command line.
-SPLIT_STRING_OPTIONS = {"-S", "--split-string"}
 # Newline is punctuation too, so each line of a multi-line command is a command of its own.
 PUNCTUATION = "();<>|&\n"
 SEPARATOR_CHARS = set("&|;()\n")
@@ -85,6 +83,21 @@ def commands_in(command_line):
     return found
 
 
+def split_string(words):
+    """The command string and the words after it when words[0] is env's -S option, in any of its
+    spellings (`-S CMD`, `-SCMD`, `-iS CMD`, `--split-string=CMD`), otherwise None."""
+    first = words[0]
+    if first.startswith("--"):
+        name, has_value, value = first.partition("=")
+        if name != "--split-string":
+            return None
+        return (value, words[1:]) if has_value else ((words[1:2] or [""])[0], words[2:])
+    if "S" not in first:
+        return None
+    attached = first[first.index("S") + 1 :]
+    return (attached, words[1:]) if attached else ((words[1:2] or [""])[0], words[2:])
+
+
 def strip_wrappers(words):
     """The command after FOO=bar assignments and wrappers such as `env -u NAME`, and any command
     lines a wrapper runs from an option (`env -S`)."""
@@ -95,16 +108,13 @@ def strip_wrappers(words):
         elif os.path.basename(words[0]) in WRAPPERS:
             words = words[1:]
             while words and words[0].startswith("-"):
-                option = words[0].split("=", 1)[0]
-                if option in SPLIT_STRING_OPTIONS:
-                    has_value = "=" in words[0]
-                    operand = words[0].split("=", 1)[1] if has_value else (words[1:2] or [""])[0]
-                    trailing = words[1:] if has_value else words[2:]
+                split = split_string(words)
+                if split is not None:
+                    operand, trailing = split
                     # env runs the split string with the remaining words appended, as one command.
                     embedded.append(f"{operand} {shlex.join(trailing)}".strip())
                     return [], embedded
-                else:
-                    words = words[2:] if words[0] in WRAPPER_OPTIONS_WITH_VALUE else words[1:]
+                words = words[2:] if words[0] in WRAPPER_OPTIONS_WITH_VALUE else words[1:]
         else:
             return words, embedded
     return words, embedded
