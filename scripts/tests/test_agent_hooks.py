@@ -48,6 +48,7 @@ class GuardBashTest(unittest.TestCase):
             "time git push origin v1.2.0",
             "echo `git push --tags`",
             "echo $(git push origin v1.2.0)",
+            "echo `` && git push --tags",
         ]:
             with self.subTest(command=command):
                 self.assertEqual(bash_block_reason(command), "pushing a tag")
@@ -192,6 +193,15 @@ class WorktreeTest(unittest.TestCase):
         path = os.path.join(self.worktree, "config", "detekt", "detekt.yml")
 
         self.assertEqual(os.path.realpath(repo_root(path)), os.path.realpath(self.worktree))
+
+    def test_blocks_pushing_a_local_tag_by_its_short_name(self):
+        run_git(self.repo, "tag", "release-foo")
+        payload = {"tool_input": {"command": "git push origin release-foo"}}
+
+        result = subprocess.run([sys.executable, HOOKS, "guard-bash"], input=json.dumps(payload), cwd=self.repo,
+                                capture_output=True, text=True, check=False)
+
+        self.assertEqual(result.returncode, 2)
 
     def test_blocks_a_lint_config_edit_inside_the_worktree(self):
         payload = {"tool_input": {"file_path": os.path.join(self.worktree, "config", "detekt", "detekt.yml")}}

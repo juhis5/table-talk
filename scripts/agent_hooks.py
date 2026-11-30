@@ -68,7 +68,7 @@ def commands_in(command_line):
         commands.append(current)
 
     # Commands inside `...` and $(...) run too.
-    found = [inner for match in SUBSTITUTION.finditer(command_line) for inner in commands_in(match.group(1) or match.group(2))]
+    found = [inner for match in SUBSTITUTION.finditer(command_line) for inner in commands_in(match.group(1) or match.group(2) or "")]
     for words in commands:
         # FOO=bar and wrappers such as `env` or `time` before the command
         while words and (os.path.basename(words[0]) in WRAPPERS or ("=" in words[0] and not words[0].startswith("-"))):
