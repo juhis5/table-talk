@@ -1,34 +1,32 @@
-"""Prints the UDID of an iPhone simulator on the newest installed iOS runtime.
+"""Prints the UDID of an iPhone simulator on the iOS runtime given as the only argument.
 
-Reads `xcrun simctl list devices available --json` on stdin. The newest runtime keeps the
-snapshot tests on the iOS version CI records them with. Used by `just check-ios`.
+Reads `xcrun simctl list devices available --json` on stdin. The snapshot tests compare pixels,
+so they run on the iOS version the snapshots were recorded with, never on whatever is newest on
+the machine. Used by `just check-ios`.
 """
 
 import json
 import sys
 
-RUNTIME_MARKER = ".iOS-"
+RUNTIME_PREFIX = "com.apple.CoreSimulator.SimRuntime.iOS-"
 
 
-def runtime_version(runtime):
-    """The version in a runtime id such as com.apple.CoreSimulator.SimRuntime.iOS-26-1, as numbers."""
-    return [int(part) for part in runtime.rsplit(RUNTIME_MARKER, 1)[1].split("-")]
-
-
-def pick_iphone(devices_by_runtime):
-    """The UDID of the first iPhone on the newest iOS runtime that has one, or None."""
-    runtimes = sorted((r for r in devices_by_runtime if RUNTIME_MARKER in r), key=runtime_version, reverse=True)
-    for runtime in runtimes:
-        for device in devices_by_runtime[runtime]:
-            if device["name"].startswith("iPhone"):
-                return device["udid"]
+def pick_iphone(devices_by_runtime, ios_version):
+    """The UDID of the first iPhone on the iOS runtime for ios_version, such as "26.5", or None."""
+    runtime = RUNTIME_PREFIX + ios_version.replace(".", "-")
+    for device in devices_by_runtime.get(runtime, []):
+        if device["name"].startswith("iPhone"):
+            return device["udid"]
     return None
 
 
 def main():
-    udid = pick_iphone(json.load(sys.stdin)["devices"])
+    if len(sys.argv) != 2:
+        sys.exit("usage: ios_simulator.py IOS_VERSION < simctl-devices.json")
+    ios_version = sys.argv[1]
+    udid = pick_iphone(json.load(sys.stdin)["devices"], ios_version)
     if udid is None:
-        sys.exit("ios_simulator: no available iPhone simulator; install an iOS runtime in Xcode")
+        sys.exit(f"ios_simulator: no iPhone simulator on iOS {ios_version}; install that runtime in Xcode")
     print(udid)
 
 

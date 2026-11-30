@@ -1,4 +1,4 @@
-"""Tests for scripts/ios_simulator.py: snapshot tests run on an iPhone with the newest iOS."""
+"""Tests for scripts/ios_simulator.py: snapshot tests run on an iPhone with the recording iOS version."""
 
 import unittest
 
@@ -10,26 +10,24 @@ def device(name, udid):
 
 
 class PickIphoneTest(unittest.TestCase):
-    def test_picks_an_iphone_on_the_newest_ios_runtime(self):
+    def test_picks_an_iphone_on_the_requested_runtime_even_when_a_newer_one_exists(self):
         devices = {
-            "com.apple.CoreSimulator.SimRuntime.iOS-9-3": [device("iPhone 6", "old")],
-            "com.apple.CoreSimulator.SimRuntime.iOS-26-1": [device("iPad Air", "ipad"), device("iPhone 17", "new")],
-            "com.apple.CoreSimulator.SimRuntime.iOS-26-0": [device("iPhone 16", "older")],
-            "com.apple.CoreSimulator.SimRuntime.watchOS-26-1": [device("iPhone-shaped watch", "watch")],
+            "com.apple.CoreSimulator.SimRuntime.iOS-26-6": [device("iPhone 17", "newer")],
+            "com.apple.CoreSimulator.SimRuntime.iOS-26-5": [device("iPad Air", "ipad"), device("iPhone 17 Pro", "pinned")],
+            "com.apple.CoreSimulator.SimRuntime.watchOS-26-5": [device("iPhone-shaped watch", "watch")],
         }
 
-        self.assertEqual(pick_iphone(devices), "new")
+        self.assertEqual(pick_iphone(devices, "26.5"), "pinned")
 
-    def test_falls_back_to_an_older_runtime_when_the_newest_has_no_iphone(self):
-        devices = {
-            "com.apple.CoreSimulator.SimRuntime.iOS-26-1": [device("iPad Air", "ipad")],
-            "com.apple.CoreSimulator.SimRuntime.iOS-26-0": [device("iPhone 16", "older")],
-        }
+    def test_none_when_the_requested_runtime_is_missing(self):
+        devices = {"com.apple.CoreSimulator.SimRuntime.iOS-26-6": [device("iPhone 17", "newer")]}
 
-        self.assertEqual(pick_iphone(devices), "older")
+        self.assertIsNone(pick_iphone(devices, "26.5"))
 
-    def test_none_without_an_iphone(self):
-        self.assertIsNone(pick_iphone({"com.apple.CoreSimulator.SimRuntime.iOS-26-1": []}))
+    def test_none_when_the_requested_runtime_has_no_iphone(self):
+        devices = {"com.apple.CoreSimulator.SimRuntime.iOS-26-5": [device("iPad Air", "ipad")]}
+
+        self.assertIsNone(pick_iphone(devices, "26.5"))
 
 
 if __name__ == "__main__":

@@ -130,6 +130,10 @@ check-swift:
 ios-project:
     xcodegen generate --quiet --spec ios/project.yml
 
+# The iOS version the committed snapshots were recorded on. Snapshots compare pixels, so a new
+# version means re-recording them; CI also pins the Xcode that ships this runtime.
+ios_snapshot_runtime := "26.5"
+
 # Lints the SwiftUI app, runs the shared code's iOS tests, then builds the app and runs its tests
 # (snapshots included) on an iPhone simulator. Needs macOS and Xcode, so it fails on Linux.
 check-ios:
@@ -147,7 +151,7 @@ check-ios:
         xcodebuild -resolvePackageDependencies -quiet -project ios/TableTalk.xcodeproj -scheme TableTalk
         echo "ios: resolved Swift packages into $resolved; review and commit it"; exit 1
     fi
-    udid="$(xcrun simctl list devices available --json | python3 scripts/ios_simulator.py)"
+    udid="$(xcrun simctl list devices available --json | python3 scripts/ios_simulator.py {{ios_snapshot_runtime}})"
     xcodebuild test -quiet -project ios/TableTalk.xcodeproj -scheme TableTalk \
         -disableAutomaticPackageResolution -destination "platform=iOS Simulator,id=$udid"
     echo "ios: ok"

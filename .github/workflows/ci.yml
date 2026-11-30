@@ -104,10 +104,12 @@ jobs:
   ios:
     needs: changes
     if: needs.changes.outputs.ios == 'true'
-    # A fixed image, not macos-latest: the snapshot is compared pixel by pixel, and a new Xcode
-    # renders text differently.
+    # A fixed image, Xcode and simulator runtime (the runtime is in the justfile), not the newest:
+    # the snapshot is compared pixel by pixel, and a new Xcode or iOS renders text differently.
     runs-on: macos-26
     timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Gradle builds the shared Kotlin framework the app links.

@@ -17,7 +17,8 @@ apply.
 - A UI change needs a new snapshot. Delete the old PNG in `TableTalkTests/__Snapshots__/` and
   push: the ios job records a new one, fails, and uploads it as the `ios-review` artifact.
   Look at it before committing it. Record only on CI, because rendering differs between iOS
-  versions.
+  versions. CI pins Xcode (`DEVELOPER_DIR` in `ci.yml`) and the simulator runtime
+  (`ios_snapshot_runtime` in the `justfile`); moving either means re-recording every snapshot.
 - No suppressions (`swiftlint:disable`) or lowered thresholds: fix the code. Warnings fail the
   build.
 - Write commits and comments per [docs/WRITING.md](../docs/WRITING.md) and
