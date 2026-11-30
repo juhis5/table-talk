@@ -33,6 +33,8 @@ reviews:
   auto_review:
     enabled: true
     drafts: false
+    # Review every push (owner's choice). Agents push once per review round to keep the count low.
+    auto_pause_after_reviewed_commits: 0
     base_branches:
       - main
   path_instructions:
