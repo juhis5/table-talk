@@ -31,9 +31,8 @@ Doesn't work there:
 
 ## Owner's machine (only when needed)
 
-Use it for the list above, and nothing else. This replaces the "interactive (default)" mode
-on the Mac in [`running-the-loop.md`](../workflow/running-the-loop.md); that file gets updated
-in Phase 1. Two ways:
+Use it for the list above, and nothing else
+([running the loop](../workflow/running-the-loop.md)). Two ways:
 
 1. **Hand off.** Add the `status:needs-owner` label to the Linear issue (team `TAB`, see
    [`issue-tracker.md`](issue-tracker.md)) and write the exact steps:

@@ -1,0 +1,10 @@
+# Paths ripgrep (and so Claude's search) skips, on top of .gitignore. Build output is listed again
+# for searches run outside a git checkout. .claude/settings.json denies reading the same build paths.
+build/
+.build/
+.gradle/
+.kotlin/
+DerivedData/
+design/node_modules/
+# Tracked, but only noise in a search
+design/package-lock.json

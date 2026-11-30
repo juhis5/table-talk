@@ -20,6 +20,11 @@ Fixes TAB-
 
 <!-- What you actually ran or measured, with results. Say plainly what wasn't tested. -->
 
+## Review
+
+<!-- Tick it once the reviewer agent ran on this diff and every finding is fixed or answered. -->
+- [ ] Fresh review: findings addressed
+
 ## Notes for the reviewer
 
 <!-- Optional: risks, open questions, where to look first. -->

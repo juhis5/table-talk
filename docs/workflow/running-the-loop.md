@@ -1,27 +1,73 @@
 # Running the loop
 
-How to start the loop on the Mac or in the cloud, and the loop prompt. Part of the [AI workflow](../AI-WORKFLOW.md).
+Where the loop runs, how the lead runs one change through it, and what the harness enforces. Part
+of the [AI workflow](../AI-WORKFLOW.md).
 
-Mechanics depend on current Claude Code features — Phase 1 researches and sets these up, e.g.:
-- **Interactive (default):** owner opens Claude Code on the Mac and runs the loop command
-  (e.g. `/loop-run`). The lead works through ready issues and stops at gates.
-- **Semi-autonomous:** scheduled/headless runs (CLI print mode, scheduled tasks or a GitHub
-  Action) that do triage, research and Android/pure-logic work. **iOS builds require macOS**, so
-  iOS work runs on the owner's Mac or macOS CI.
-- Implementers run as subagents with `model: sonnet` in `.claude/agents/*.md`; parallel
-  implementers each get their own git worktree.
+## Where it runs
 
-**Loop prompt for sessions after Phase 1** (replace with the `/loop-run` command once it exists):
+- **Cloud sessions (default).** The owner starts work in a Claude Code project; each piece of
+  work gets a thread, and that thread's Claude is the lead. The container is set up by the
+  `SessionStart` hook ([where agents run](../agents/where-agents-run.md)), so `just check` works
+  there for everything except the iOS build and tests.
+- **The owner's Mac (only when needed).** For steps that need macOS or a real device: hand off
+  with the `status:needs-owner` label, or run them through Remote Control when the owner has
+  linked the Mac. CI's ios job builds and tests the iPhone app on every PR that touches it, so
+  most iOS work doesn't need the Mac.
+- **Scheduled check-ins.** A thread can schedule itself to resume later, for example to pick up
+  work paused by usage limits overnight. They run in the cloud like any other session.
+
+## One change, step by step
+
+The lead follows the loop in [AI-WORKFLOW.md](../AI-WORKFLOW.md#the-loop). The subagents in
+`.claude/agents/` do the parts it hands off:
+
+| Agent | Model | Used for |
+|---|---|---|
+| `researcher` | Sonnet | One research question, answered from primary sources with links. Read-only. |
+| `implementer-android` | Sonnet | One issue in `shared/` or `android/`, tests first, in its own worktree. |
+| `implementer-ios` | Sonnet | One issue in `ios/`, tests first, in its own worktree. |
+| `reviewer` | Opus | The fresh review. Read-only. |
+
+1. Read the issue, `CLAUDE.md` and the files its table points to for the work.
+2. Research unknowns with `researcher`. Decisions go to the owner or an ADR.
+3. Implement: small glue and config yourself, feature code through an implementer. Implementers
+   that touch different modules can run in parallel.
+4. Run `just check` yourself and read the output. Open the PR as a draft.
+5. **Fresh review.** Start `reviewer` with only three things: the fixed point to diff against
+   (usually `origin/main`), the Linear issue's text, and one line on the intent. Never pass your
+   plan or the conversation. Fix every finding or answer it with a reason, then mark the PR ready
+   and tick "Fresh review: findings addressed" in its description.
+6. Answer every CodeRabbit and cubic comment, fix or reply, and resolve the thread
+   ([external AI review](ai-review.md)).
+7. Enable auto-merge into `main` once the reviews are clean; GitHub merges when CI is green.
+   Wait for the AI reviewers first.
+
+## What the harness enforces
+
+The hooks in `.claude/settings.json` run in every session and subagent. They are client-side
+guards for agents, not server-side rules: a script or a raw API call gets around them.
+
+| Hook | Does |
+|---|---|
+| Format on edit | Formats an edited Kotlin file (Spotless) or `ios/` Swift file (swift-format), as the pre-commit hook does. |
+| Block config edits | Blocks edits to lint configs (detekt, `.editorconfig`, SwiftLint, swift-format, Codacy), lint baselines and `design/generated/`. Changing a lint rule is an owner gate; generated files come from their command. |
+| Tag and release guard | Blocks pushing a tag and `gh release create`. Only the owner releases ([ADR 0016](../adr/0016-main-only-tagged-releases.md)). Merging a feature PR, auto-merge included, isn't blocked. |
+| `just check` on stop | When the agent stops with uncommitted or unpushed work, runs `just check`; if it fails, the agent keeps going and fixes it. It runs once per stop, so a red check can't loop. |
+
+The settings also allow the build, test and git commands the loop uses, deny force-pushes and
+pushes to `main`, and deny reading build output. `.ignore` keeps the same paths out of searches.
+
+## Prompt for a loop run
+
+To work through several ready issues in one session:
 
 ```text
-You are the LEAD (Opus). Read CLAUDE.md and docs/AI-WORKFLOW.md. Run one iteration of the loop:
-fix main first if CI is red; triage open issues; research unknowns with researcher subagents;
-write/refine issues with test lists; implement up to 5 Todo issues (skip ones labelled needs-owner
-or blocked, and iOS issues when not on macOS) with Sonnet implementer subagents (parallel worktrees
-when they don't overlap, tests first); verify each with the `check` command yourself; run a
-fresh-context review; address or reply to every CodeRabbit and cubic comment; then enable auto-merge
-into main. Turn anything discovered into new issues. If a milestone is complete, write the release
-notes and device-test steps in a needs-owner issue for a green main commit and stop; I test and tag.
-Stop at every human gate and finish with a short report: merged, blocked, needs-owner, and what I
-should test on my devices.
+You are the lead. Read CLAUDE.md and docs/AI-WORKFLOW.md, then run one iteration of the loop:
+fix main first if CI is red; take up to 5 Todo issues in Linear team TAB (skip needs-owner and
+blocked ones); research unknowns with the researcher agent; implement each with the matching
+implementer agent, tests first; run `just check` yourself; run the reviewer agent on each PR
+before it leaves draft and address every finding; answer every CodeRabbit and cubic comment.
+Turn anything you discover into a new issue, never extra scope. Stop at every human gate, and
+finish with a short report: what's ready to merge, what's blocked, what needs the owner, and what
+the owner should test on a device.
 ```
