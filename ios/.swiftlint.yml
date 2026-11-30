@@ -1,0 +1,26 @@
+# SwiftLint for the iOS app. The complexity limits match detekt's (docs/research/HARNESS.md §3).
+included:
+  - TableTalk
+  - TableTalkTests
+strict: true
+opt_in_rules:
+  - closure_spacing
+  - empty_count
+  - explicit_init
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - sorted_imports
+line_length:
+  warning: 120
+  ignores_comments: false
+function_body_length:
+  warning: 60
+cyclomatic_complexity:
+  warning: 10
+file_length:
+  warning: 400
+function_parameter_count:
+  warning: 5
+nesting:
+  type_level: 4
+  function_level: 4

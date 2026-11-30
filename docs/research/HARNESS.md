@@ -276,6 +276,10 @@ cross-module move:
 | JDK            | 21 to run: Robolectric failed on JDK 17 for SDK 36 in CI (observed 2026-11-29). AGP's minimum JDK to run Gradle is 17 [D]. Bytecode targets 17, a choice of ours | `.java-version`, convention plugins |
 | compile/target SDK | 36 (Play requirement since 2026-08-31) [D] | convention plugin                              |
 | minSdk         | **29** (proposal)                | convention plugin                                            |
+| iOS deployment target | **17.0** (proposal): SwiftUI's `@Observable` needs it | `ios/project.yml`                     |
+| SwiftLint      | 0.65.1 [D]                       | `scripts/cloud-setup.sh`, CI ios job (with checksums)        |
+| XcodeGen       | 2.47.0 [D] (owner's choice, 2026-11-30: generates the Xcode project, so no Mac step) | CI ios job (with checksum) |
+| swift-snapshot-testing | 1.19.7 [D]               | `ios/project.yml`                                            |
 
 minSdk 29 rather than 26: it keeps MediaCodec Opus encoding available as a fallback (API 29+ [D])
 and costs very few devices in 2026. LocalOnlyHotspot works from API 26 [U]. Owner may override.

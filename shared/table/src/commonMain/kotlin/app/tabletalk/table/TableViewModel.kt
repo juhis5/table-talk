@@ -19,8 +19,11 @@ private val LOCAL_ID = ParticipantId("local")
 /** Joins and leaves the table as this device and exposes the result as [uiState]. */
 class TableViewModel(
     private val deviceName: DeviceName,
-    initialRoster: Roster = Roster(),
+    initialRoster: Roster,
 ) : ViewModel() {
+    /** Starts at an empty table: a constructor of its own, because Swift doesn't see default arguments. */
+    constructor(deviceName: DeviceName) : this(deviceName, Roster())
+
     private val roster = MutableStateFlow(initialRoster)
 
     val uiState: StateFlow<TableUiState> =

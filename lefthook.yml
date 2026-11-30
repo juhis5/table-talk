@@ -4,6 +4,9 @@ pre-commit:
     format-kotlin:
       glob: "*.{kt,kts}"
       run: scripts/format-staged.sh {staged_files}
+    format-swift:
+      glob: "ios/**/*.swift"
+      run: scripts/format-staged.sh {staged_files}
 
 commit-msg:
   commands:

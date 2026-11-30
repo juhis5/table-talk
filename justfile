@@ -27,7 +27,7 @@ check *flags:
                 else just check-kotlin $modules; fi ;;
             ios)
                 if [ "$(uname)" = Darwin ]; then just check-ios
-                else echo "ios: affected, but needs macOS (CI runs it on macos-latest)"; fi ;;
+                else just check-swift; echo "ios: build and tests need macOS (CI runs them)"; fi ;;
         esac
     done <<< "$areas"
     just check-scripts
@@ -87,9 +87,10 @@ check-kotlin *modules:
     fi
     echo "kotlin: ok"
 
-# Formats the Kotlin sources and Gradle scripts.
+# Formats the Kotlin sources, Gradle scripts and Swift sources.
 fix:
     ./gradlew spotlessApply
+    swift format format --in-place --recursive --configuration ios/.swift-format ios
 
 # Regenerates design/generated (Kotlin and Swift themes) from design/tokens.json.
 tokens:
@@ -119,11 +120,26 @@ check-tokens:
     fi
     echo "tokens: ok"
 
-# Builds the shared iOS framework and the SwiftUI app. Needs macOS and Xcode, so it fails on Linux.
+# SwiftLint and swift-format on the iOS app. Runs on Linux too (cloud sessions) and on macOS.
+check-swift:
+    swiftlint lint --strict --quiet --config ios/.swiftlint.yml ios
+    swift format lint --strict --recursive --configuration ios/.swift-format ios
+    @echo "swift: ok"
+
+# Generates ios/TableTalk.xcodeproj from ios/project.yml with XcodeGen. Needs macOS.
+ios-project:
+    xcodegen generate --quiet --spec ios/project.yml
+
+# Lints the SwiftUI app, runs the shared code's iOS tests, then builds the app and runs its tests
+# (snapshots included) on an iPhone simulator. Needs macOS and Xcode, so it fails on Linux.
 check-ios:
     #!/usr/bin/env bash
     set -euo pipefail
     if [ "$(uname)" != Darwin ]; then echo "ios: needs macOS and Xcode"; exit 1; fi
-    if [ ! -d ios ]; then echo "ios: skipped, no ios/ yet"; exit 0; fi
-    # Fail closed: an app that nothing checks must not pass (TAB-11 wires the checks).
-    echo "ios: ios/ exists but no checks are wired"; exit 1
+    just check-swift
+    ./gradlew :shared:roster:iosSimulatorArm64Test :shared:table:iosSimulatorArm64Test
+    just ios-project
+    udid="$(xcrun simctl list devices available --json | python3 scripts/ios_simulator.py)"
+    xcodebuild test -quiet -project ios/TableTalk.xcodeproj -scheme TableTalk \
+        -destination "platform=iOS Simulator,id=$udid"
+    echo "ios: ok"
