@@ -65,10 +65,10 @@ class CrashReportsViewModelTest {
     }
 
     @Test
-    fun staysQuietOnLaunchWhenTheUserAlreadyDeclined() {
+    fun stopsTheReporterOnLaunchWhenTheUserAlreadyDeclined() {
         val (viewModel, _) = viewModel(CrashReportConsent.Declined)
 
-        assertEquals(emptyList(), reporter.calls)
+        assertEquals(listOf("stop"), reporter.calls)
         assertFalse(viewModel.uiState.value.showFirstLaunchQuestion)
         assertFalse(viewModel.uiState.value.isEnabled)
     }
@@ -114,7 +114,7 @@ class CrashReportsViewModelTest {
 
         viewModel.allow()
 
-        assertEquals(listOf("stop", "start"), reporter.calls)
+        assertEquals(listOf("stop", "stop", "start"), reporter.calls)
         assertEquals(CrashReportConsent.Allowed, store.consent)
         assertTrue(viewModel.uiState.value.isEnabled)
     }

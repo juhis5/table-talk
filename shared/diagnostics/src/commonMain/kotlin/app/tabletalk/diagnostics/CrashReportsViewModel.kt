@@ -20,7 +20,12 @@ class CrashReportsViewModel(
     val uiState: StateFlow<CrashReportsUiState> = state.asStateFlow()
 
     init {
-        if (store.consent == CrashReportConsent.Allowed) reporter.start()
+        // A saved "declined" stops the reporter again, finishing an opt-out that was interrupted.
+        when (store.consent) {
+            CrashReportConsent.Allowed -> reporter.start()
+            CrashReportConsent.Declined -> reporter.stop()
+            CrashReportConsent.NotAsked -> Unit
+        }
     }
 
     /**
