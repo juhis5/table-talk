@@ -13,8 +13,9 @@ feature/<issue>-<slug>  ──auto-merge──▶  main  ──owner creates tag
 
 - `main` is the only long-lived branch and the default branch.
 - Ruleset on `main` (owner sets in GitHub Settings → Rules, TAB-16): PR required, required
-  status checks `gate` and `title`, conversations resolved, no force-push, no deletion,
-  auto-merge allowed, squash merges only, empty bypass list. 0 approvals, because agents use the
+  status checks `gate`, `title` and `CodeRabbit`
+  ([ADR 0021](../adr/0021-coderabbit-required-check.md)), conversations resolved, no force-push,
+  no deletion, auto-merge allowed, squash merges only, empty bypass list. 0 approvals, because agents use the
   owner's credentials and the owner can't approve their own PR. "Branch up to date" is not required:
   without a merge queue it re-runs CI on every open PR (`docs/research/HARNESS.md` §6.3).
 - Agents never create or push tags or GitHub releases. A Claude Code hook blocks `git push` of
@@ -23,3 +24,15 @@ feature/<issue>-<slug>  ──auto-merge──▶  main  ──owner creates tag
 - Every push to `main` runs the full suite. A red `main` is a stop-the-line event: the loop
   fixes or reverts before anything else.
 - Agents never push directly to `main`.
+
+## A second PR from the same thread
+
+Each project thread has one fixed branch name, such as `claude/project-thread-n954m5`, so it has
+one open PR at a time. GitHub deletes the branch when that PR merges. To start the thread's next
+PR:
+
+1. Restart the branch from the latest `main`:
+   `git fetch origin main && git checkout -B <branch> origin/main`. Bring over any commits that
+   weren't merged with `git cherry-pick`, never by merging the old branch.
+2. Before opening the PR, check its commit list with `git log --oneline origin/main..HEAD`. It
+   must hold only this PR's commits, none left over from the merged one.

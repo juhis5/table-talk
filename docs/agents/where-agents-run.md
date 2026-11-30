@@ -34,7 +34,7 @@ Doesn't work there:
 Use it for the list above, and nothing else
 ([running the loop](../workflow/running-the-loop.md)). Two ways:
 
-1. **Hand off.** Add the `status:needs-owner` label to the Linear issue (team `TAB`, see
+1. **Hand off.** Add the `needs-owner` label to the Linear issue (team `TAB`, see
    [`issue-tracker.md`](issue-tracker.md)) and write the exact steps:
    commands to run, what to check, what to report back. In the PR, say plainly what wasn't
    verified in the cloud ("iOS app build not run: needs macOS").
