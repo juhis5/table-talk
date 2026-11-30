@@ -60,6 +60,10 @@ targets:
     dependencies:
       - target: TableTalk
       - package: SnapshotTesting
+      # The tests build Sentry events; the app links Sentry, so the tests don't link it again.
+      - package: Sentry
+        product: Sentry
+        link: false
     settings:
       base:
         GENERATE_INFOPLIST_FILE: true
