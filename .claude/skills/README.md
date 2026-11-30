@@ -2,8 +2,9 @@
 
 Claude Code loads each folder here as a skill. They are copied from two
 MIT-licensed repos, pinned to the commits below, and were read in full
-before they were added. Update them only by copying a newer reviewed
-version and noting the commit here.
+before they were added. Update them by copying a newer reviewed version
+and noting the commit here. Edits of our own are allowed when they are
+listed under "Local changes" below, so a later refresh can carry them over.
 
 | Source | Commit | Skills |
 | --- | --- | --- |
