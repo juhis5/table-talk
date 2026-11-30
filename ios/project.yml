@@ -32,6 +32,8 @@ targets:
         GENERATE_INFOPLIST_FILE: true
         INFOPLIST_KEY_UILaunchScreen_Generation: true
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: true
+        # The tokens define light colours only, so the status bar must stay dark in dark mode too.
+        INFOPLIST_KEY_UIUserInterfaceStyle: Light
         OTHER_LDFLAGS: [$(inherited), -framework, Shared]
     preBuildScripts:
       - name: Build the shared Kotlin framework

@@ -138,6 +138,7 @@ check-ios:
     if [ "$(uname)" != Darwin ]; then echo "ios: needs macOS and Xcode"; exit 1; fi
     just check-swift
     ./gradlew :shared:roster:iosSimulatorArm64Test :shared:table:iosSimulatorArm64Test
+    xcodebuild -version
     just ios-project
     # The Swift package versions are pinned like a lockfile: CI resolves them only when the file
     # is missing, then fails so the new file gets reviewed and committed.

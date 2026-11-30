@@ -104,7 +104,9 @@ jobs:
   ios:
     needs: changes
     if: needs.changes.outputs.ios == 'true'
-    runs-on: macos-latest
+    # A fixed image, not macos-latest: the snapshot is compared pixel by pixel, and a new Xcode
+    # renders text differently.
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
