@@ -10,7 +10,7 @@ of the [AI workflow](../AI-WORKFLOW.md).
   `SessionStart` hook ([where agents run](../agents/where-agents-run.md)), so `just check` works
   there for everything except the iOS build and tests.
 - **The owner's Mac (only when needed).** For steps that need macOS or a real device: hand off
-  with the `status:needs-owner` label, or run them through Remote Control when the owner has
+  with the `needs-owner` label, or run them through Remote Control when the owner has
   linked the Mac. CI's ios job builds and tests the iPhone app on every PR that touches it, so
   most iOS work doesn't need the Mac.
 - **Scheduled check-ins.** A thread can schedule itself to resume later, for example to pick up
@@ -38,10 +38,20 @@ The lead follows the loop in [AI-WORKFLOW.md](../AI-WORKFLOW.md#the-loop). The s
    (usually `origin/main`), the Linear issue's text, and one line on the intent. Never pass your
    plan or the conversation. Fix every finding or answer it with a reason, then mark the PR ready
    and tick "Fresh review: findings addressed" in its description.
-6. Fix or explain the Codacy findings ([Codacy](codacy.md)). Answer every CodeRabbit and cubic
-   comment, fix or reply, and resolve the thread ([external AI review](ai-review.md)).
-7. Enable auto-merge into `main` once the reviews are clean; GitHub merges when CI is green.
-   Wait for the AI reviewers first.
+6. Fix or explain the Codacy findings ([Codacy](codacy.md)). Wait until both AI reviewers have
+   reviewed the latest commit (cubic only while its monthly limit lasts), then answer every comment,
+   fix or reply, and resolve the thread ([external AI review](ai-review.md)). A new push starts new
+   reviews, so wait again after each one, and turn auto-merge off before pushing if it is on.
+7. Enable auto-merge into `main` once the reviews are clean. GitHub merges when CI and the
+   `CodeRabbit` check are green.
+
+**A required check never started.** When a PR waits on a required check that never ran (for
+example, the PR was opened before the check was added to the ruleset), turn auto-merge off if it
+is on, merge `main` into the PR branch and push:
+`git fetch origin main && git merge --no-edit origin/main`. No rebase, no force-push. The push
+starts CI and new reviews, so go back to step 6. The lead may do this on its own PRs without
+asking. If the branch already holds everything on `main`, the merge makes no commit: tell the
+owner instead of pushing an empty commit.
 
 ## What the harness enforces
 

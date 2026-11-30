@@ -1,7 +1,8 @@
 # Engineering harness research (Phase 1)
 
-> History. The owner approved this research on 2026-11-29; current decisions are in
-> [`docs/adr/`](../adr/README.md). Where an ADR and this file disagree, the ADR wins.
+> History. The owner approved this research on 2026-11-29, and the plan has changed since. Current
+> decisions are in [`docs/adr/`](../adr/README.md) and current work is in Linear (team TAB). Where
+> they and this file disagree, they win.
 
 Research for [`docs/HARNESS-BRIEF.md`](../HARNESS-BRIEF.md), done **2026-11-29** by the lead
 (Opus) with four parallel researcher subagents (Sonnet): CI and GitHub, Swift/iOS tooling,
