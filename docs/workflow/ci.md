@@ -1,6 +1,6 @@
 # CI: two tiers
 
-What runs where (local, feature PR, `main`), how "affected" is decided, and how CI stays inside the free quota. Part of the [AI workflow](../AI-WORKFLOW.md). [TAB-17 probe](no-such-file.md).
+What runs where (local, feature PR, `main`), how "affected" is decided, and how CI stays inside the free quota. Part of the [AI workflow](../AI-WORKFLOW.md).
 
 Speed and cost both matter, so checks are scoped to the change everywhere **except on
 `main`**. One entry point, two modes:

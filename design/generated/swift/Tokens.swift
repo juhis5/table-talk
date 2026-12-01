@@ -2,7 +2,7 @@
 import SwiftUI
 
 public enum Tokens {
-    public static let colorSurface = Color(red: 255 / 255, green: 250 / 255, blue: 254 / 255)
+    public static let colorSurface = Color(red: 255 / 255, green: 251 / 255, blue: 254 / 255)
     public static let colorPrimary = Color(red: 31 / 255, green: 95 / 255, blue: 191 / 255)
     public static let spaceMd: CGFloat = 16
     public static let radiusMd: CGFloat = 12
