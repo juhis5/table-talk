@@ -105,7 +105,7 @@ the [issue-link step](https://github.com/juhis5/table-talk/actions/runs/46605433
 
 Then one change per area, each on a clean tree. Times are wall clock from `changes` to `gate`.
 
-| Change | Jobs that ran | Slowest job | Wall clock |
+| Change | Area checks that ran | Slowest check | Wall clock |
 |---|---|---|---|
 | [Docs only](https://github.com/juhis5/table-talk/actions/runs/46605976672) | hygiene, docs | docs, 5 s | 17 s |
 | [`android/app` only](https://github.com/juhis5/table-talk/actions/runs/46605675276) | hygiene, kotlin (`:android:app :architecture`) | kotlin, 1 min 12 s | 1 min 23 s |
