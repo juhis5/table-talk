@@ -114,6 +114,7 @@ Then one change per area, each on a clean tree. Times are wall clock from `chang
 
 The `android/app` run compiled the shared modules it depends on but ran none of their tests.
 
-Gradle cache on the full Kotlin run: 103 of 228 tasks came from the cache and 14 were up to date.
-A re-run of the same job took 95 from the cache, slightly fewer, for a reason not checked.
+Gradle cache hit rate on the full Kotlin run: 103 of 228 tasks (45%) came from the cache and 14
+were up to date. A re-run of the same job also had 228 tasks, and 95 (42%) came from the cache,
+slightly fewer, for a reason not checked.
 `setup-gradle` is read-only on PR branches, so the cache fills only from pushes to `main`.
