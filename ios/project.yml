@@ -5,6 +5,10 @@ options:
   bundleIdPrefix: app.tabletalk
   deploymentTarget:
     iOS: "17.0"
+  # XcodeGen has no default build phase for privacy manifests; the App Store needs it in the app.
+  fileTypes:
+    xcprivacy:
+      buildPhase: resources
 packages:
   SnapshotTesting:
     url: https://github.com/pointfreeco/swift-snapshot-testing

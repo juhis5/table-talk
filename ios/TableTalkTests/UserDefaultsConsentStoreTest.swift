@@ -32,4 +32,10 @@ struct UserDefaultsConsentStoreTest {
 
         #expect(UserDefaultsConsentStore(defaults: defaults).consent == .notasked)
     }
+
+    @Test
+    func theAppShipsAPrivacyManifestForItsDefaults() {
+        // The tests run inside the app, so the main bundle is the app.
+        #expect(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy") != nil)
+    }
 }
