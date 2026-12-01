@@ -1,6 +1,8 @@
 import SwiftUI
 import UIKit
 
+// TAB-17 probe: an ios-only change, never merged.
+
 extension View {
     /// The app's look from the design tokens, applied once at the root like Android's `TableTalkTheme`.
     ///
