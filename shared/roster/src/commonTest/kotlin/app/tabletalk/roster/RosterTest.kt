@@ -130,4 +130,10 @@ class RosterTest {
     fun rejectsTwoParticipantsWithTheSameId() {
         assertFailsWith<IllegalArgumentException> { Roster(participants = listOf(ana, ana)) }
     }
+
+    // TAB-17 probe: a deliberate failure to prove the kotlin gate. Removed after the run.
+    @Test
+    fun failsOnPurpose() {
+        kotlin.test.assertEquals(1, 2)
+    }
 }

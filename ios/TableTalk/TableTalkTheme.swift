@@ -20,3 +20,6 @@ extension View {
             .padding(.vertical, leading / 2)
     }
 }
+
+// TAB-17 probe: a deliberate SwiftLint violation to prove the ios gate. Removed after the run.
+let gateProbe = Int("1")!
