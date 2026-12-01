@@ -2,11 +2,23 @@ plugins {
     id("tabletalk.android-app")
 }
 
+// The DSN is not a secret but stays out of the repo, so debug and release builds can report to
+// different projects. Blank means the app never sends anything.
+val sentryDsn: String =
+    providers
+        .gradleProperty("tabletalk.sentryDsn")
+        .orElse(providers.environmentVariable("SENTRY_DSN_ANDROID"))
+        .orElse("")
+        .get()
+
 android {
     namespace = "app.tabletalk.android"
 
+    buildFeatures.buildConfig = true
+
     defaultConfig {
         applicationId = "app.tabletalk"
+        buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
     }
 
     sourceSets
@@ -20,7 +32,9 @@ roborazzi {
 }
 
 dependencies {
+    implementation(project(":shared:diagnostics"))
     implementation(project(":shared:table"))
+    implementation(libs.sentry.android)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
