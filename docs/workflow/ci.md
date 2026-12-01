@@ -92,5 +92,28 @@ $0 so CI can never cost money by accident. Principles (Phase 1 designs and measu
    budget per typical PR set in Phase 1 (e.g. docs PR ≈ 0–1 min, Android-only PR a few Linux
    minutes, macOS only when the iOS area is affected).
 
+## Measured on 2026-12-01 (TAB-17)
+
+Probe PR [#25](https://github.com/juhis5/table-talk/pull/25), closed unmerged. One planted
+violation per gate failed its check for the planted reason:
+[hygiene, docs, kotlin, tokens, ios](https://github.com/juhis5/table-talk/actions/runs/46605229285)
+and [title](https://github.com/juhis5/table-talk/actions/runs/46605229239). With the title fixed,
+the [issue-link step](https://github.com/juhis5/table-talk/actions/runs/46605433579) failed on its own.
+
+Then one change per area, each on a clean tree. Times are wall clock from `changes` to `gate`.
+
+| Change | Jobs that ran | Slowest job | Wall clock |
+|---|---|---|---|
+| [Docs only](https://github.com/juhis5/table-talk/actions/runs/46605976672) | hygiene, docs | docs, 5 s | 17 s |
+| [`android/app` only](https://github.com/juhis5/table-talk/actions/runs/46605675276) | hygiene, kotlin (`:android:app :architecture`) | kotlin, 1 min 12 s | 1 min 23 s |
+| [`ios/` only](https://github.com/juhis5/table-talk/actions/runs/46606128237) | hygiene, ios | ios, 9 min 14 s | 9 min 30 s |
+| [`gradle.properties`](https://github.com/juhis5/table-talk/actions/runs/46607661513) | hygiene, kotlin (`--all`), ios | ios, 9 min 7 s | 9 min 19 s |
+
+The `android/app` run compiled the shared modules it depends on but ran none of their tests.
+
+Gradle cache on the full Kotlin run: 103 of 228 tasks came from the cache and 14 were up to date.
+A re-run of the same job took 95 from the cache. `setup-gradle` only reads the cache on PR branches,
+so a re-run can't do better than the first run; the cache fills from pushes to `main`.
+
 Evaluate a **self-hosted runner on the owner's Mac** for iOS jobs (free minutes but the Mac must
 be on, and check GitHub's current self-hosted runner pricing/terms) vs. hosted macOS runners.
