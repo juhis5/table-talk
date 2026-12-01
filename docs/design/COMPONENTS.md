@@ -13,13 +13,15 @@ Shows who is at the table and lets this device join or leave. `TableScreen` on b
   `isJoined`, `actionLabel`; and `settingsButtonLabel` from the shared `CrashReportsViewModel`.
   State, strings and actions all come from the view models; a screen defines no UI strings of its
   own.
-- **Layout:** title on top in the primary colour, one line per participant in join order, then one
-  button. A long list scrolls and never pushes the button off screen. Content stays inside the
-  safe drawing area, while the background runs edge to edge. Everything is separated by
-  `space.md` and padded by `space.md` from the edges.
-- **Button:** one button. Its text is `actionLabel` ("Join" when `isJoined` is false, "Leave" when it
-  is true) and it calls the view model's `join()` or `leave()` to match. Corner radius
-  `radius.md`, primary colour, text in `type.body`.
+- **Layout:** title on top in the primary colour, one line per participant in join order, then the
+  join button and below it the settings button. A long list scrolls and never pushes the buttons
+  off screen. Content stays inside the safe drawing area, while the background runs edge to edge.
+  Everything is separated by `space.md` and padded by `space.md` from the edges.
+- **Join button:** its text is `actionLabel` ("Join" when `isJoined` is false, "Leave" when it is
+  true) and it calls the view model's `join()` or `leave()` to match. Corner radius `radius.md`,
+  primary colour, text in `type.body`.
+- **Settings button:** a text button labelled `settingsButtonLabel` from `CrashReportsUiState`; it
+  opens the settings screen.
 - **Background:** `color.surface`.
 - **Snapshot:** the approved image of the joined state, in `android/app/src/test/snapshots/` and
   `ios/TableTalkTests/__Snapshots__/`.
