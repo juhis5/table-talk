@@ -9,6 +9,9 @@ packages:
   SnapshotTesting:
     url: https://github.com/pointfreeco/swift-snapshot-testing
     exactVersion: 1.19.7
+  Sentry:
+    url: https://github.com/getsentry/sentry-cocoa
+    exactVersion: 9.36.0
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -17,6 +20,9 @@ settings:
     GCC_TREAT_WARNINGS_AS_ERRORS: true
     # Gradle writes the Kotlin framework outside the sandbox Xcode gives build scripts.
     ENABLE_USER_SCRIPT_SANDBOXING: false
+    # The Sentry DSN for crash reports. Empty here, so a build reports nothing; CI or a local build
+    # sets it (`xcodebuild SENTRY_DSN=...`). Never commit one.
+    SENTRY_DSN: ""
     FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/../shared/table/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
 targets:
   TableTalk:
@@ -34,7 +40,12 @@ targets:
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: true
         # The tokens define light colours only, so the status bar must stay dark in dark mode too.
         INFOPLIST_KEY_UIUserInterfaceStyle: Light
+        # Xcode merges this file into the generated Info.plist; it holds keys with no INFOPLIST_KEY_.
+        INFOPLIST_FILE: TableTalk/Info.plist
         OTHER_LDFLAGS: [$(inherited), -framework, Shared]
+    dependencies:
+      - package: Sentry
+        product: Sentry
     preBuildScripts:
       - name: Build the shared Kotlin framework
         basedOnDependencyAnalysis: false
@@ -49,6 +60,10 @@ targets:
     dependencies:
       - target: TableTalk
       - package: SnapshotTesting
+      # The tests build Sentry events; the app links Sentry, so the tests don't link it again.
+      - package: Sentry
+        product: Sentry
+        link: false
     settings:
       base:
         GENERATE_INFOPLIST_FILE: true

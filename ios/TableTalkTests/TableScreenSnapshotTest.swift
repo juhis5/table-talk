@@ -18,7 +18,13 @@ struct TableScreenSnapshotTest {
             isJoined: true,
             actionLabel: "Leave"
         )
-        let screen = TableScreen(state: state, onJoin: {}, onLeave: {}).tableTalkTheme()
+        let screen = TableScreen(
+            state: state,
+            settingsLabel: "Settings",
+            onJoin: {},
+            onLeave: {},
+            onOpenSettings: {}
+        ).tableTalkTheme()
 
         assertSnapshot(of: screen, as: .image(layout: .device(config: .iPhone13)))
     }

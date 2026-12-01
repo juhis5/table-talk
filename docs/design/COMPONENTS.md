@@ -10,8 +10,9 @@ Shows who is at the table and lets this device join or leave. `TableScreen` on b
 `android/app`, SwiftUI in `ios/TableTalk`.
 
 - **Data:** `TableUiState` from the shared `TableViewModel`: `title`, `participantNames`,
-  `isJoined`, `actionLabel`. State, strings and actions all come from the view model; a screen
-  defines no UI strings of its own.
+  `isJoined`, `actionLabel`; and `settingsButtonLabel` from the shared `CrashReportsViewModel`.
+  State, strings and actions all come from the view models; a screen defines no UI strings of its
+  own.
 - **Layout:** title on top in the primary colour, one line per participant in join order, then the
   join button and below it the settings button. A long list scrolls and never pushes the buttons
   off screen. Content stays inside the safe drawing area, while the background runs edge to edge.
@@ -28,8 +29,8 @@ Shows who is at the table and lets this device join or leave. `TableScreen` on b
 ## Crash report question
 
 A one-time question on first launch, shown over the table screen while the user has not answered.
-`FirstLaunchQuestion` on Android (a Material 3 `AlertDialog`); the iOS equivalent comes with the
-iOS app.
+`FirstLaunchQuestion` on Android (a Material 3 `AlertDialog`); `firstLaunchQuestion` (a SwiftUI
+alert) on iOS.
 
 - **Data:** `CrashReportsUiState` from the shared `CrashReportsViewModel`: `showFirstLaunchQuestion`,
   `questionTitle`, `questionBody`, `allowLabel`, `declineLabel`. Strings and actions come from the
@@ -42,8 +43,9 @@ iOS app.
 
 ## Settings screen
 
-Holds the switch that turns crash reports on or off. `SettingsScreen` on Android, reached from the
-settings button on the table screen (`settingsButtonLabel`); back returns to the table.
+Holds the switch that turns crash reports on or off. `SettingsScreen` on both, a sheet on iOS,
+reached from the settings button on the table screen (`settingsButtonLabel`); back returns to the
+table.
 
 - **Data:** `CrashReportsUiState`: `settingsTitle`, `switchLabel`, `isEnabled`.
 - **Layout:** title on top in the primary colour, then one row: the switch label on the left and
@@ -52,3 +54,4 @@ settings button on the table screen (`settingsButtonLabel`); back returns to the
 - **Behaviour:** the switch calls `allow()` when switched on and `decline()` when switched
   off. Switching off also deletes reports queued on the phone.
 - **Snapshot:** the screen with the switch on, in `android/app/src/test/snapshots/`.
+  iOS: `ios/TableTalkTests/__Snapshots__/` (the alert is system-drawn, so it has none).
