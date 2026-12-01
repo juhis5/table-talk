@@ -94,3 +94,5 @@ $0 so CI can never cost money by accident. Principles (Phase 1 designs and measu
 
 Evaluate a **self-hosted runner on the owner's Mac** for iOS jobs (free minutes but the Mac must
 be on, and check GitHub's current self-hosted runner pricing/terms) vs. hosted macOS runners.
+
+<!-- TAB-17 probe: a docs-only change, never merged. -->
