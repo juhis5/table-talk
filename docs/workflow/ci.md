@@ -92,6 +92,9 @@ $0 so CI can never cost money by accident. Principles (Phase 1 designs and measu
    budget per typical PR set in Phase 1 (e.g. docs PR ≈ 0–1 min, Android-only PR a few Linux
    minutes, macOS only when the iOS area is affected).
 
+Evaluate a **self-hosted runner on the owner's Mac** for iOS jobs (free minutes but the Mac must
+be on, and check GitHub's current self-hosted runner pricing/terms) vs. hosted macOS runners.
+
 ## Measured on 2026-12-01 (TAB-17)
 
 Probe PR [#25](https://github.com/juhis5/table-talk/pull/25), closed unmerged. One planted
@@ -112,8 +115,5 @@ Then one change per area, each on a clean tree. Times are wall clock from `chang
 The `android/app` run compiled the shared modules it depends on but ran none of their tests.
 
 Gradle cache on the full Kotlin run: 103 of 228 tasks came from the cache and 14 were up to date.
-A re-run of the same job took 95 from the cache. `setup-gradle` only reads the cache on PR branches,
-so a re-run can't do better than the first run; the cache fills from pushes to `main`.
-
-Evaluate a **self-hosted runner on the owner's Mac** for iOS jobs (free minutes but the Mac must
-be on, and check GitHub's current self-hosted runner pricing/terms) vs. hosted macOS runners.
+A re-run of the same job took 95 from the cache, slightly fewer, for a reason not checked.
+`setup-gradle` is read-only on PR branches, so the cache fills only from pushes to `main`.
