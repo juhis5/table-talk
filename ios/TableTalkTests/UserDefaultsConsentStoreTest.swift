@@ -14,7 +14,7 @@ struct UserDefaultsConsentStoreTest {
 
     @Test
     func nothingSavedMeansNotAsked() {
-        #expect(UserDefaultsConsentStore(defaults: freshDefaults()).consent == .notAsked)
+        #expect(UserDefaultsConsentStore(defaults: freshDefaults()).consent == .notasked)
     }
 
     @Test
@@ -30,6 +30,6 @@ struct UserDefaultsConsentStoreTest {
         let defaults = freshDefaults()
         defaults.set("Maybe", forKey: "crash_report_consent")
 
-        #expect(UserDefaultsConsentStore(defaults: defaults).consent == .notAsked)
+        #expect(UserDefaultsConsentStore(defaults: defaults).consent == .notasked)
     }
 }
