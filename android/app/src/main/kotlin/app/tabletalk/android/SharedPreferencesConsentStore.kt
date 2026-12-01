@@ -7,7 +7,10 @@ import app.tabletalk.diagnostics.CrashReportConsent
 
 private const val KEY = "crash_report_consent"
 
-/** Keeps the crash report answer in [preferences]; an unknown saved value counts as not asked. */
+/**
+ * Keeps the crash report answer in [preferences]; an unknown saved value counts as not asked. Writes
+ * are synchronous, so an answer is on disk before the reporter is started or stopped.
+ */
 class SharedPreferencesConsentStore(
     private val preferences: SharedPreferences,
 ) : ConsentStore {
@@ -15,5 +18,5 @@ class SharedPreferencesConsentStore(
         get() =
             CrashReportConsent.entries.firstOrNull { it.name == preferences.getString(KEY, null) }
                 ?: CrashReportConsent.NotAsked
-        set(value) = preferences.edit { putString(KEY, value.name) }
+        set(value) = preferences.edit(commit = true) { putString(KEY, value.name) }
 }

@@ -10,8 +10,9 @@ Shows who is at the table and lets this device join or leave. `TableScreen` on b
 `android/app`, SwiftUI in `ios/TableTalk`.
 
 - **Data:** `TableUiState` from the shared `TableViewModel`: `title`, `participantNames`,
-  `isJoined`, `actionLabel`. State, strings and actions all come from the view model; a screen
-  defines no UI strings of its own.
+  `isJoined`, `actionLabel`; and `settingsButtonLabel` from the shared `CrashReportsViewModel`.
+  State, strings and actions all come from the view models; a screen defines no UI strings of its
+  own.
 - **Layout:** title on top in the primary colour, one line per participant in join order, then one
   button. A long list scrolls and never pushes the button off screen. Content stays inside the
   safe drawing area, while the background runs edge to edge. Everything is separated by

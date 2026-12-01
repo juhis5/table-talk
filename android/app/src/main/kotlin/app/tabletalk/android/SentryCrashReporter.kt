@@ -6,6 +6,7 @@ import io.sentry.Sentry
 import io.sentry.android.core.SentryAndroid
 import io.sentry.android.core.SentryAndroidOptions
 import java.io.File
+import java.io.IOException
 
 /**
  * Sends crash reports to Sentry once started, with nothing but the crash itself.
@@ -29,10 +30,7 @@ class SentryCrashReporter(
 
     override fun start() {
         if (dsn.isBlank()) return
-        // A missing or unreadable consent time is reset to now, so no older report slips through.
-        val consentTimeMillis =
-            consentTimeFile.takeIf { it.exists() }?.readText()?.toLongOrNull()
-                ?: clock().also { consentTimeFile.writeText(it.toString()) }
+        val consentTimeMillis = consentTimeMillis() ?: return
         SentryAndroid.init(context) { options ->
             initOptions = options
             options.dsn = dsn
@@ -43,6 +41,19 @@ class SentryCrashReporter(
             options.setBeforeSend { event, _ -> sentAfter(event, consentTimeMillis)?.let(::scrubbed) }
         }
     }
+
+    /**
+     * The saved consent time; a missing or malformed one is reset to now, so no older report slips
+     * through. Null when the file can't be read or written: reporting then stays off rather than
+     * run with no cutoff or crash the app.
+     */
+    private fun consentTimeMillis(): Long? =
+        try {
+            consentTimeFile.takeIf { it.exists() }?.readText()?.toLongOrNull()
+                ?: clock().also { consentTimeFile.writeText(it.toString()) }
+        } catch (_: IOException) {
+            null
+        }
 
     override fun stop() {
         // Nothing queued in memory may be sent after opting out, and the caller must not wait.
