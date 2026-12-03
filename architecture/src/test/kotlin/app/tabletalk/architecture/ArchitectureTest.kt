@@ -18,15 +18,20 @@ class ArchitectureTest {
             .first { File(it, "settings.gradle.kts").exists() }
             .path
 
-    // Module sources only: the project scope also reaches design/node_modules and build output.
+    // Module sources only: the project scope also reaches design/node_modules, build output and the
+    // copies of the repo in agent worktrees under .claude/worktrees. The .claude check is relative to
+    // the root, so the tests still read the sources when they run inside a worktree.
     private val sources =
         Konsist
             .scopeFromProject()
             .files
             .filter { "/src/" in it.path && "/build/" !in it.path && "/node_modules/" !in it.path }
+            .filterNot { it.relativePath().startsWith("/.claude/") }
     private val sharedSources = sources.filter { it.isInShared() }
 
-    private fun KoFileDeclaration.isInShared() = path.removePrefix(root).startsWith("/shared/")
+    private fun KoFileDeclaration.relativePath() = path.removePrefix(root)
+
+    private fun KoFileDeclaration.isInShared() = relativePath().startsWith("/shared/")
 
     @Test
     fun findsTheProjectSources() {
