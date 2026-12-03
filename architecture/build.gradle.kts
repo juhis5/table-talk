@@ -13,7 +13,7 @@ tasks.test {
         .files(
             fileTree(rootDir) {
                 include("**/src/**/*.kt")
-                exclude("**/build/**", "**/node_modules/**")
+                exclude("**/build/**", "**/node_modules/**", ".claude/**")
             },
         ).withPropertyName("projectSources")
         .withPathSensitivity(PathSensitivity.RELATIVE)

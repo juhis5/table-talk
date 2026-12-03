@@ -8,6 +8,7 @@ import com.lemonappdev.konsist.api.verify.assertFalse
 import com.lemonappdev.konsist.api.verify.assertTrue
 import java.io.File
 import kotlin.test.Test
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 // Module edges are checked by modules-graph-assert in the root build; these rules cover what a
@@ -18,15 +19,18 @@ class ArchitectureTest {
             .first { File(it, "settings.gradle.kts").exists() }
             .path
 
-    // Module sources only: the project scope also reaches design/node_modules and build output.
-    private val sources =
-        Konsist
-            .scopeFromProject()
-            .files
-            .filter { "/src/" in it.path && "/build/" !in it.path && "/node_modules/" !in it.path }
+    private val sources = Konsist.scopeFromProject().files.filter { isModuleSource(it.relativePath()) }
     private val sharedSources = sources.filter { it.isInShared() }
 
-    private fun KoFileDeclaration.isInShared() = path.removePrefix(root).startsWith("/shared/")
+    private fun KoFileDeclaration.relativePath() = path.removePrefix(root)
+
+    private fun KoFileDeclaration.isInShared() = relativePath().startsWith("/shared/")
+
+    @Test
+    fun skipsSourcesInAgentWorktrees() {
+        assertFalse(isModuleSource("/.claude/worktrees/agent-1/shared/table/src/commonMain/kotlin/A.kt"))
+        assertTrue(isModuleSource("/shared/table/src/commonMain/kotlin/A.kt"))
+    }
 
     @Test
     fun findsTheProjectSources() {
@@ -64,3 +68,11 @@ class ArchitectureTest {
         sharedSources.imports.assertFalse { it.name.startsWith("android.") || it.name.startsWith("androidx.compose.") }
     }
 }
+
+// The project scope also reaches design/node_modules, build output and the repo copies in agent
+// worktrees. The path is relative to the root, so a run inside a worktree still finds its sources.
+internal fun isModuleSource(relativePath: String) =
+    "/src/" in relativePath &&
+        "/build/" !in relativePath &&
+        "/node_modules/" !in relativePath &&
+        !relativePath.startsWith("/.claude/")
