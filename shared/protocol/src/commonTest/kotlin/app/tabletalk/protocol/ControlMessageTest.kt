@@ -21,7 +21,7 @@ class ControlMessageTest {
                 hex = "810202" + "02" + "0003486572" + "0103426f62",
                 message =
                     ControlMessage.Welcome(
-                        yourSenderId = 2,
+                        guestSenderId = 2,
                         roster = listOf(RosterEntry(0, "Her"), RosterEntry(1, "Bob")),
                     ),
             ),
@@ -49,7 +49,7 @@ class ControlMessageTest {
     fun acceptsNamesOfExactlyThirtyTwoBytes() {
         val hello = ControlMessage.Hello("a".repeat(32))
 
-        assertEquals(hello, (ControlMessage.decode(hello.encode()) as ControlDecodeResult.Decoded).message)
+        assertEquals(hello, assertIs<ControlDecodeResult.Decoded>(ControlMessage.decode(hello.encode())).message)
     }
 
     @Test
@@ -57,11 +57,11 @@ class ControlMessageTest {
         val roster = List(255) { RosterEntry(it, "p") }
         val welcome = ControlMessage.Welcome(255, roster)
 
-        assertEquals(welcome, (ControlMessage.decode(welcome.encode()) as ControlDecodeResult.Decoded).message)
+        assertEquals(welcome, assertIs<ControlDecodeResult.Decoded>(ControlMessage.decode(welcome.encode())).message)
     }
 
     @Test
-    fun rejectsInvalidInputsOnEncode() {
+    fun rejectsInvalidMessagesOnConstruction() {
         assertFailsWith<IllegalArgumentException> { ControlMessage.Hello("") }
         assertFailsWith<IllegalArgumentException> { ControlMessage.Hello("a".repeat(33)) }
         assertFailsWith<IllegalArgumentException> { ControlMessage.Hello("é".repeat(17)) }
@@ -89,8 +89,8 @@ class ControlMessageTest {
                 "hello trailing bytes" to "8101014142",
                 "hello invalid utf-8" to "810102c328",
                 "hello truncated utf-8" to "810101c3",
-                "welcome too short" to "810202",
-                "welcome sender id only" to "8102",
+                "welcome without roster count" to "810202",
+                "welcome without sender id" to "8102",
                 "welcome roster count too high" to "81020202" + "000141",
                 "welcome roster count too low" to "81020200" + "000141",
                 "welcome entry cut short" to "8102020100",
@@ -127,5 +127,10 @@ class ControlMessageTest {
         for (bytes in listOf(hello, welcome)) {
             assertEquals(DecodeResult.UnknownVersion(0x81), Packet.decode(bytes))
         }
+    }
+
+    @Test
+    fun audioDecodeRejectsShortControlMessagesAsTooShort() {
+        assertEquals(DecodeResult.TooShort, Packet.decode(ControlMessage.Hello("Ana").encode()))
     }
 }

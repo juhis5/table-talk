@@ -7,7 +7,6 @@ private const val TYPE_WELCOME = 2
 private const val MIN_NAME_BYTES = 1
 private const val MAX_NAME_BYTES = 32
 private const val MAX_ROSTER_ENTRIES = 0xFF
-private const val BYTE_MASK = 0xFF
 private const val PLACEHOLDER_NAME = "?"
 
 /** One participant in a [ControlMessage.Welcome]: their sender id and the name shown to the others. */
@@ -36,15 +35,15 @@ sealed interface ControlMessage {
     }
 
     /**
-     * The host answers a guest: [yourSenderId] is the guest's own number and [roster] lists everyone
+     * The host answers a guest: [guestSenderId] is the guest's own number and [roster] lists everyone
      * at the table, at most 255 participants.
      */
     data class Welcome(
-        val yourSenderId: Int,
+        val guestSenderId: Int,
         val roster: List<RosterEntry>,
     ) : ControlMessage {
         init {
-            require(yourSenderId in 0..MAX_SENDER_ID) { "Sender id $yourSenderId is outside 0..$MAX_SENDER_ID" }
+            require(guestSenderId in 0..MAX_SENDER_ID) { "Sender id $guestSenderId is outside 0..$MAX_SENDER_ID" }
             require(roster.size <= MAX_ROSTER_ENTRIES) {
                 "Roster of ${roster.size} entries is over $MAX_ROSTER_ENTRIES"
             }
@@ -64,13 +63,15 @@ sealed interface ControlMessage {
                     byteArrayOf(
                         CONTROL_MARKER.toByte(),
                         TYPE_WELCOME.toByte(),
-                        yourSenderId.toByte(),
+                        guestSenderId.toByte(),
                         roster.size.toByte(),
                     )
-                roster.fold(head) { bytes, entry ->
-                    val nameBytes = entry.name.encodeToByteArray()
-                    bytes + byteArrayOf(entry.senderId.toByte(), nameBytes.size.toByte()) + nameBytes
-                }
+                val entries =
+                    roster.map { entry ->
+                        val nameBytes = entry.name.encodeToByteArray()
+                        byteArrayOf(entry.senderId.toByte(), nameBytes.size.toByte()) + nameBytes
+                    }
+                head + entries.flatMap { it.asList() }.toByteArray()
             }
         }
 
@@ -97,9 +98,9 @@ sealed interface ControlMessage {
         }
 
         private fun readWelcome(reader: Reader): Welcome {
-            val yourSenderId = reader.byte()
+            val guestSenderId = reader.byte()
             val roster = List(reader.byte()) { RosterEntry(reader.byte(), reader.name()) }
-            return Welcome(yourSenderId, roster)
+            return Welcome(guestSenderId, roster)
         }
     }
 }

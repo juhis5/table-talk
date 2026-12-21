@@ -12,7 +12,7 @@ private const val MAX_FLAGS = 0xFF
 internal const val MAX_SENDER_ID = 0xFF
 private const val MAX_SEQUENCE_NUMBER = 0xFFFF
 private const val MAX_TIMESTAMP_SAMPLES = 0xFFFFFFFFL
-private const val BYTE_MASK = 0xFF
+internal const val BYTE_MASK = 0xFF
 private const val BITS_PER_BYTE = 8
 
 /**

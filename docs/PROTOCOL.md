@@ -29,11 +29,11 @@ A receiver drops input shorter than 9 bytes and input with a version it doesn't 
 
 ## Control messages
 
-A control message sets up the table instead of carrying audio. Its first byte is 0x81 (the high bit
-marks a control message, the low bits are version 1) and byte 1 is the type. A receiver reads the
-first byte to tell the two kinds apart: 1 is an audio packet, 0x81 is a control message, and
-anything else is dropped. The audio decoder already drops 0x81 as an unknown version, and the
-control decoder drops anything that doesn't start with 0x81, so neither reads the other's bytes.
+A control message sets up the table instead of carrying audio. Its first byte is 0x81 and byte 1 is
+the type. A receiver reads the first byte to tell the two kinds apart: 1 is an audio packet, 0x81 is
+a control message, and anything else is dropped. The audio decoder already drops a control message,
+as too short or as unknown version 0x81, and the control decoder drops anything that doesn't start
+with 0x81, so neither reads the other's bytes.
 
 Names are UTF-8, 1 to 32 bytes. Sender ids are 0 to 255.
 
