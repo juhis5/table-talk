@@ -31,9 +31,10 @@ data class JitterConfig(
             "Max depth $maxDepthMs ms is below the $startSpanMs ms span playout starts at"
         }
         // Restart and late checks compare positions on the wrapping counters, which order only
-        // gaps under half a circle.
-        require(maxDepthMs / frameDurationMs <= MAX_SEQUENCE_GAP) {
-            "Max depth $maxDepthMs ms is more than $MAX_SEQUENCE_GAP frames"
+        // gaps under half a circle. A packet may land a max depth either side of the earliest held
+        // frame, so the held frames can span twice the max depth.
+        require(maxDepthMs / frameDurationMs <= MAX_SEQUENCE_GAP / 2) {
+            "Max depth $maxDepthMs ms is more than ${MAX_SEQUENCE_GAP / 2} frames"
         }
         require(maxDepthMs.toLong() * SAMPLES_PER_MS <= MAX_TIMESTAMP_GAP) {
             "Max depth $maxDepthMs ms is more than $MAX_TIMESTAMP_GAP samples"
@@ -216,9 +217,8 @@ class JitterBuffer(
         sequence: Int,
         timestamp: Long,
     ): Boolean {
-        val predicted = sequenceDistance(lastSequence, sequence) * config.samplesPerFrame
-        val actual = timestampDistance(lastTimestamp, timestamp)
-        return abs(actual - predicted) > config.maxDepthMs.toLong() * SAMPLES_PER_MS
+        val predicted = lastTimestamp + sequenceDistance(lastSequence, sequence) * config.samplesPerFrame
+        return abs(timestampDistance(predicted, timestamp)) > config.maxDepthMs.toLong() * SAMPLES_PER_MS
     }
 
     // Skips playout ahead past the dropped frames, so a dropped slot is not also called missing.

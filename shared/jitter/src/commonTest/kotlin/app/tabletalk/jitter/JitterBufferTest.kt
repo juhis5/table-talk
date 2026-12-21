@@ -291,6 +291,16 @@ class JitterBufferTest {
     }
 
     @Test
+    fun acceptsATimestampThatWrapsPastHalfTheCircleFromTheLastOne() {
+        val config = JitterConfig(targetDepthMs = 10_000, maxDepthMs = 44_739_242, frameDurationMs = 10_000)
+        val buffer = JitterBuffer(config)
+        buffer.add(packet(0, timestamp = 0L))
+        buffer.poll()
+
+        assertEquals(AddResult.Accepted, buffer.add(packet(4474, timestamp = 4474 * 480_000L)))
+    }
+
+    @Test
     fun rejectsAConfigThatCannotWork() {
         JitterConfig(targetDepthMs = 10, maxDepthMs = 10, frameDurationMs = 10)
         assertFailsWith<IllegalArgumentException> { JitterConfig(-1, 10, 10) }
@@ -302,8 +312,8 @@ class JitterBufferTest {
         assertFailsWith<IllegalArgumentException> { JitterConfig(25, 25, 10) }
         assertFailsWith<IllegalArgumentException> { JitterConfig(Int.MAX_VALUE, Int.MAX_VALUE, 10) }
         JitterConfig(targetDepthMs = 25, maxDepthMs = 30, frameDurationMs = 10)
-        JitterConfig(targetDepthMs = 10, maxDepthMs = 327_670, frameDurationMs = 10)
-        assertFailsWith<IllegalArgumentException> { JitterConfig(10, 327_680, 10) }
+        JitterConfig(targetDepthMs = 10, maxDepthMs = 163_830, frameDurationMs = 10)
+        assertFailsWith<IllegalArgumentException> { JitterConfig(10, 163_840, 10) }
         JitterConfig(targetDepthMs = 10_000, maxDepthMs = 44_739_242, frameDurationMs = 10_000)
         assertFailsWith<IllegalArgumentException> { JitterConfig(10_000, 44_739_243, 10_000) }
     }
