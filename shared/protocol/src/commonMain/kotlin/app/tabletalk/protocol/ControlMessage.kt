@@ -59,6 +59,11 @@ sealed interface ControlMessage {
             }
 
             is Welcome -> {
+                // The caller may still hold the list as a MutableList, so check the size again here.
+                val roster = roster.toList()
+                require(roster.size <= MAX_ROSTER_ENTRIES) {
+                    "Roster of ${roster.size} entries is over $MAX_ROSTER_ENTRIES"
+                }
                 val head =
                     byteArrayOf(
                         CONTROL_MARKER.toByte(),

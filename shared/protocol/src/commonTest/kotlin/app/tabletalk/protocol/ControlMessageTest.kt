@@ -61,6 +61,15 @@ class ControlMessageTest {
     }
 
     @Test
+    fun refusesToEncodeARosterThatGrewPastTheLimitAfterConstruction() {
+        val roster = MutableList(255) { RosterEntry(it, "p") }
+        val welcome = ControlMessage.Welcome(1, roster)
+        roster += RosterEntry(255, "p")
+
+        assertFailsWith<IllegalArgumentException> { welcome.encode() }
+    }
+
+    @Test
     fun rejectsInvalidMessagesOnConstruction() {
         assertFailsWith<IllegalArgumentException> { ControlMessage.Hello("") }
         assertFailsWith<IllegalArgumentException> { ControlMessage.Hello("a".repeat(33)) }
