@@ -103,6 +103,7 @@ class FakeTransportTest {
             a.close()
 
             assertTrue(host.guests.value.isEmpty())
+            assertFalse(a.hasPending)
         }
 
     @Test
