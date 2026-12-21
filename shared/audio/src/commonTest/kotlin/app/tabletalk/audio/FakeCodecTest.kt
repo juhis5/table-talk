@@ -27,11 +27,16 @@ class FakeCodecTest {
     }
 
     @Test
-    fun concealWithTheNextFrameRecoversFromIt() {
+    fun concealWithTheNextFrameRecoversTheMissingBlock() {
+        val following = ShortArray(AudioFormat.SAMPLES_PER_FRAME) { (it + 7).toShort() }
+        encoder.encode(pcm)
+        val nextFrame = encoder.encode(following)
         val out = ShortArray(AudioFormat.SAMPLES_PER_FRAME)
 
-        decoder.conceal(out, nextFrame = encoder.encode(pcm))
-
+        decoder.conceal(out, nextFrame)
         assertContentEquals(pcm, out)
+
+        decoder.decode(nextFrame, out)
+        assertContentEquals(following, out)
     }
 }

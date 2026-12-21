@@ -1,5 +1,6 @@
 package app.tabletalk.transport
 
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -82,7 +83,7 @@ class FakeHostTransport internal constructor(
     }
 }
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, DelicateCoroutinesApi::class)
 class FakeGuestTransport internal constructor(
     private val network: FakeTransportNetwork,
 ) : GuestTransport {
@@ -90,7 +91,7 @@ class FakeGuestTransport internal constructor(
     private var inbox = Channel<ByteArray>(Channel.UNLIMITED)
 
     /** Whether any bytes from the host are waiting to be collected from [received]. */
-    val hasPending: Boolean get() = !inbox.isEmpty
+    val hasPending: Boolean get() = !inbox.isClosedForReceive && !inbox.isEmpty
 
     override val received: Flow<ByteArray> get() = inbox.receiveAsFlow()
 
@@ -98,6 +99,7 @@ class FakeGuestTransport internal constructor(
         val issued = network.host?.issued
         val failure = if (issued == null) "no open host" else mismatch(issued, invite)
         if (failure != null) return ConnectResult.Failed(failure)
+        link?.let { network.host?.detach(it) }
         val (assigned, channel) = checkNotNull(network.host).attach()
         link = assigned
         inbox = channel

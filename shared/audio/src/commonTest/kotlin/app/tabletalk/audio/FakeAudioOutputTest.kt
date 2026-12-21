@@ -20,6 +20,15 @@ class FakeAudioOutputTest {
     }
 
     @Test
+    fun writeTakesOneFrameFromALargerBuffer() {
+        val larger = ShortArray(AudioFormat.SAMPLES_PER_FRAME + 1) { 1 }
+
+        output.write(larger)
+
+        assertContentEquals(block(1), output.written.single())
+    }
+
+    @Test
     fun writeReturnsFalseAndDropsTheSamplesWhenTheRingIsFull() {
         output.write(block(1))
         output.write(block(2))

@@ -106,6 +106,34 @@ class FakeTransportTest {
         }
 
     @Test
+    fun connectingAgainReplacesTheGuestsEarlierLink() =
+        runTest {
+            val invite = host.open()
+            val a = network.guest()
+            a.connect(invite)
+
+            a.connect(invite)
+
+            assertEquals(1, host.guests.value.size)
+        }
+
+    @Test
+    fun aClosedGuestHasNothingPending() =
+        runTest {
+            val invite = host.open()
+            val a = network.guest()
+            a.connect(invite)
+            host.send(host.guests.value.single(), byteArrayOf(1))
+            assertTrue(a.hasPending)
+
+            host.close()
+            assertTrue(a.hasPending)
+            a.received.toList()
+
+            assertFalse(a.hasPending)
+        }
+
+    @Test
     fun closingTheHostEndsEveryGuestsReceivedAndItsOwn() =
         runTest {
             val invite = host.open()
