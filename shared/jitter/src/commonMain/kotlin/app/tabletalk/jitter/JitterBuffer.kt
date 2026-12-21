@@ -26,7 +26,7 @@ data class JitterConfig(
         require(maxDepthMs >= targetDepthMs) { "Max depth $maxDepthMs ms is below target depth $targetDepthMs ms" }
         // Depth moves in whole frames, so playout starts at the first whole-frame span reaching the
         // target; the max-depth trim must leave room for that span.
-        val startSpanMs = (targetDepthMs + frameDurationMs - 1) / frameDurationMs * frameDurationMs
+        val startSpanMs = (targetDepthMs.toLong() + frameDurationMs - 1) / frameDurationMs * frameDurationMs
         require(maxDepthMs >= startSpanMs) {
             "Max depth $maxDepthMs ms is below the $startSpanMs ms span playout starts at"
         }

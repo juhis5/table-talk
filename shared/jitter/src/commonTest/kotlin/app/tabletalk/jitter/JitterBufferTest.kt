@@ -300,6 +300,7 @@ class JitterBufferTest {
         assertFailsWith<IllegalArgumentException> { JitterConfig(10, 9, 10) }
         assertFailsWith<IllegalArgumentException> { JitterConfig(0, 10, 0) }
         assertFailsWith<IllegalArgumentException> { JitterConfig(25, 25, 10) }
+        assertFailsWith<IllegalArgumentException> { JitterConfig(Int.MAX_VALUE, Int.MAX_VALUE, 10) }
         JitterConfig(targetDepthMs = 25, maxDepthMs = 30, frameDurationMs = 10)
     }
 }
