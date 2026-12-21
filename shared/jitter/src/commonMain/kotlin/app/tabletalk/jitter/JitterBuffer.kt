@@ -1,27 +1,31 @@
 package app.tabletalk.jitter
 
 import app.tabletalk.protocol.Packet
+import kotlin.math.abs
 
-private const val SEQUENCE_MASK = 0xFFFF
+/** Timestamps count samples at 48 kHz (docs/PROTOCOL.md, packet header). */
+private const val SAMPLES_PER_MS = 48
 
 /**
- * How a [JitterBuffer] is tuned. [targetDepthMs] is how much audio to hold before playout starts and
- * is a measured choice (ADR 0015), so the caller sets it. [frameDurationMs] is the audio in one
- * frame, which is also the playout tick.
+ * How a [JitterBuffer] is tuned. All depths are measured choices (ADR 0015), so the caller sets
+ * them. [targetDepthMs] is how much audio to hold before playout starts. [maxDepthMs] is the most
+ * to hold: past it the earliest frames are dropped so latency comes back down, and a packet this
+ * far from the playout position is taken as a sender restart. [frameDurationMs] is the audio in
+ * one frame, which is also the playout tick.
  */
 data class JitterConfig(
     val targetDepthMs: Int,
-    val frameDurationMs: Int = DEFAULT_FRAME_DURATION_MS,
+    val maxDepthMs: Int,
+    val frameDurationMs: Int,
 ) {
     init {
         require(targetDepthMs >= 0) { "Target depth $targetDepthMs ms is negative" }
+        require(maxDepthMs >= targetDepthMs) { "Max depth $maxDepthMs ms is below target depth $targetDepthMs ms" }
         require(frameDurationMs > 0) { "Frame duration $frameDurationMs ms is not positive" }
     }
 
-    companion object {
-        /** 480 samples at 48 kHz. */
-        const val DEFAULT_FRAME_DURATION_MS = 10
-    }
+    /** The timestamp step between two consecutive frames. */
+    val samplesPerFrame: Long get() = frameDurationMs.toLong() * SAMPLES_PER_MS
 }
 
 /** What [JitterBuffer.add] did with a packet. */
@@ -34,6 +38,13 @@ sealed interface AddResult {
 
     /** The packet's slot has already played, so it is dropped. */
     data object Late : AddResult
+
+    /**
+     * The packet is far from the playout position in sequence or timestamp, so the sender restarted
+     * or jumped. The buffer dropped what it held and is filling again from this packet. The caller
+     * may want to reset that sender's decoder.
+     */
+    data object Restarted : AddResult
 }
 
 /** What [JitterBuffer.poll] gives for one playout tick. */
@@ -46,7 +57,7 @@ sealed interface PlayoutResult {
     /** This slot's frame never arrived, so the decoder conceals it. */
     data object Missing : PlayoutResult
 
-    /** Nothing to play yet: still filling to the target depth, or empty. */
+    /** Nothing to play: still filling to the target depth. */
     data object Waiting : PlayoutResult
 }
 
@@ -54,23 +65,50 @@ sealed interface PlayoutResult {
  * Holds one sender's frames, puts them back in sequence order and hands them out one per [poll].
  *
  * The caller keeps one buffer per sender and calls [poll] once per frame duration. The buffer has
- * no clock. Not thread-safe.
+ * no clock. [add] and [poll] both run on the shared code's audio-processing thread, never the
+ * real-time audio callback (ADR 0014). The buffer is not thread-safe, so the caller serialises calls.
  */
 class JitterBuffer(
     private val config: JitterConfig,
 ) {
-    private val held = HashMap<Int, ByteArray>()
-    private var nextSequence = -1
-    private var playing = false
+    private sealed interface State {
+        /** Collecting frames until the span covers the target depth. */
+        data object Filling : State
 
-    /** The audio held, in ms: one frame duration per frame. */
-    val depthMs: Int get() = held.size * config.frameDurationMs
+        /** Handing out slots; [emptyMisses] counts the slots in a row that found the buffer empty. */
+        data class Playing(
+            val next: Int,
+            val emptyMisses: Int,
+        ) : State
+    }
+
+    private val held = HashMap<Int, ByteArray>()
+    private var state: State = State.Filling
+    private var lastSequence = 0
+    private var lastTimestamp = 0L
+    private var seenAny = false
+
+    /** The audio held, in ms: from the earliest to the latest held frame, both included. 0 when empty. */
+    val depthMs: Int
+        get() {
+            if (held.isEmpty()) return 0
+            return (sequenceDistance(earliestHeld(), latestHeld()) + 1) * config.frameDurationMs
+        }
 
     /** Holds [packet] for playout, or says why it was dropped. */
     fun add(packet: Packet): AddResult {
         val sequence = packet.header.sequenceNumber
+        val timestamp = packet.header.timestampSamples
+        val playing = state as? State.Playing
         return when {
-            playing && sequenceDistance(nextSequence, sequence) < 0 -> {
+            isRestart(sequence, timestamp) -> {
+                held.clear()
+                state = State.Filling
+                hold(sequence, packet)
+                AddResult.Restarted
+            }
+
+            playing != null && sequenceDistance(playing.next, sequence) < 0 -> {
                 AddResult.Late
             }
 
@@ -79,32 +117,97 @@ class JitterBuffer(
             }
 
             else -> {
-                held[sequence] = packet.payload
+                hold(sequence, packet)
+                dropEarliestPastMaxDepth()
                 AddResult.Accepted
             }
         }
     }
 
     /** Takes the next slot's result; call once per frame duration. */
-    fun poll(): PlayoutResult {
-        if (!playing) {
-            if (held.isEmpty() || depthMs < config.targetDepthMs) return PlayoutResult.Waiting
-            nextSequence = earliestHeld()
-            playing = true
+    fun poll(): PlayoutResult =
+        when (val current = state) {
+            State.Filling -> pollFilling()
+            is State.Playing -> pollPlaying(current)
         }
-        val payload = held.remove(nextSequence)
+
+    private fun pollFilling(): PlayoutResult {
+        if (held.isEmpty() || depthMs < config.targetDepthMs) return PlayoutResult.Waiting
+        return pollPlaying(State.Playing(earliestHeld(), emptyMisses = 0))
+    }
+
+    private fun pollPlaying(current: State.Playing): PlayoutResult {
+        val frame = held.remove(current.next)
+        val following = nextSequence(current.next)
         return when {
-            payload != null -> advance(PlayoutResult.Frame(payload))
-            held.isEmpty() -> PlayoutResult.Waiting
-            else -> advance(PlayoutResult.Missing)
+            frame != null -> {
+                state = State.Playing(following, emptyMisses = 0)
+                PlayoutResult.Frame(frame)
+            }
+
+            held.isNotEmpty() -> {
+                state = State.Playing(following, emptyMisses = 0)
+                PlayoutResult.Missing
+            }
+
+            current.emptyMisses * config.frameDurationMs >= config.targetDepthMs -> {
+                state = State.Filling
+                PlayoutResult.Waiting
+            }
+
+            else -> {
+                state = State.Playing(following, current.emptyMisses + 1)
+                PlayoutResult.Missing
+            }
         }
     }
 
-    private fun advance(result: PlayoutResult): PlayoutResult {
-        nextSequence = (nextSequence + 1) and SEQUENCE_MASK
-        return result
+    private fun hold(
+        sequence: Int,
+        packet: Packet,
+    ) {
+        val timestamp = packet.header.timestampSamples
+        held[sequence] = packet.payload
+        lastSequence = sequence
+        lastTimestamp = timestamp
+        seenAny = true
+    }
+
+    // The sender restarted or jumped when the packet is more than the max depth from the playout
+    // position, or when its timestamp is more than the max depth from what its sequence predicts.
+    private fun isRestart(
+        sequence: Int,
+        timestamp: Long,
+    ): Boolean = seenAny && (isFarFromPlayout(sequence) || isTimestampInconsistent(sequence, timestamp))
+
+    private fun isFarFromPlayout(sequence: Int): Boolean {
+        val position =
+            when (val current = state) {
+                is State.Playing -> current.next
+                State.Filling -> if (held.isEmpty()) lastSequence else earliestHeld()
+            }
+        return abs(sequenceDistance(position, sequence)) * config.frameDurationMs > config.maxDepthMs
+    }
+
+    private fun isTimestampInconsistent(
+        sequence: Int,
+        timestamp: Long,
+    ): Boolean {
+        val predicted = sequenceDistance(lastSequence, sequence) * config.samplesPerFrame
+        val actual = timestampDistance(lastTimestamp, timestamp)
+        return abs(actual - predicted) > config.maxDepthMs.toLong() * SAMPLES_PER_MS
+    }
+
+    // Skips playout ahead past the dropped frames, so a dropped slot is not also called missing.
+    private fun dropEarliestPastMaxDepth() {
+        if (depthMs <= config.maxDepthMs) return
+        while (depthMs > config.maxDepthMs) held.remove(earliestHeld())
+        val playing = state as? State.Playing ?: return
+        state = playing.copy(next = earliestHeld())
     }
 
     // Half-range comparison is consistent while the held frames span less than half a circle.
     private fun earliestHeld(): Int = held.keys.minWith { a, b -> sequenceDistance(b, a) }
+
+    private fun latestHeld(): Int = held.keys.minWith { a, b -> sequenceDistance(a, b) }
 }

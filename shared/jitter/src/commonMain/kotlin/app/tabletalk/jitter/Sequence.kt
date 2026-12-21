@@ -3,9 +3,16 @@ package app.tabletalk.jitter
 private const val SEQUENCE_RANGE = 0x10000
 private const val TIMESTAMP_RANGE = 0x100000000L
 
-// Half-range comparison from docs/PROTOCOL.md "Wrapping": a value less than half a circle ahead is later.
+/** The sequence number after [sequence]: `(n + 1) mod 65536`, so 65535 is followed by 0. */
+internal fun nextSequence(sequence: Int): Int = (sequence + 1) and (SEQUENCE_RANGE - 1)
 
-/** Signed distance from [from] to [to] on the 16-bit sequence circle: positive when [to] is later. */
+/**
+ * Signed distance from [from] to [to] on the 16-bit sequence circle: positive when [to] is later.
+ *
+ * PROTOCOL.md "Wrapping" asks for wrap-aware arithmetic; this is the usual way to do it. A value
+ * less than half a circle ahead counts as later and anything else as earlier, so it is only
+ * consistent for values less than half a circle apart.
+ */
 internal fun sequenceDistance(
     from: Int,
     to: Int,

@@ -19,7 +19,10 @@ class JitterBufferTest {
         return Packet(header, byteArrayOf(sequence.toByte()))
     }
 
-    private fun buffer(targetDepthMs: Int = 20) = JitterBuffer(JitterConfig(targetDepthMs = targetDepthMs))
+    private fun buffer(
+        targetDepthMs: Int = 20,
+        maxDepthMs: Int = 100,
+    ) = JitterBuffer(JitterConfig(targetDepthMs = targetDepthMs, maxDepthMs = maxDepthMs, frameDurationMs = 10))
 
     private fun JitterBuffer.fill(vararg sequences: Int) = sequences.forEach { add(packet(it)) }
 
@@ -82,6 +85,18 @@ class JitterBufferTest {
     }
 
     @Test
+    fun restartsWhenATimestampDoesNotMatchItsSequenceDistance() {
+        val buffer = buffer(targetDepthMs = 10)
+        val last = 0xFFFFFFFFL - frameSamples + 1
+
+        buffer.add(packet(65535, timestamp = last))
+
+        assertEquals(AddResult.Accepted, buffer.add(packet(0, timestamp = (last + frameSamples) and 0xFFFFFFFFL)))
+        assertEquals(AddResult.Restarted, buffer.add(packet(1, timestamp = 1_000_000L)))
+        assertEquals(10, buffer.depthMs)
+    }
+
+    @Test
     fun dropsAFrameThatArrivesAfterItsSlot() {
         val buffer = buffer()
         buffer.fill(1, 3)
@@ -93,7 +108,7 @@ class JitterBufferTest {
     }
 
     @Test
-    fun reportsDepthFromTheFramesHeld() {
+    fun reportsDepthAsTheSpanOfTheFramesHeld() {
         val buffer = buffer(targetDepthMs = 30)
 
         assertEquals(0, buffer.depthMs)
@@ -101,33 +116,135 @@ class JitterBufferTest {
         assertEquals(30, buffer.depthMs)
         buffer.poll()
         assertEquals(20, buffer.depthMs)
+        buffer.fill(6)
+        assertEquals(50, buffer.depthMs)
     }
 
     @Test
-    fun waitsUntilTheTargetDepthIsHeldThenPlays() {
+    fun startsPlayoutOnceTheSpanCoversTheTargetDepth() {
         val buffer = buffer(targetDepthMs = 30)
 
         buffer.fill(1, 2)
         assertEquals(PlayoutResult.Waiting, buffer.poll())
-        buffer.fill(3)
-        assertIs<PlayoutResult.Frame>(buffer.poll())
+        buffer.fill(4)
+        assertPlayout(listOf(frame(1), frame(2), PlayoutResult.Missing, frame(4)), buffer.drain(4))
     }
 
     @Test
-    fun waitsWhenEmptyAfterPlayStartedWithoutCallingItLoss() {
-        val buffer = buffer(targetDepthMs = 10)
-        buffer.fill(1)
+    fun startsOnASpanEvenWithFewFrames() {
+        val buffer = buffer(targetDepthMs = 30)
+
+        buffer.fill(1, 3)
+
+        assertPlayout(listOf(frame(1), PlayoutResult.Missing, frame(3)), buffer.drain(3))
+    }
+
+    @Test
+    fun concealsAnEmptySlotOnceStarted() {
+        val buffer = buffer(targetDepthMs = 20)
+        buffer.fill(1, 2)
+
+        assertPlayout(listOf(frame(1), frame(2), PlayoutResult.Missing), buffer.drain(3))
+        assertEquals(AddResult.Late, buffer.add(packet(3)))
+        assertEquals(AddResult.Accepted, buffer.add(packet(5)))
+        assertPlayout(listOf(PlayoutResult.Missing, frame(5)), buffer.drain(2))
+    }
+
+    @Test
+    fun goesBackToFillingAfterTheBufferStaysEmptyForTheTargetDepth() {
+        val buffer = buffer(targetDepthMs = 20)
+        buffer.fill(1, 2)
+        buffer.drain(2)
+
+        assertPlayout(listOf(PlayoutResult.Missing, PlayoutResult.Missing, PlayoutResult.Waiting), buffer.drain(3))
+        buffer.fill(7)
+        assertEquals(PlayoutResult.Waiting, buffer.poll())
+        buffer.fill(8)
+        assertPlayout(listOf(frame(7), frame(8)), buffer.drain(2))
+    }
+
+    @Test
+    fun anEmptyRunRestartsWhenAFrameArrivesInBetween() {
+        val buffer = buffer(targetDepthMs = 20)
+        buffer.fill(1, 2)
+        buffer.drain(3)
+        buffer.fill(4)
+
+        val expected = listOf(frame(4), PlayoutResult.Missing, PlayoutResult.Missing, PlayoutResult.Waiting)
+        assertPlayout(expected, buffer.drain(4))
+    }
+
+    @Test
+    fun restartsOnAPacketFarAhead() {
+        val buffer = buffer(targetDepthMs = 20, maxDepthMs = 100)
+        buffer.fill(1, 2)
         buffer.poll()
 
+        assertEquals(AddResult.Restarted, buffer.add(packet(20)))
+        assertEquals(10, buffer.depthMs)
         assertEquals(PlayoutResult.Waiting, buffer.poll())
-        assertEquals(AddResult.Accepted, buffer.add(packet(2)))
-        assertPlayout(listOf(frame(2)), buffer.drain(1))
+        buffer.fill(21)
+        assertPlayout(listOf(frame(20), frame(21)), buffer.drain(2))
+    }
+
+    @Test
+    fun acceptsATimestampExactlyTheMaxDepthOffItsSequenceDistance() {
+        // Max depth 100 ms is 4800 samples.
+        for (offset in listOf(4800L, -4800L)) {
+            val buffer = buffer(targetDepthMs = 20, maxDepthMs = 100)
+            buffer.add(packet(1, timestamp = 10_000L))
+
+            assertEquals(AddResult.Accepted, buffer.add(packet(2, timestamp = 10_000L + frameSamples + offset)))
+        }
+        for (offset in listOf(4801L, -4801L)) {
+            val buffer = buffer(targetDepthMs = 20, maxDepthMs = 100)
+            buffer.add(packet(1, timestamp = 10_000L))
+
+            assertEquals(AddResult.Restarted, buffer.add(packet(2, timestamp = 10_000L + frameSamples + offset)))
+        }
+    }
+
+    @Test
+    fun acceptsAPacketExactlyTheMaxDepthAheadAndBehind() {
+        val buffer = buffer(targetDepthMs = 20, maxDepthMs = 100)
+        buffer.fill(20, 21)
+        buffer.poll()
+
+        assertEquals(AddResult.Late, buffer.add(packet(11)))
+        assertEquals(AddResult.Accepted, buffer.add(packet(31)))
+        assertEquals(AddResult.Restarted, buffer.add(packet(42)))
+    }
+
+    @Test
+    fun restartsOnAPacketFarBehind() {
+        val buffer = buffer(targetDepthMs = 10, maxDepthMs = 100)
+        buffer.fill(100, 101)
+        buffer.poll()
+
+        assertEquals(AddResult.Late, buffer.add(packet(91)))
+        assertEquals(AddResult.Restarted, buffer.add(packet(88)))
+        assertPlayout(listOf(frame(88)), buffer.drain(1))
+    }
+
+    @Test
+    fun dropsTheEarliestFramesWhenTheSpanPassesTheMaxDepth() {
+        val buffer = buffer(targetDepthMs = 20, maxDepthMs = 50)
+        buffer.fill(1, 2)
+        buffer.poll()
+        buffer.fill(3, 4, 5, 6)
+        assertEquals(50, buffer.depthMs)
+
+        assertEquals(AddResult.Accepted, buffer.add(packet(7)))
+
+        assertEquals(50, buffer.depthMs)
+        assertPlayout(listOf(frame(3), frame(4)), buffer.drain(2))
     }
 
     @Test
     fun rejectsAConfigThatCannotWork() {
-        JitterConfig(targetDepthMs = 0, frameDurationMs = 1)
-        assertFailsWith<IllegalArgumentException> { JitterConfig(targetDepthMs = -1) }
-        assertFailsWith<IllegalArgumentException> { JitterConfig(targetDepthMs = 0, frameDurationMs = 0) }
+        JitterConfig(targetDepthMs = 0, maxDepthMs = 0, frameDurationMs = 1)
+        assertFailsWith<IllegalArgumentException> { JitterConfig(-1, 10, 10) }
+        assertFailsWith<IllegalArgumentException> { JitterConfig(20, 10, 10) }
+        assertFailsWith<IllegalArgumentException> { JitterConfig(0, 10, 0) }
     }
 }
