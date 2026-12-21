@@ -65,6 +65,8 @@ class ControlMessageTest {
         assertFailsWith<IllegalArgumentException> { ControlMessage.Hello("") }
         assertFailsWith<IllegalArgumentException> { ControlMessage.Hello("a".repeat(33)) }
         assertFailsWith<IllegalArgumentException> { ControlMessage.Hello("é".repeat(17)) }
+        assertFailsWith<IllegalArgumentException> { ControlMessage.Hello("\uD800") }
+        assertFailsWith<IllegalArgumentException> { RosterEntry(1, "a\uDC00") }
         assertFailsWith<IllegalArgumentException> { RosterEntry(256, "a") }
         assertFailsWith<IllegalArgumentException> { RosterEntry(-1, "a") }
         assertFailsWith<IllegalArgumentException> { RosterEntry(1, "") }

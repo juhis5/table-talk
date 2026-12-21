@@ -154,7 +154,9 @@ sealed interface ControlDecodeResult {
 }
 
 private fun requireValidName(name: String) {
-    val size = name.encodeToByteArray().size
+    val bytes = runCatching { name.encodeToByteArray(0, name.length, throwOnInvalidSequence = true) }.getOrNull()
+    require(bytes != null) { "Name is not valid UTF-16, so it has no UTF-8 form" }
+    val size = bytes.size
     require(size in MIN_NAME_BYTES..MAX_NAME_BYTES) {
         "Name of $size bytes is outside $MIN_NAME_BYTES..$MAX_NAME_BYTES"
     }
