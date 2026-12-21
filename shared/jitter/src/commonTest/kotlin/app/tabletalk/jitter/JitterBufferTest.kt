@@ -63,6 +63,17 @@ class JitterBufferTest {
     }
 
     @Test
+    fun aDelayedPlayedSlotStaysLateWhileRefillingAheadOfIt() {
+        val buffer = buffer(targetDepthMs = 20, maxDepthMs = 100)
+        buffer.fill(1, 2)
+        buffer.drain(5)
+        assertEquals(AddResult.Accepted, buffer.add(packet(14)))
+
+        assertEquals(AddResult.Late, buffer.add(packet(3)))
+        assertEquals(10, buffer.depthMs)
+    }
+
+    @Test
     fun dropsADuplicate() {
         val buffer = buffer()
 
@@ -288,5 +299,7 @@ class JitterBufferTest {
         assertFailsWith<IllegalArgumentException> { JitterConfig(20, 10, 10) }
         assertFailsWith<IllegalArgumentException> { JitterConfig(10, 9, 10) }
         assertFailsWith<IllegalArgumentException> { JitterConfig(0, 10, 0) }
+        assertFailsWith<IllegalArgumentException> { JitterConfig(25, 25, 10) }
+        JitterConfig(targetDepthMs = 25, maxDepthMs = 30, frameDurationMs = 10)
     }
 }

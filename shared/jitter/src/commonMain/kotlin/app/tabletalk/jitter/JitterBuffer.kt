@@ -24,6 +24,12 @@ data class JitterConfig(
             "Target depth $targetDepthMs ms is below the frame duration $frameDurationMs ms"
         }
         require(maxDepthMs >= targetDepthMs) { "Max depth $maxDepthMs ms is below target depth $targetDepthMs ms" }
+        // Depth moves in whole frames, so playout starts at the first whole-frame span reaching the
+        // target; the max-depth trim must leave room for that span.
+        val startSpanMs = (targetDepthMs + frameDurationMs - 1) / frameDurationMs * frameDurationMs
+        require(maxDepthMs >= startSpanMs) {
+            "Max depth $maxDepthMs ms is below the $startSpanMs ms span playout starts at"
+        }
     }
 
     /** The timestamp step between two consecutive frames. */
@@ -195,7 +201,7 @@ class JitterBuffer(
         val position =
             when (val current = state) {
                 is State.Playing -> current.next
-                is State.Filling -> if (held.isEmpty()) current.played ?: lastSequence else earliestHeld()
+                is State.Filling -> current.played ?: if (held.isEmpty()) lastSequence else earliestHeld()
             }
         return abs(sequenceDistance(position, sequence)) * config.frameDurationMs > config.maxDepthMs
     }
