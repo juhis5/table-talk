@@ -14,6 +14,8 @@ moduleGraphAssert {
         arrayOf(
             ":android:app -> :shared:diagnostics",
             ":android:app -> :shared:table",
+            ":shared:session -> :shared:protocol",
+            ":shared:session -> :shared:transport",
             ":shared:table -> :shared:diagnostics",
             ":shared:table -> :shared:roster",
         )

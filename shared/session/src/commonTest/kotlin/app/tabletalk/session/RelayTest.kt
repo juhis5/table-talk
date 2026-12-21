@@ -1,0 +1,132 @@
+package app.tabletalk.session
+
+import app.tabletalk.protocol.Packet
+import app.tabletalk.protocol.PacketHeader
+import app.tabletalk.transport.Datagram
+import app.tabletalk.transport.GuestLink
+import app.tabletalk.transport.HostTransport
+import app.tabletalk.transport.Invite
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
+
+private class RecordingHostTransport : HostTransport {
+    val sent = mutableListOf<Pair<GuestLink, ByteArray>>()
+
+    override suspend fun open(): Invite = error("not used by the relay")
+
+    override val guests: StateFlow<Set<GuestLink>> get() = error("not used by the relay")
+    override val received: Flow<Datagram> get() = error("not used by the relay")
+
+    override fun send(
+        to: GuestLink,
+        bytes: ByteArray,
+    ) {
+        sent += to to bytes
+    }
+
+    override fun close() = Unit
+}
+
+class RelayTest {
+    private val transport = RecordingHostTransport()
+    private val relay = Relay(transport)
+    private val linkA = GuestLink(1)
+    private val linkB = GuestLink(2)
+    private val linkC = GuestLink(3)
+
+    private fun packetFrom(senderId: Int): ByteArray =
+        Packet(
+            PacketHeader(senderId = senderId, sequenceNumber = 7, timestampSamples = 960),
+            byteArrayOf(5, 6, 7),
+        ).encode()
+
+    private fun seatThree() {
+        relay.seat(senderId = 1, link = linkA)
+        relay.seat(senderId = 2, link = linkB)
+        relay.seat(senderId = 3, link = linkC)
+    }
+
+    @Test
+    fun `relays the received bytes unchanged`() {
+        seatThree()
+        val bytes = packetFrom(senderId = 1)
+        val expected = bytes.copyOf()
+
+        relay.relay(Datagram(linkA, bytes))
+
+        assertSame(bytes, transport.sent.first().second)
+        assertContentEquals(expected, transport.sent.first().second)
+    }
+
+    @Test
+    fun `sends to every other seated guest`() {
+        seatThree()
+
+        relay.relay(Datagram(linkA, packetFrom(senderId = 1)))
+
+        assertEquals(setOf(linkB, linkC), transport.sent.map { it.first }.toSet())
+        assertEquals(2, transport.sent.size)
+    }
+
+    @Test
+    fun `never sends a packet back to its sender`() {
+        seatThree()
+
+        relay.relay(Datagram(linkB, packetFrom(senderId = 2)))
+
+        assertTrue(transport.sent.none { it.first == linkB })
+    }
+
+    @Test
+    fun `drops a packet from a sender id that is not seated`() {
+        seatThree()
+
+        relay.relay(Datagram(linkA, packetFrom(senderId = 9)))
+
+        assertTrue(transport.sent.isEmpty())
+    }
+
+    @Test
+    fun `drops a packet whose sender id is seated on a different link`() {
+        seatThree()
+
+        relay.relay(Datagram(linkB, packetFrom(senderId = 1)))
+
+        assertTrue(transport.sent.isEmpty())
+    }
+
+    @Test
+    fun `drops bytes that do not decode`() {
+        seatThree()
+
+        relay.relay(Datagram(linkA, byteArrayOf(1, 0)))
+        relay.relay(Datagram(linkA, packetFrom(senderId = 1).also { it[0] = 2 }))
+
+        assertTrue(transport.sent.isEmpty())
+    }
+
+    @Test
+    fun `stops sending to a guest once unseated`() {
+        seatThree()
+        relay.unseat(senderId = 3)
+
+        relay.relay(Datagram(linkA, packetFrom(senderId = 1)))
+
+        assertEquals(listOf(linkB), transport.sent.map { it.first })
+    }
+
+    @Test
+    fun `drops a packet from a sender that was unseated`() {
+        seatThree()
+        relay.unseat(senderId = 1)
+
+        relay.relay(Datagram(linkA, packetFrom(senderId = 1)))
+
+        assertTrue(transport.sent.isEmpty())
+    }
+}
