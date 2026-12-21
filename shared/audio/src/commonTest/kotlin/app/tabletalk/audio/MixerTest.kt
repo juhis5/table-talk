@@ -2,6 +2,7 @@ package app.tabletalk.audio
 
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
+import kotlin.test.assertFailsWith
 
 class MixerTest {
     private val ownId = 7
@@ -35,21 +36,14 @@ class MixerTest {
                 Triple(-30_000, -30_000, Short.MIN_VALUE.toInt()),
                 Triple(Short.MAX_VALUE.toInt(), 1, Short.MAX_VALUE.toInt()),
                 Triple(Short.MIN_VALUE.toInt(), -1, Short.MIN_VALUE.toInt()),
+                Triple(Short.MAX_VALUE - 1, 1, Short.MAX_VALUE.toInt()),
+                Triple(Short.MIN_VALUE + 1, -1, Short.MIN_VALUE.toInt()),
             )
         for ((a, b, expected) in cases) {
             mixer.mix(mapOf(1 to voice(a), 2 to voice(b)), out)
 
             assertContentEquals(voice(expected), out, "$a + $b")
         }
-    }
-
-    @Test
-    fun aSumExactlyAtFullScaleIsNotChanged() {
-        mixer.mix(mapOf(1 to voice(Short.MAX_VALUE - 1), 2 to voice(1)), out)
-        assertContentEquals(voice(Short.MAX_VALUE.toInt()), out)
-
-        mixer.mix(mapOf(1 to voice(Short.MIN_VALUE + 1), 2 to voice(-1)), out)
-        assertContentEquals(voice(Short.MIN_VALUE.toInt()), out)
     }
 
     @Test
@@ -62,11 +56,10 @@ class MixerTest {
     }
 
     @Test
-    fun noVoicesAtAllIsSilence() {
-        out.fill(9)
+    fun aFrameOfTheWrongSizeIsRejected() {
+        val short = ShortArray(AudioFormat.SAMPLES_PER_FRAME - 1)
 
-        mixer.mix(emptyMap(), out)
-
-        assertContentEquals(voice(0), out)
+        assertFailsWith<IllegalArgumentException> { mixer.mix(mapOf(1 to voice(1)), short) }
+        assertFailsWith<IllegalArgumentException> { mixer.mix(mapOf(1 to short), out) }
     }
 }
