@@ -56,6 +56,30 @@ class PacketTest {
     }
 
     @Test
+    fun decodesEveryFixtureHeaderWithoutThePayload() {
+        for (fixture in fixtures) {
+            val result = Packet.decodeHeader(fixture.hex.hexToByteArray())
+
+            assertEquals(HeaderResult.Read(fixture.packet.header), result, fixture.name)
+        }
+    }
+
+    @Test
+    fun headerReadRejectsShortInputAndUnknownVersions() {
+        assertEquals(HeaderResult.TooShort, Packet.decodeHeader(ByteArray(8) { 1 }))
+        for (version in listOf(0, 2, 255)) {
+            val bytes =
+                fixtures
+                    .first()
+                    .hex
+                    .hexToByteArray()
+                    .also { it[0] = version.toByte() }
+
+            assertEquals(HeaderResult.UnknownVersion(version), Packet.decodeHeader(bytes), "version $version")
+        }
+    }
+
+    @Test
     fun rejectsInputShorterThanTheHeader() {
         for (size in 0..8) {
             assertEquals(DecodeResult.TooShort, Packet.decode(ByteArray(size) { 1 }), "size $size")

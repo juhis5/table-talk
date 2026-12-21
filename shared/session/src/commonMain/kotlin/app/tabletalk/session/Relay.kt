@@ -1,6 +1,7 @@
 package app.tabletalk.session
 
-import app.tabletalk.protocol.DecodeResult
+import app.tabletalk.protocol.HeaderResult
+import app.tabletalk.protocol.MAX_SENDER_ID
 import app.tabletalk.protocol.Packet
 import app.tabletalk.transport.Datagram
 import app.tabletalk.transport.GuestLink
@@ -9,24 +10,28 @@ import app.tabletalk.transport.HostTransport
 /**
  * The host's **Relay** (ADR 0018): forwards each guest's packet, byte for byte, to every other
  * seated guest. It reads only the header's sender id, to check who sent the packet, and never
- * touches the Opus payload.
+ * touches the Opus payload. Packets of an unknown version are dropped.
  *
- * The roster of seated guests maps each protocol sender id to the [GuestLink] it was given. Not thread-safe.
+ * The seated guests map each protocol sender id to the [GuestLink] it was given. Not thread-safe.
  */
 class Relay(
     private val transport: HostTransport,
 ) {
     private val seated = mutableMapOf<Int, GuestLink>()
 
-    /** Seats the guest on [link] under [senderId], replacing whoever held that id. */
+    /**
+     * Seats the guest on [link] under [senderId], replacing whoever held that id. The id must be in
+     * 0..[MAX_SENDER_ID], the range the protocol carries.
+     */
     fun seat(
         senderId: Int,
         link: GuestLink,
     ) {
+        require(senderId in 0..MAX_SENDER_ID) { "Sender id $senderId is outside 0..$MAX_SENDER_ID" }
         seated[senderId] = link
     }
 
-    /** Removes the guest with [senderId] from the roster. Does nothing when nobody holds it. */
+    /** Removes the guest with [senderId] from the seated guests. Does nothing when nobody holds it. */
     fun unseat(senderId: Int) {
         seated.remove(senderId)
     }
@@ -37,8 +42,8 @@ class Relay(
      * link, which is a spoofed or stale sender id.
      */
     fun relay(datagram: Datagram) {
-        val decoded = Packet.decode(datagram.bytes) as? DecodeResult.Decoded ?: return
-        val sender = seated[decoded.packet.header.senderId]
+        val read = Packet.decodeHeader(datagram.bytes) as? HeaderResult.Read ?: return
+        val sender = seated[read.header.senderId]
         if (sender != datagram.from) return
         seated.values
             .filter { it != sender }

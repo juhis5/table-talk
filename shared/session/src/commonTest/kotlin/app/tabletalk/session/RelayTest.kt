@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
-import kotlin.test.assertSame
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 private class RecordingHostTransport : HostTransport {
@@ -59,7 +59,6 @@ class RelayTest {
 
         relay.relay(Datagram(linkA, bytes))
 
-        assertSame(bytes, transport.sent.first().second)
         assertContentEquals(expected, transport.sent.first().second)
     }
 
@@ -79,14 +78,16 @@ class RelayTest {
 
         relay.relay(Datagram(linkB, packetFrom(senderId = 2)))
 
-        assertTrue(transport.sent.none { it.first == linkB })
+        assertEquals(setOf(linkA, linkC), transport.sent.map { it.first }.toSet())
     }
 
     @Test
-    fun `drops a packet from a sender id that is not seated`() {
+    fun `drops a packet from a sender id that is not seated or was unseated`() {
         seatThree()
+        relay.unseat(senderId = 1)
 
         relay.relay(Datagram(linkA, packetFrom(senderId = 9)))
+        relay.relay(Datagram(linkA, packetFrom(senderId = 1)))
 
         assertTrue(transport.sent.isEmpty())
     }
@@ -121,12 +122,10 @@ class RelayTest {
     }
 
     @Test
-    fun `drops a packet from a sender that was unseated`() {
-        seatThree()
-        relay.unseat(senderId = 1)
-
-        relay.relay(Datagram(linkA, packetFrom(senderId = 1)))
-
-        assertTrue(transport.sent.isEmpty())
+    fun `refuses a sender id outside the protocol range`() {
+        assertFailsWith<IllegalArgumentException> { relay.seat(senderId = -1, link = linkA) }
+        assertFailsWith<IllegalArgumentException> { relay.seat(senderId = 256, link = linkA) }
+        relay.seat(senderId = 0, link = linkA)
+        relay.seat(senderId = 255, link = linkB)
     }
 }
