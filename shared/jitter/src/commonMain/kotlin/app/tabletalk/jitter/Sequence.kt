@@ -3,6 +3,12 @@ package app.tabletalk.jitter
 private const val SEQUENCE_RANGE = 0x10000
 private const val TIMESTAMP_RANGE = 0x100000000L
 
+/** The widest gap, in sequence numbers, that [sequenceDistance] still orders correctly. */
+internal const val MAX_SEQUENCE_GAP = SEQUENCE_RANGE / 2 - 1
+
+/** The widest gap, in samples, that [timestampDistance] still orders correctly. */
+internal const val MAX_TIMESTAMP_GAP = TIMESTAMP_RANGE / 2 - 1
+
 /** The sequence number after [sequence]: `(n + 1) mod 65536`, so 65535 is followed by 0. */
 internal fun nextSequence(sequence: Int): Int = (sequence + 1) and (SEQUENCE_RANGE - 1)
 

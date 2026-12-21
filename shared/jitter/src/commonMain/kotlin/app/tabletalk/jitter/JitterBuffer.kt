@@ -30,6 +30,14 @@ data class JitterConfig(
         require(maxDepthMs >= startSpanMs) {
             "Max depth $maxDepthMs ms is below the $startSpanMs ms span playout starts at"
         }
+        // Restart and late checks compare positions on the wrapping counters, which order only
+        // gaps under half a circle.
+        require(maxDepthMs / frameDurationMs <= MAX_SEQUENCE_GAP) {
+            "Max depth $maxDepthMs ms is more than $MAX_SEQUENCE_GAP frames"
+        }
+        require(maxDepthMs.toLong() * SAMPLES_PER_MS <= MAX_TIMESTAMP_GAP) {
+            "Max depth $maxDepthMs ms is more than $MAX_TIMESTAMP_GAP samples"
+        }
     }
 
     /** The timestamp step between two consecutive frames. */
@@ -103,10 +111,8 @@ class JitterBuffer(
 
     /** The audio held, in ms: from the earliest to the latest held frame, both included. 0 when empty. */
     val depthMs: Int
-        get() {
-            if (held.isEmpty()) return 0
-            return (sequenceDistance(earliestHeld(), latestHeld()) + 1) * config.frameDurationMs
-        }
+        // add trims the span to the max depth before it returns, so it fits in an Int here.
+        get() = heldSpanMs().toInt()
 
     /** Holds [packet] for playout, or says why it was dropped. */
     fun add(packet: Packet): AddResult {
@@ -149,7 +155,7 @@ class JitterBuffer(
         }
 
     private fun pollFilling(): PlayoutResult {
-        if (held.isEmpty() || depthMs < config.targetDepthMs) return PlayoutResult.Waiting
+        if (held.isEmpty() || heldSpanMs() < config.targetDepthMs) return PlayoutResult.Waiting
         return pollPlaying(State.Playing(earliestHeld(), emptyMisses = 0))
     }
 
@@ -167,7 +173,7 @@ class JitterBuffer(
                 PlayoutResult.Missing
             }
 
-            current.emptyMisses * config.frameDurationMs >= config.targetDepthMs -> {
+            current.emptyMisses.toLong() * config.frameDurationMs >= config.targetDepthMs -> {
                 state = State.Filling(played = current.next)
                 PlayoutResult.Waiting
             }
@@ -203,7 +209,7 @@ class JitterBuffer(
                 is State.Playing -> current.next
                 is State.Filling -> current.played ?: if (held.isEmpty()) lastSequence else earliestHeld()
             }
-        return abs(sequenceDistance(position, sequence)) * config.frameDurationMs > config.maxDepthMs
+        return abs(sequenceDistance(position, sequence)).toLong() * config.frameDurationMs > config.maxDepthMs
     }
 
     private fun isTimestampInconsistent(
@@ -217,14 +223,18 @@ class JitterBuffer(
 
     // Skips playout ahead past the dropped frames, so a dropped slot is not also called missing.
     private fun dropEarliestPastMaxDepth() {
-        if (depthMs <= config.maxDepthMs) return
-        while (depthMs > config.maxDepthMs) held.remove(earliestHeld())
+        if (heldSpanMs() <= config.maxDepthMs) return
+        while (heldSpanMs() > config.maxDepthMs) held.remove(earliestHeld())
         val playing = state as? State.Playing ?: return
         state = playing.copy(next = earliestHeld())
     }
 
+    private fun heldSpanMs(): Long {
+        if (held.isEmpty()) return 0
+        val latest = held.keys.minWith { a, b -> sequenceDistance(a, b) }
+        return (sequenceDistance(earliestHeld(), latest) + 1).toLong() * config.frameDurationMs
+    }
+
     // Half-range comparison is consistent while the held frames span less than half a circle.
     private fun earliestHeld(): Int = held.keys.minWith { a, b -> sequenceDistance(b, a) }
-
-    private fun latestHeld(): Int = held.keys.minWith { a, b -> sequenceDistance(a, b) }
 }
