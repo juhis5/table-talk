@@ -21,7 +21,7 @@ class FakeAudioOutputTest {
 
     @Test
     fun writeTakesOneFrameFromALargerBuffer() {
-        val larger = ShortArray(AudioFormat.SAMPLES_PER_FRAME + 1) { 1 }
+        val larger = ShortArray(AudioFormat.SAMPLES_PER_FRAME + 1) { if (it == AudioFormat.SAMPLES_PER_FRAME) 2 else 1 }
 
         output.write(larger)
 
