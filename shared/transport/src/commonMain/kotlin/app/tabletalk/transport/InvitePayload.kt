@@ -5,19 +5,22 @@ enum class InviteRejection {
     /** The text doesn't start with `tabletalk:join?`. */
     WRONG_SCHEME,
 
+    /** The text doesn't end with the `end=1` field, so it was cut short. */
+    TRUNCATED,
+
     /** `v` is missing or isn't a version this build reads. */
     UNSUPPORTED_VERSION,
 
     /** `t` is missing or names a transport this build doesn't know. */
     UNKNOWN_TRANSPORT,
 
-    /** A field the transport needs is missing or empty. */
+    /** A field the transport needs is missing or empty (only `pw` may be empty). */
     MISSING_FIELD,
 
     /** `port` isn't a number from 1 to 65535. */
     BAD_PORT,
 
-    /** A value has a malformed or truncated percent escape, or escapes that aren't UTF-8. */
+    /** A value has a malformed or truncated percent escape, escapes that aren't UTF-8, or a raw non-ASCII character. */
     BAD_ENCODING,
 }
 
@@ -35,32 +38,29 @@ sealed interface InviteDecoding {
 }
 
 /**
- * The QR text of an [Invite], shared by both apps (docs/PROTOCOL.md, "Invite payload").
- *
- * Format, version 1: `tabletalk:join?v=1&t=<transport>&<field>=<value>&...` where the transport is
- * `hotspot` (`ssid`, `pw`, `ip`, `port`), `aware` (`svc`) or `p2p` (`svc`). Values are UTF-8,
- * percent-encoded: every byte except `A-Z a-z 0-9 - . _ ~` becomes `%XX`. Unknown extra fields are
- * ignored, so a later build can add one without bumping the version.
+ * The QR text of an [Invite], shared by both apps. The format is in docs/PROTOCOL.md, "Invite payload".
  */
 object InvitePayload {
     private const val PREFIX = "tabletalk:join?"
     private const val VERSION = "1"
+    private const val END = "end=1"
+    private const val HOTSPOT = "hotspot"
+    private const val AWARE = "aware"
+    private const val P2P = "p2p"
     private const val MIN_PORT = 1
     private const val MAX_PORT = 65535
-    private const val HEX = "0123456789ABCDEF"
-    private const val BYTE_MASK = 0xFF
-    private const val NIBBLE_BITS = 4
-    private const val NIBBLE_MASK = 0x0F
+    private const val HEX_DIGITS = 2
     private const val RADIX = 16
-    private const val ASCII_LIMIT = 128
-    private const val ESCAPE_LENGTH = 3
+    private const val ASCII_LIMIT = 0x80
+    private val UNRESERVED = (('A'..'Z') + ('a'..'z') + ('0'..'9') + "-._~".toList()).toSet()
 
+    /** Writes [invite] as the text for a QR code. */
     fun encode(invite: Invite): String {
         val fields =
             when (invite) {
                 is Invite.Hotspot -> {
                     listOf(
-                        "t" to "hotspot",
+                        "t" to HOTSPOT,
                         "ssid" to invite.ssid,
                         "pw" to invite.password,
                         "ip" to invite.hostAddress,
@@ -69,58 +69,61 @@ object InvitePayload {
                 }
 
                 is Invite.WifiAware -> {
-                    listOf("t" to "aware", "svc" to invite.serviceName)
+                    listOf("t" to AWARE, "svc" to invite.serviceName)
                 }
 
                 is Invite.PeerToPeer -> {
-                    listOf("t" to "p2p", "svc" to invite.serviceName)
+                    listOf("t" to P2P, "svc" to invite.serviceName)
                 }
             }
-        return PREFIX + (listOf("v" to VERSION) + fields).joinToString("&") { (key, value) -> "$key=${escape(value)}" }
+        val query = (listOf("v" to VERSION) + fields).joinToString("&") { (key, value) -> "$key=${escape(value)}" }
+        return "$PREFIX$query&$END"
     }
 
+    /**
+     * Reads the text of a scanned QR code. Never throws: text that isn't a valid invite comes back as
+     * [InviteDecoding.Rejected] with the reason.
+     */
     fun decode(text: String): InviteDecoding {
         if (!text.startsWith(PREFIX)) return reject(InviteRejection.WRONG_SCHEME)
-        return parseFields(text.removePrefix(PREFIX))?.let(::build) ?: reject(InviteRejection.BAD_ENCODING)
+        val parts = text.removePrefix(PREFIX).split('&')
+        return parseFields(parts)?.let { read(it, parts.last()) } ?: reject(InviteRejection.BAD_ENCODING)
     }
 
-    private fun parseFields(query: String): Map<String, String>? {
+    private fun read(
+        fields: Map<String, String>,
+        last: String,
+    ): InviteDecoding =
+        when {
+            last != END -> reject(InviteRejection.TRUNCATED)
+            fields["v"] != VERSION -> reject(InviteRejection.UNSUPPORTED_VERSION)
+            fields["t"] == HOTSPOT -> hotspot(fields)
+            fields["t"] == AWARE -> service(fields) { Invite.WifiAware(it) }
+            fields["t"] == P2P -> service(fields) { Invite.PeerToPeer(it) }
+            else -> reject(InviteRejection.UNKNOWN_TRANSPORT)
+        }
+
+    /** Maps each key to its first value, or returns null when a value has a bad encoding. */
+    private fun parseFields(parts: List<String>): Map<String, String>? {
         val fields = HashMap<String, String>()
-        for (part in query.split('&')) {
+        for (part in parts) {
             val value = unescape(part.substringAfter('=', "")) ?: return null
             fields.getOrPut(part.substringBefore('=')) { value }
         }
         return fields
     }
 
-    private fun build(fields: Map<String, String>): InviteDecoding =
-        when {
-            fields["v"] != VERSION -> reject(InviteRejection.UNSUPPORTED_VERSION)
-            fields["t"] == "hotspot" -> hotspot(fields)
-            fields["t"] == "aware" -> service(fields) { Invite.WifiAware(it) }
-            fields["t"] == "p2p" -> service(fields) { Invite.PeerToPeer(it) }
-            else -> reject(InviteRejection.UNKNOWN_TRANSPORT)
+    private fun hotspot(fields: Map<String, String>): InviteDecoding {
+        val ssid = fields["ssid"].orEmpty()
+        val address = fields["ip"].orEmpty()
+        val password = fields["pw"]
+        val portText = fields["port"]
+        return when {
+            ssid.isEmpty() || address.isEmpty() -> reject(InviteRejection.MISSING_FIELD)
+            password == null || portText == null -> reject(InviteRejection.MISSING_FIELD)
+            else -> hotspotAt(ssid, password, address, portText)
         }
-
-    private fun hotspot(fields: Map<String, String>): InviteDecoding =
-        when {
-            fields["ssid"] == null || fields["pw"] == null -> {
-                reject(InviteRejection.MISSING_FIELD)
-            }
-
-            fields["ip"].isNullOrEmpty() || fields["port"] == null -> {
-                reject(InviteRejection.MISSING_FIELD)
-            }
-
-            else -> {
-                hotspotAt(
-                    fields.getValue("ssid"),
-                    fields.getValue("pw"),
-                    fields.getValue("ip"),
-                    fields.getValue("port"),
-                )
-            }
-        }
+    }
 
     private fun hotspotAt(
         ssid: String,
@@ -144,8 +147,8 @@ object InvitePayload {
         fields: Map<String, String>,
         build: (String) -> Invite,
     ): InviteDecoding {
-        val name = fields["svc"]
-        return if (name.isNullOrEmpty()) reject(InviteRejection.MISSING_FIELD) else InviteDecoding.Decoded(build(name))
+        val name = fields["svc"]?.takeIf { it.isNotEmpty() } ?: return reject(InviteRejection.MISSING_FIELD)
+        return InviteDecoding.Decoded(build(name))
     }
 
     private fun reject(reason: InviteRejection) = InviteDecoding.Rejected(reason)
@@ -153,34 +156,36 @@ object InvitePayload {
     private fun escape(value: String): String {
         val out = StringBuilder()
         for (byte in value.encodeToByteArray()) {
-            val code = byte.toInt() and BYTE_MASK
-            if (isUnreserved(code)) {
+            val code = byte.toUByte().toInt()
+            if (code.toChar() in UNRESERVED) {
                 out.append(code.toChar())
             } else {
-                out.append('%').append(HEX[code shr NIBBLE_BITS]).append(HEX[code and NIBBLE_MASK])
+                out.append('%').append(code.toString(RADIX).uppercase().padStart(HEX_DIGITS, '0'))
             }
         }
         return out.toString()
     }
 
-    private fun isUnreserved(code: Int): Boolean =
-        code.toChar().let { it in 'A'..'Z' || it in 'a'..'z' || it in '0'..'9' || it in "-._~" } && code < ASCII_LIMIT
-
-    /** Returns null for a bad escape or bytes that aren't UTF-8. */
+    /** Returns null for a bad escape, a raw non-ASCII character, or bytes that aren't UTF-8. */
     private fun unescape(raw: String): String? {
         val bytes = ArrayList<Byte>()
         var i = 0
         while (i < raw.length) {
-            if (raw[i] != '%') {
-                raw.substring(i, i + 1).encodeToByteArray().forEach { bytes.add(it) }
-                i++
-                continue
-            }
-            val hex = raw.substring(i + 1, minOf(i + ESCAPE_LENGTH, raw.length))
-            if (hex.length < ESCAPE_LENGTH - 1 || !hex.all { it in "0123456789abcdefABCDEF" }) return null
-            bytes.add(hex.toInt(RADIX).toByte())
-            i += ESCAPE_LENGTH
+            val escaped = raw[i] == '%'
+            val byte = if (escaped) hexAt(raw, i + 1) else raw[i].code.takeIf { it < ASCII_LIMIT }
+            if (byte == null) return null
+            bytes.add(byte.toByte())
+            i += if (escaped) 1 + HEX_DIGITS else 1
         }
         return runCatching { bytes.toByteArray().decodeToString(throwOnInvalidSequence = true) }.getOrNull()
     }
+
+    private fun hexAt(
+        raw: String,
+        start: Int,
+    ): Int? =
+        raw
+            .substring(start, minOf(start + HEX_DIGITS, raw.length))
+            .takeIf { it.length == HEX_DIGITS && it.all { c -> c in "0123456789abcdefABCDEF" } }
+            ?.toInt(RADIX)
 }

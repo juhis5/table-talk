@@ -1,7 +1,8 @@
 # Protocol
 
-The wire format of a packet between participants at a table. The code is in `shared/protocol`; the
-golden fixtures in its `commonTest` pin the exact bytes.
+The wire formats between participants at a table: the packet, and the invite payload in the QR
+code. The packet code is in `shared/protocol`; the golden fixtures in its `commonTest` pin the exact
+bytes. The invite payload code is in `shared/transport`.
 
 A packet is a 9-byte header followed by the payload, one Opus frame. Version 1:
 
@@ -30,18 +31,22 @@ A receiver drops input shorter than 9 bytes and input with a version it doesn't 
 ## Invite payload
 
 The text in the invite QR code, read by `InvitePayload` in `shared/transport`. It is a URI:
-`tabletalk:join?v=1&t=<transport>&<field>=<value>&...`.
+`tabletalk:join?v=1&t=<transport>&<field>=<value>&...&end=1`.
 
 | `t` | Transport | Fields |
 |---|---|---|
-| `hotspot` | Android LocalOnlyHotspot | `ssid`, `pw`, `ip` (not empty), `port` (1-65535) |
+| `hotspot` | Android LocalOnlyHotspot | `ssid` (not empty), `pw` (may be empty), `ip` (not empty), `port` (1-65535) |
 | `aware` | Wi-Fi Aware | `svc`, the service name |
 | `p2p` | Apple peer-to-peer Wi-Fi | `svc`, the service name |
 
 Values are UTF-8, percent-encoded: every byte except `A-Z a-z 0-9 - . _ ~` is written as `%XX`.
 A reader rejects text with another scheme, a `v` other than 1, an unknown `t`, a missing field,
-a bad port or a bad escape, and ignores fields it doesn't know. Example:
-`tabletalk:join?v=1&t=aware&svc=table-talk`.
+a bad port, a bad escape or a raw non-ASCII character, and ignores fields it doesn't know. If a key
+appears twice, the first one wins.
+
+The last field is always `end=1`. A reader rejects text that doesn't end with it as truncated, so a
+cut inside the last value can't read as a different invite. Example:
+`tabletalk:join?v=1&t=aware&svc=table-talk&end=1`.
 
 ## Changing the format
 
