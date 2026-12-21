@@ -2,6 +2,7 @@ package app.tabletalk.transport
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class InvitePayloadTest {
     private val hotspot = Invite.Hotspot("DIRECT-ab", "pw123456", "192.168.49.1", 5004)
@@ -63,6 +64,7 @@ class InvitePayloadTest {
                 "tabletalk:join?v=1&t=aware&svc=x" to InviteRejection.TRUNCATED,
                 "tabletalk:join?v=1&t=aware&svc=x&end=1&more=1" to InviteRejection.TRUNCATED,
                 "tabletalk:join?v=1&t=aware&svc=x&end=2" to InviteRejection.TRUNCATED,
+                "tabletalk:join?v=1&t=aware&svc=x&end=0&end=1" to InviteRejection.TRUNCATED,
             )
         for ((text, reason) in cases) {
             assertEquals(InviteDecoding.Rejected(reason), InvitePayload.decode(text), text)
@@ -90,5 +92,21 @@ class InvitePayloadTest {
             InviteDecoding.Decoded(Invite.WifiAware("a")),
             InvitePayload.decode("tabletalk:join?v=1&t=aware&svc=a&svc=b&end=1"),
         )
+    }
+
+    @Test
+    fun anInviteItsOwnDecodeWouldRejectIsNotEncoded() {
+        val unusable =
+            listOf(
+                Invite.Hotspot("", "pw", "10.0.0.1", 5004),
+                Invite.Hotspot("s", "pw", "", 5004),
+                Invite.Hotspot("s", "pw", "10.0.0.1", 0),
+                Invite.Hotspot("s", "pw", "10.0.0.1", 65536),
+                Invite.WifiAware(""),
+                Invite.PeerToPeer(""),
+            )
+        for (invite in unusable) {
+            assertFailsWith<IllegalArgumentException>("$invite") { InvitePayload.encode(invite) }
+        }
     }
 }

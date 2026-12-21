@@ -54,7 +54,10 @@ object InvitePayload {
     private const val ASCII_LIMIT = 0x80
     private val UNRESERVED = (('A'..'Z') + ('a'..'z') + ('0'..'9') + "-._~".toList()).toSet()
 
-    /** Writes [invite] as the text for a QR code. */
+    /**
+     * Writes [invite] as the text for a QR code. Throws [IllegalArgumentException] for an invite that
+     * [decode] would refuse: an empty SSID, host address or service name, or a port outside 1-65535.
+     */
     fun encode(invite: Invite): String {
         val fields =
             when (invite) {
@@ -77,7 +80,10 @@ object InvitePayload {
                 }
             }
         val query = (listOf("v" to VERSION) + fields).joinToString("&") { (key, value) -> "$key=${escape(value)}" }
-        return "$PREFIX$query&$END"
+        val text = "$PREFIX$query&$END"
+        val decoded = decode(text)
+        require(decoded is InviteDecoding.Decoded) { "Invite would be refused when scanned: $decoded" }
+        return text
     }
 
     /**
@@ -95,7 +101,7 @@ object InvitePayload {
         last: String,
     ): InviteDecoding =
         when {
-            last != END -> reject(InviteRejection.TRUNCATED)
+            last != END || fields["end"] != "1" -> reject(InviteRejection.TRUNCATED)
             fields["v"] != VERSION -> reject(InviteRejection.UNSUPPORTED_VERSION)
             fields["t"] == HOTSPOT -> hotspot(fields)
             fields["t"] == AWARE -> service(fields) { Invite.WifiAware(it) }

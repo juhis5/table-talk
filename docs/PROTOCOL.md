@@ -36,8 +36,8 @@ The text in the invite QR code, read by `InvitePayload` in `shared/transport`. I
 | `t` | Transport | Fields |
 |---|---|---|
 | `hotspot` | Android LocalOnlyHotspot | `ssid` (not empty), `pw` (may be empty), `ip` (not empty), `port` (1-65535) |
-| `aware` | Wi-Fi Aware | `svc`, the service name |
-| `p2p` | Apple peer-to-peer Wi-Fi | `svc`, the service name |
+| `aware` | Wi-Fi Aware | `svc`, the service name (not empty) |
+| `p2p` | Apple peer-to-peer Wi-Fi | `svc`, the service name (not empty) |
 
 Values are UTF-8, percent-encoded: every byte except `A-Z a-z 0-9 - . _ ~` is written as `%XX`.
 A reader rejects text with another scheme, a `v` other than 1, an unknown `t`, a missing field,
