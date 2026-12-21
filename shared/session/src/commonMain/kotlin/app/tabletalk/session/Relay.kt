@@ -9,8 +9,8 @@ import app.tabletalk.transport.HostTransport
 
 /**
  * The host's **Relay** (ADR 0018): forwards each guest's packet, byte for byte, to every other
- * seated guest. It reads only the header's sender id, to check who sent the packet, and never
- * touches the Opus payload. Packets of an unknown version are dropped.
+ * seated guest. It reads only the header, to check who sent the packet, and never touches the
+ * Opus payload. Packets of an unknown version are dropped.
  *
  * The seated guests map each protocol sender id to the [GuestLink] it was given. Not thread-safe.
  */
@@ -20,14 +20,16 @@ class Relay(
     private val seated = mutableMapOf<Int, GuestLink>()
 
     /**
-     * Seats the guest on [link] under [senderId], replacing whoever held that id. The id must be in
-     * 0..[MAX_SENDER_ID], the range the protocol carries.
+     * Seats the guest on [link] under [senderId], replacing whoever held that id and any id [link]
+     * held before, so each link has one id. The id must be in 0..[MAX_SENDER_ID], the range the
+     * protocol carries.
      */
     fun seat(
         senderId: Int,
         link: GuestLink,
     ) {
         require(senderId in 0..MAX_SENDER_ID) { "Sender id $senderId is outside 0..$MAX_SENDER_ID" }
+        seated.values.remove(link)
         seated[senderId] = link
     }
 

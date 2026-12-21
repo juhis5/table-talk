@@ -5,7 +5,7 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            api(project(":shared:protocol"))
+            implementation(project(":shared:protocol"))
             api(project(":shared:transport"))
         }
     }

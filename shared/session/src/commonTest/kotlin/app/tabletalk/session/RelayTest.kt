@@ -122,6 +122,17 @@ class RelayTest {
     }
 
     @Test
+    fun `seating a link again replaces its earlier sender id`() {
+        seatThree()
+        relay.seat(senderId = 4, link = linkC)
+
+        relay.relay(Datagram(linkC, packetFrom(senderId = 3)))
+        relay.relay(Datagram(linkA, packetFrom(senderId = 1)))
+
+        assertEquals(listOf(linkB, linkC), transport.sent.map { it.first }.sortedBy { it.id })
+    }
+
+    @Test
     fun `refuses a sender id outside the protocol range`() {
         assertFailsWith<IllegalArgumentException> { relay.seat(senderId = -1, link = linkA) }
         assertFailsWith<IllegalArgumentException> { relay.seat(senderId = 256, link = linkA) }
