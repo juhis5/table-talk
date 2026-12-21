@@ -1,11 +1,8 @@
 package app.tabletalk.transport
 
-/**
- * What a guest needs to reach the host's link: which transport, and where (ADR 0018). Wi-Fi Aware
- * and Apple peer-to-peer Wi-Fi share the [WifiAware] case.
- */
+/** What a guest needs to reach the host: which **Transport** the table runs over, and where (ADR 0018). */
 sealed interface Invite {
-    /** The host's hotspot, for guests on a phone that can't use [WifiAware]. */
+    /** An Android host's LocalOnlyHotspot: join its Wi-Fi, then send UDP to [hostAddress] on [port]. */
     data class Hotspot(
         val ssid: String,
         val password: String,
@@ -13,7 +10,16 @@ sealed interface Invite {
         val port: Int,
     ) : Invite
 
+    /** An iPhone host on Wi-Fi Aware: pair with the service named [serviceName]. */
     data class WifiAware(
+        val serviceName: String,
+    ) : Invite
+
+    /**
+     * An iPhone host on Apple peer-to-peer Wi-Fi, its fallback when Wi-Fi Aware fails: browse for
+     * the service named [serviceName], no pairing needed.
+     */
+    data class PeerToPeer(
         val serviceName: String,
     ) : Invite
 }

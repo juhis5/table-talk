@@ -1,10 +1,12 @@
 package app.tabletalk.audio
 
 /**
- * Turns one **Frame** of PCM into one encoded frame. One per phone. The adapter wraps libopus with
- * the settings ADR 0014 names (48 kHz, mono, 10 ms). Holds native state until [close].
+ * Encodes this phone's voice into **Frames**. One per phone. The adapter wraps libopus with the
+ * README "Audio stack" settings ([AudioFormat], about 24 kbps) and in-band forward error correction
+ * on, so a [FrameDecoder] can recover a lost frame from the next one. Holds native state until
+ * [close].
  */
 interface FrameEncoder : AutoCloseable {
-    /** Encodes exactly [AudioFormat.SAMPLES_PER_FRAME] samples of [pcm]. */
+    /** Encodes [AudioFormat.SAMPLES_PER_FRAME] samples of [pcm] into one **Frame**. */
     fun encode(pcm: ShortArray): ByteArray
 }

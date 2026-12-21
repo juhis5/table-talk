@@ -56,7 +56,9 @@ class FakeHostTransport internal constructor(
     override fun close() {
         issued = null
         _guests.value = emptySet()
+        toGuest.values.forEach { it.close() }
         toGuest.clear()
+        inbox.close()
     }
 
     internal fun attach(): Pair<GuestLink, Channel<ByteArray>> {
@@ -68,7 +70,7 @@ class FakeHostTransport internal constructor(
     }
 
     internal fun detach(link: GuestLink) {
-        toGuest.remove(link)
+        toGuest.remove(link)?.close()
         _guests.value -= link
     }
 
@@ -124,13 +126,22 @@ private fun mismatch(
         }
 
         issued is Invite.WifiAware && invite is Invite.WifiAware -> {
-            if (invite.serviceName == issued.serviceName) null else "no service ${invite.serviceName}"
+            serviceMismatch(issued.serviceName, invite.serviceName)
+        }
+
+        issued is Invite.PeerToPeer && invite is Invite.PeerToPeer -> {
+            serviceMismatch(issued.serviceName, invite.serviceName)
         }
 
         else -> {
             "host is on another transport"
         }
     }
+
+private fun serviceMismatch(
+    issued: String,
+    asked: String,
+): String? = if (asked == issued) null else "no service $asked"
 
 private fun hotspotMismatch(
     issued: Invite.Hotspot,

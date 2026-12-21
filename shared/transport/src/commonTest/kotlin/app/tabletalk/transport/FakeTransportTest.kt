@@ -1,6 +1,7 @@
 package app.tabletalk.transport
 
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -59,6 +60,7 @@ class FakeTransportTest {
                     hotspot.copy(hostAddress = "192.168.49.2") to "no host at 192.168.49.2:4000",
                     hotspot.copy(port = 4001) to "no host at 192.168.49.1:4001",
                     Invite.WifiAware("table") to "host is on another transport",
+                    Invite.PeerToPeer("table") to "host is on another transport",
                 )
             val hotspotHost = network.host(hotspot)
             hotspotHost.open()
@@ -69,6 +71,15 @@ class FakeTransportTest {
                 assertEquals(reason, (result as? ConnectResult.Failed)?.reason, "for $invite")
             }
             assertEquals(1, hotspotHost.guests.value.size)
+        }
+
+    @Test
+    fun connectToPeerToPeerNeedsTheIssuedService() =
+        runTest {
+            val invite = network.host(Invite.PeerToPeer("table")).open()
+
+            assertEquals(ConnectResult.Failed("no service other"), network.guest().connect(Invite.PeerToPeer("other")))
+            assertEquals(ConnectResult.Connected, network.guest().connect(invite))
         }
 
     @Test
@@ -95,7 +106,7 @@ class FakeTransportTest {
         }
 
     @Test
-    fun closingTheHostDropsEveryGuestAndStopsTraffic() =
+    fun closingTheHostEndsEveryGuestsReceivedAndItsOwn() =
         runTest {
             val invite = host.open()
             val a = network.guest()
@@ -107,7 +118,8 @@ class FakeTransportTest {
             a.send(byteArrayOf(2))
 
             assertTrue(host.guests.value.isEmpty())
-            assertFalse(a.hasPending)
+            assertTrue(a.received.toList().isEmpty())
+            assertTrue(host.received.toList().isEmpty())
             assertIs<ConnectResult.Failed>(network.guest().connect(invite))
         }
 }
