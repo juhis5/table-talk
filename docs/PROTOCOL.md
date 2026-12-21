@@ -27,6 +27,22 @@ with wrap-aware arithmetic, never as plain integers.
 
 A receiver drops input shorter than 9 bytes and input with a version it doesn't read.
 
+## Invite payload
+
+The text in the invite QR code, read by `InvitePayload` in `shared/transport`. It is a URI:
+`tabletalk:join?v=1&t=<transport>&<field>=<value>&...`.
+
+| `t` | Transport | Fields |
+|---|---|---|
+| `hotspot` | Android LocalOnlyHotspot | `ssid`, `pw`, `ip` (not empty), `port` (1-65535) |
+| `aware` | Wi-Fi Aware | `svc`, the service name |
+| `p2p` | Apple peer-to-peer Wi-Fi | `svc`, the service name |
+
+Values are UTF-8, percent-encoded: every byte except `A-Z a-z 0-9 - . _ ~` is written as `%XX`.
+A reader rejects text with another scheme, a `v` other than 1, an unknown `t`, a missing field,
+a bad port or a bad escape, and ignores fields it doesn't know. Example:
+`tabletalk:join?v=1&t=aware&svc=table-talk`.
+
 ## Changing the format
 
 A change to the layout bumps the version byte and adds new fixtures. Keep the old fixtures for as
