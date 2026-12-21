@@ -5,21 +5,15 @@ class FakeAudioPlayout(
 ) : AudioPlayout {
     private val ring = ArrayDeque<ShortArray>()
     private val _written = mutableListOf<ShortArray>()
-    var started = false
-        private set
 
     /** Every frame accepted so far, in order. */
     val written: List<ShortArray> get() = _written
 
     override val bufferedSamples: Int get() = ring.size * AudioFormat.SAMPLES_PER_FRAME
 
-    override fun start() {
-        started = true
-    }
+    override fun start() = Unit
 
-    override fun stop() {
-        started = false
-    }
+    override fun stop() = Unit
 
     override fun write(frame: ShortArray): Boolean {
         if (ring.size >= capacityFrames) return false

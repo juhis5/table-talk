@@ -48,15 +48,37 @@ class FakeTransportTest {
         }
 
     @Test
-    fun connectFailsForAnInviteTheHostDidNotIssue() =
+    fun connectFailsWithAReasonUnlessTheInviteMatchesTheIssuedOne() =
         runTest {
-            host.open()
+            val hotspot = Invite.Hotspot("table", "secret", "192.168.49.1", 4000)
+            val cases =
+                listOf(
+                    hotspot to null,
+                    hotspot.copy(ssid = "other") to "no network other",
+                    hotspot.copy(password = "guess") to "wrong password",
+                    hotspot.copy(hostAddress = "192.168.49.2") to "no host at 192.168.49.2:4000",
+                    hotspot.copy(port = 4001) to "no host at 192.168.49.1:4001",
+                    Invite.WifiAware("table") to "host is on another transport",
+                )
+            val hotspotHost = network.host(hotspot)
+            hotspotHost.open()
 
-            val result = network.guest().connect(Invite.WifiAware("other"))
+            for ((invite, reason) in cases) {
+                val result = network.guest().connect(invite)
 
-            assertIs<ConnectResult.Failed>(result)
-            assertIs<ConnectResult.Failed>(network.guest().connect(Invite.Hotspot("ssid", "pw", "192.168.1.1", 4000)))
-            assertTrue(host.guests.value.isEmpty())
+                assertEquals(reason, (result as? ConnectResult.Failed)?.reason, "for $invite")
+            }
+            assertEquals(1, hotspotHost.guests.value.size)
+        }
+
+    @Test
+    fun connectToWifiAwareNeedsTheIssuedServiceAndAnOpenHost() =
+        runTest {
+            assertEquals(ConnectResult.Failed("no open host"), network.guest().connect(Invite.WifiAware("fake-table")))
+            val invite = host.open()
+
+            assertEquals(ConnectResult.Failed("no service other"), network.guest().connect(Invite.WifiAware("other")))
+            assertEquals(ConnectResult.Connected, network.guest().connect(invite))
         }
 
     @Test
@@ -70,5 +92,22 @@ class FakeTransportTest {
             a.close()
 
             assertTrue(host.guests.value.isEmpty())
+        }
+
+    @Test
+    fun closingTheHostDropsEveryGuestAndStopsTraffic() =
+        runTest {
+            val invite = host.open()
+            val a = network.guest()
+            a.connect(invite)
+            val linkA = host.guests.value.single()
+
+            host.close()
+            host.send(linkA, byteArrayOf(1))
+            a.send(byteArrayOf(2))
+
+            assertTrue(host.guests.value.isEmpty())
+            assertFalse(a.hasPending)
+            assertIs<ConnectResult.Failed>(network.guest().connect(invite))
         }
 }

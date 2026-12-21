@@ -7,30 +7,44 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 
-/** An in-memory link joining one fake host to any number of fake guests. */
+/**
+ * An in-memory link joining one fake host to any number of fake guests. A guest reaches the host
+ * only with an invite that matches the one the host issued, field by field, the way a real guest
+ * must name the right network, password and address.
+ */
 class FakeTransportNetwork {
-    internal var invite: Invite? = null
     internal var host: FakeHostTransport? = null
+        private set
     private var nextLink = 1
 
-    fun host(): FakeHostTransport = FakeHostTransport(this).also { host = it }
+    /** A host whose [HostTransport.open] issues [invite]. */
+    fun host(invite: Invite = DEFAULT_INVITE): FakeHostTransport = FakeHostTransport(this, invite).also { host = it }
 
     fun guest(): FakeGuestTransport = FakeGuestTransport(this)
 
     internal fun newLink() = GuestLink(nextLink++)
+
+    private companion object {
+        val DEFAULT_INVITE = Invite.WifiAware("fake-table")
+    }
 }
 
 class FakeHostTransport internal constructor(
     private val network: FakeTransportNetwork,
+    private val invite: Invite,
 ) : HostTransport {
     private val _guests = MutableStateFlow<Set<GuestLink>>(emptySet())
     private val inbox = Channel<Datagram>(Channel.UNLIMITED)
-    internal val toGuest = mutableMapOf<GuestLink, Channel<ByteArray>>()
+    private val toGuest = mutableMapOf<GuestLink, Channel<ByteArray>>()
+
+    /** The invite guests can use, once [open] has run. */
+    internal var issued: Invite? = null
+        private set
 
     override val guests: StateFlow<Set<GuestLink>> = _guests
     override val received: Flow<Datagram> = inbox.receiveAsFlow()
 
-    override suspend fun open(): Invite = Invite.WifiAware("fake-table").also { network.invite = it }
+    override suspend fun open(): Invite = invite.also { issued = it }
 
     override fun send(
         to: GuestLink,
@@ -40,6 +54,7 @@ class FakeHostTransport internal constructor(
     }
 
     override fun close() {
+        issued = null
         _guests.value = emptySet()
         toGuest.clear()
     }
@@ -61,7 +76,7 @@ class FakeHostTransport internal constructor(
         from: GuestLink,
         bytes: ByteArray,
     ) {
-        inbox.trySend(Datagram(from, bytes))
+        if (from in toGuest) inbox.trySend(Datagram(from, bytes))
     }
 }
 
@@ -78,9 +93,10 @@ class FakeGuestTransport internal constructor(
     override val received: Flow<ByteArray> get() = inbox.receiveAsFlow()
 
     override suspend fun connect(invite: Invite): ConnectResult {
-        val host = network.host
-        if (host == null || invite != network.invite) return ConnectResult.Failed("unknown invite")
-        val (assigned, channel) = host.attach()
+        val issued = network.host?.issued
+        val failure = if (issued == null) "no open host" else mismatch(issued, invite)
+        if (failure != null) return ConnectResult.Failed(failure)
+        val (assigned, channel) = checkNotNull(network.host).attach()
         link = assigned
         inbox = channel
         return ConnectResult.Connected
@@ -96,3 +112,44 @@ class FakeGuestTransport internal constructor(
         link = null
     }
 }
+
+/** Why [invite] doesn't reach the host that issued [issued], or null when it does. */
+private fun mismatch(
+    issued: Invite,
+    invite: Invite,
+): String? =
+    when {
+        issued is Invite.Hotspot && invite is Invite.Hotspot -> {
+            hotspotMismatch(issued, invite)
+        }
+
+        issued is Invite.WifiAware && invite is Invite.WifiAware -> {
+            if (invite.serviceName == issued.serviceName) null else "no service ${invite.serviceName}"
+        }
+
+        else -> {
+            "host is on another transport"
+        }
+    }
+
+private fun hotspotMismatch(
+    issued: Invite.Hotspot,
+    invite: Invite.Hotspot,
+): String? =
+    when {
+        invite.ssid != issued.ssid -> {
+            "no network ${invite.ssid}"
+        }
+
+        invite.password != issued.password -> {
+            "wrong password"
+        }
+
+        invite.hostAddress != issued.hostAddress || invite.port != issued.port -> {
+            "no host at ${invite.hostAddress}:${invite.port}"
+        }
+
+        else -> {
+            null
+        }
+    }
