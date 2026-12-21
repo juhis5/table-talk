@@ -122,4 +122,22 @@ class FakeTransportTest {
             assertTrue(host.received.toList().isEmpty())
             assertIs<ConnectResult.Failed>(network.guest().connect(invite))
         }
+
+    @Test
+    fun closingAGuestThatNeverConnectedCompletesItsReceived() =
+        runTest {
+            val guest = network.guest()
+
+            guest.close()
+
+            assertEquals(emptyList(), guest.received.toList())
+        }
+
+    @Test
+    fun hotspotToStringRedactsThePassword() {
+        val text = Invite.Hotspot("table", "s3cret-pw", "192.168.49.1", 4000).toString()
+
+        assertFalse("s3cret-pw" in text)
+        assertTrue("table" in text && "192.168.49.1" in text && "4000" in text)
+    }
 }

@@ -112,6 +112,7 @@ class FakeGuestTransport internal constructor(
     override fun close() {
         link?.let { network.host?.detach(it) }
         link = null
+        inbox.close()
     }
 }
 

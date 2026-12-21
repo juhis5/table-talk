@@ -37,4 +37,13 @@ class FakeAudioOutputTest {
         assertEquals(AudioFormat.SAMPLES_PER_FRAME, output.bufferedSamples)
         assertTrue(output.write(block(3)))
     }
+
+    @Test
+    fun stopEmptiesTheRing() {
+        output.write(block(1))
+
+        output.stop()
+
+        assertEquals(0, output.bufferedSamples)
+    }
 }
