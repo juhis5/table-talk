@@ -195,7 +195,7 @@ class JitterBuffer(
         val position =
             when (val current = state) {
                 is State.Playing -> current.next
-                is State.Filling -> if (held.isEmpty()) lastSequence else earliestHeld()
+                is State.Filling -> if (held.isEmpty()) current.played ?: lastSequence else earliestHeld()
             }
         return abs(sequenceDistance(position, sequence)) * config.frameDurationMs > config.maxDepthMs
     }

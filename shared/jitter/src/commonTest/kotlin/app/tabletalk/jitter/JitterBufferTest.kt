@@ -53,6 +53,16 @@ class JitterBufferTest {
     }
 
     @Test
+    fun acceptsTheFirstUnplayedSlotAfterARefillWhenMaxIsCloseToTarget() {
+        val buffer = buffer(targetDepthMs = 20, maxDepthMs = 20)
+        buffer.fill(0, 1)
+        buffer.drain(5)
+
+        assertEquals(AddResult.Late, buffer.add(packet(3)))
+        assertEquals(AddResult.Accepted, buffer.add(packet(4)))
+    }
+
+    @Test
     fun dropsADuplicate() {
         val buffer = buffer()
 
