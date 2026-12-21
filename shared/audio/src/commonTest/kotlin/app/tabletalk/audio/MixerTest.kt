@@ -61,5 +61,6 @@ class MixerTest {
 
         assertFailsWith<IllegalArgumentException> { mixer.mix(mapOf(1 to voice(1)), short) }
         assertFailsWith<IllegalArgumentException> { mixer.mix(mapOf(1 to short), out) }
+        assertFailsWith<IllegalArgumentException> { mixer.mix(mapOf(ownId to short), out) }
     }
 }

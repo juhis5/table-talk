@@ -28,8 +28,8 @@ class Mixer(
         require(out.size == AudioFormat.SAMPLES_PER_FRAME) { "out holds ${out.size} samples" }
         sums.fill(0)
         for ((senderId, voice) in voices) {
-            if (senderId == ownSenderId) continue
             require(voice.size == AudioFormat.SAMPLES_PER_FRAME) { "voice $senderId holds ${voice.size} samples" }
+            if (senderId == ownSenderId) continue
             for (i in sums.indices) sums[i] += voice[i]
         }
         for (i in sums.indices) {
