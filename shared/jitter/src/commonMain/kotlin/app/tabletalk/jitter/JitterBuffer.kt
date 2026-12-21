@@ -19,9 +19,11 @@ data class JitterConfig(
     val frameDurationMs: Int,
 ) {
     init {
-        require(targetDepthMs >= 0) { "Target depth $targetDepthMs ms is negative" }
-        require(maxDepthMs >= targetDepthMs) { "Max depth $maxDepthMs ms is below target depth $targetDepthMs ms" }
         require(frameDurationMs > 0) { "Frame duration $frameDurationMs ms is not positive" }
+        require(targetDepthMs >= frameDurationMs) {
+            "Target depth $targetDepthMs ms is below the frame duration $frameDurationMs ms"
+        }
+        require(maxDepthMs >= targetDepthMs) { "Max depth $maxDepthMs ms is below target depth $targetDepthMs ms" }
     }
 
     /** The timestamp step between two consecutive frames. */
@@ -72,8 +74,13 @@ class JitterBuffer(
     private val config: JitterConfig,
 ) {
     private sealed interface State {
-        /** Collecting frames until the span covers the target depth. */
-        data object Filling : State
+        /**
+         * Collecting frames until the span covers the target depth. [played] is the first slot that
+         * has not played, so earlier slots stay late; null after a restart, when no slot has.
+         */
+        data class Filling(
+            val played: Int?,
+        ) : State
 
         /** Handing out slots; [emptyMisses] counts the slots in a row that found the buffer empty. */
         data class Playing(
@@ -83,7 +90,7 @@ class JitterBuffer(
     }
 
     private val held = HashMap<Int, ByteArray>()
-    private var state: State = State.Filling
+    private var state: State = State.Filling(played = null)
     private var lastSequence = 0
     private var lastTimestamp = 0L
     private var seenAny = false
@@ -99,16 +106,20 @@ class JitterBuffer(
     fun add(packet: Packet): AddResult {
         val sequence = packet.header.sequenceNumber
         val timestamp = packet.header.timestampSamples
-        val playing = state as? State.Playing
+        val firstOpen =
+            when (val current = state) {
+                is State.Playing -> current.next
+                is State.Filling -> current.played
+            }
         return when {
             isRestart(sequence, timestamp) -> {
                 held.clear()
-                state = State.Filling
+                state = State.Filling(played = null)
                 hold(sequence, packet)
                 AddResult.Restarted
             }
 
-            playing != null && sequenceDistance(playing.next, sequence) < 0 -> {
+            firstOpen != null && sequenceDistance(firstOpen, sequence) < 0 -> {
                 AddResult.Late
             }
 
@@ -119,7 +130,7 @@ class JitterBuffer(
             else -> {
                 hold(sequence, packet)
                 dropEarliestPastMaxDepth()
-                AddResult.Accepted
+                if (held.containsKey(sequence)) AddResult.Accepted else AddResult.Late
             }
         }
     }
@@ -127,7 +138,7 @@ class JitterBuffer(
     /** Takes the next slot's result; call once per frame duration. */
     fun poll(): PlayoutResult =
         when (val current = state) {
-            State.Filling -> pollFilling()
+            is State.Filling -> pollFilling()
             is State.Playing -> pollPlaying(current)
         }
 
@@ -151,7 +162,7 @@ class JitterBuffer(
             }
 
             current.emptyMisses * config.frameDurationMs >= config.targetDepthMs -> {
-                state = State.Filling
+                state = State.Filling(played = current.next)
                 PlayoutResult.Waiting
             }
 
@@ -184,7 +195,7 @@ class JitterBuffer(
         val position =
             when (val current = state) {
                 is State.Playing -> current.next
-                State.Filling -> if (held.isEmpty()) lastSequence else earliestHeld()
+                is State.Filling -> if (held.isEmpty()) lastSequence else earliestHeld()
             }
         return abs(sequenceDistance(position, sequence)) * config.frameDurationMs > config.maxDepthMs
     }

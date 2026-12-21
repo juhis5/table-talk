@@ -5,7 +5,6 @@ import app.tabletalk.protocol.PacketHeader
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 class JitterBufferTest {
@@ -104,7 +103,37 @@ class JitterBufferTest {
 
         assertEquals(AddResult.Late, buffer.add(packet(2)))
         assertEquals(AddResult.Late, buffer.add(packet(1)))
-        assertIs<PlayoutResult.Frame>(buffer.poll())
+        assertPlayout(listOf(frame(3)), buffer.drain(1))
+    }
+
+    @Test
+    fun dropsAFrameForASlotThatPlayedBeforeAnUnderrun() {
+        val buffer = buffer(targetDepthMs = 20)
+        buffer.fill(1, 2)
+        buffer.drain(5)
+
+        assertEquals(AddResult.Late, buffer.add(packet(2)))
+        assertEquals(AddResult.Late, buffer.add(packet(4)))
+        assertEquals(AddResult.Accepted, buffer.add(packet(5)))
+    }
+
+    @Test
+    fun acceptsAnyFrameAfterARestartReset() {
+        val buffer = buffer(targetDepthMs = 20, maxDepthMs = 100)
+        buffer.fill(1, 2)
+        buffer.drain(5)
+
+        assertEquals(AddResult.Restarted, buffer.add(packet(40)))
+        assertEquals(AddResult.Accepted, buffer.add(packet(39)))
+    }
+
+    @Test
+    fun dropsAFrameThatFallsBehindTheMaxDepthWindow() {
+        val buffer = buffer(targetDepthMs = 20, maxDepthMs = 50)
+        buffer.fill(10, 11, 12, 13, 14)
+
+        assertEquals(AddResult.Late, buffer.add(packet(8)))
+        assertEquals(50, buffer.depthMs)
     }
 
     @Test
@@ -242,9 +271,12 @@ class JitterBufferTest {
 
     @Test
     fun rejectsAConfigThatCannotWork() {
-        JitterConfig(targetDepthMs = 0, maxDepthMs = 0, frameDurationMs = 1)
+        JitterConfig(targetDepthMs = 10, maxDepthMs = 10, frameDurationMs = 10)
         assertFailsWith<IllegalArgumentException> { JitterConfig(-1, 10, 10) }
+        assertFailsWith<IllegalArgumentException> { JitterConfig(0, 10, 10) }
+        assertFailsWith<IllegalArgumentException> { JitterConfig(9, 10, 10) }
         assertFailsWith<IllegalArgumentException> { JitterConfig(20, 10, 10) }
+        assertFailsWith<IllegalArgumentException> { JitterConfig(10, 9, 10) }
         assertFailsWith<IllegalArgumentException> { JitterConfig(0, 10, 0) }
     }
 }
