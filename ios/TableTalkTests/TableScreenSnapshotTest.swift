@@ -23,6 +23,29 @@ struct TableScreenSnapshotTest {
         let screen = TableScreen(
             state: state,
             settingsLabel: "Settings",
+            joinProblem: nil,
+            onJoin: {},
+            onLeave: {},
+            onOpenSettings: {}
+        ).tableTalkTheme()
+
+        assertSnapshot(of: screen, as: .image(layout: .device(config: .iPhone13)))
+    }
+
+    @Test
+    func tableSayingWhyTheLastVisitEnded() {
+        let state = TableUiState(
+            title: "Table",
+            participantNames: [],
+            isJoined: false,
+            actionLabel: "Join",
+            endReason: "Couldn't reach the host",
+            invite: nil
+        )
+        let screen = TableScreen(
+            state: state,
+            settingsLabel: "Settings",
+            joinProblem: nil,
             onJoin: {},
             onLeave: {},
             onOpenSettings: {}

@@ -7,13 +7,19 @@ import Shared
 final class TableStateObserver {
     let viewModel: TableViewModel
     private(set) var state: TableUiState
+    /// What the debug overlay shows.
+    private(set) var linkStats: LinkStatsUiState
 
     init(viewModel: TableViewModel) {
         self.viewModel = viewModel
         state = viewModel.currentUiState
+        linkStats = viewModel.currentLinkStats
         // Runs until the view model is cleared, which for the app's one table is when the app ends.
         _ = viewModel.watchUiState { [weak self] state in
             self?.state = state
+        }
+        _ = viewModel.watchLinkStats { [weak self] stats in
+            self?.linkStats = stats
         }
     }
 }

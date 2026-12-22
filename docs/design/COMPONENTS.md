@@ -10,17 +10,20 @@ Shows who is at the table and lets this device open it and leave: Android hosts,
 `TableScreen` on both: Compose in `android/app`, SwiftUI in `ios/TableTalk`.
 
 - **Data:** `TableUiState` from the shared `TableViewModel`: `title`, `participantNames`,
-  `isJoined`, `actionLabel`, `endReason`, `invite`; and `settingsButtonLabel` from the shared
-  `CrashReportsViewModel`. State, strings and actions all come from the view models; a screen
-  defines no UI strings of its own.
+  `isJoined`, `actionLabel`, `endReason`, `invite`; on iOS `problem` from the shared
+  `ScanViewModel`; and `settingsButtonLabel` from the shared `CrashReportsViewModel`. State, strings
+  and actions all come from the view models; a screen defines no UI strings of its own.
 - **Layout:** title on top in the primary colour, then `endReason` when set, the invite QR while
   `invite` is set, one line per participant in join order, the join button and below it the
   settings button. The QR, the roster and the debug overlay scroll together and never push the
   buttons off screen. Content stays inside the safe drawing area, while the background runs edge to
   edge. Everything is separated by `space.md` and padded by `space.md` from the edges.
+- **Notice line (iOS):** instead of `endReason` below the title, one line above the join button in
+  `type.body`: `problem` when joining couldn't start, else `endReason` from the last visit.
 - **Join button:** its text is `actionLabel` ("Host a table" or "Join" when `isJoined` is false,
-  "Leave" when it is true) and it calls the view model's `join()` or `leave()` to match. Corner
-  radius `radius.md`, primary colour, text in `type.body`.
+  "Leave" when it is true). Leave calls the view model's `leave()`. Join calls `join()` on Android;
+  on iOS it starts joining by QR code (see the scan screen). Corner radius `radius.md`, primary
+  colour, text in `type.body`.
 - **Settings button:** a text button labelled `settingsButtonLabel` from `CrashReportsUiState`; it
   opens the settings screen.
 - **Hosting permissions (Android):** tapping "Host a table" first asks for the missing ones:
@@ -28,8 +31,9 @@ Shows who is at the table and lets this device open it and leave: Android hosts,
   table starts whatever the answer, and a refusal it can't run without ends it with `endReason`.
 - **Background:** `color.surface`.
 - **Snapshot:** joined, the host's start screen, a refused start, opening and hosting with the QR, in
-  `android/app/src/test/snapshots/`; joined in `ios/TableTalkTests/__Snapshots__/`.
-- **Platforms:** iOS doesn't show `endReason`, the invite QR or the debug overlay yet.
+  `android/app/src/test/snapshots/`; joined and not joined with a notice line in
+  `ios/TableTalkTests/__Snapshots__/`.
+- **Platforms:** iOS doesn't show the invite QR yet.
 
 ## Invite QR
 
@@ -39,14 +43,34 @@ Shows who is at the table and lets this device open it and leave: Android hosts,
 - **Layout:** black modules on a white square with a 4-module quiet zone, whatever the theme. As
   large as the screen's width allows, and smaller where the height would cut it off.
 
+## Scan screen
+
+Reads the QR code on the host's phone to join its table. `ScanScreen` with the camera view
+`QRScannerView`, a sheet on iOS. Android has none yet.
+
+- **Data:** `ScanUiState` from the shared `ScanViewModel`: `isScannerOpen`, `title`, `hint`,
+  `cancelLabel`, `problem`.
+- **Layout:** title in the primary colour, the hint, the camera picture filling the free height
+  with corner radius `radius.md`, the problem line if there is one, then a text button labelled
+  `cancelLabel`. Padding and spacing are `space.md`; background `color.surface`.
+- **Behaviour:** Join asks for the microphone, then the camera, and opens the sheet when both are
+  allowed. Each scanned text goes to `scanned()`. An invite this app can use closes the sheet and
+  joins; any other code shows `problem` and keeps scanning. Cancel or swiping the sheet away
+  closes it. The camera runs only while the sheet is open.
+- **Snapshot:** the screen with a problem line and a plain placeholder for the camera, in
+  `ios/TableTalkTests/__Snapshots__/`.
+
 ## Debug overlay
 
-How each voice is arriving, below the roster while at a table, in debug builds only.
-`DebugOverlay` on Android.
+How each voice is arriving, in debug builds only: below the roster while at a table on Android
+(`DebugOverlay`), under the table screen on iOS (`LinkStatsOverlay`).
 
 - **Data:** `LinkStatsUiState` from `TableViewModel.linkStats`: `connectionLabel`, then
   `name: summary` for each sender. Text in `type.body`.
-- **Snapshot:** hosting with the overlay, in `android/app/src/test/snapshots/`.
+- **Layout (iOS):** the connection label in the primary colour. `space.md` padding and spacing on
+  `color.surface`, corner radius `radius.md`. It never takes touches.
+- **Snapshot:** hosting with the overlay, in `android/app/src/test/snapshots/`; the overlay with two
+  senders, in `ios/TableTalkTests/__Snapshots__/`.
 
 ## Crash report question
 
