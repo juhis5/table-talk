@@ -192,6 +192,13 @@ class TableViewModelSessionTest {
     }
 
     @Test
+    fun writesEachSendersNumbersAsOneLine() {
+        val sender = SenderLinkUiState("Ana", lossPercent = 2, jitterBufferMs = 40, latencyMs = 85)
+
+        assertEquals("Loss 2% · Buffer 40 ms · Latency about 85 ms", sender.summary)
+    }
+
+    @Test
     fun leavesTheSession() {
         val viewModel = viewModel()
         viewModel.join()
