@@ -15,6 +15,8 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 import java.net.DatagramPacket
 import java.net.DatagramSocket
+import java.net.InetAddress
+import java.net.InetSocketAddress
 import java.net.SocketAddress
 import java.net.SocketTimeoutException
 
@@ -58,9 +60,9 @@ internal class UdpHost(
     /** The newest datagrams from the guests; completes once closed. */
     val received: Flow<Datagram> = incoming.receiveAsFlow()
 
-    /** Binds an ephemeral port on every interface, starts receiving and returns the port. */
-    fun open(): Int {
-        socket.bind(null)
+    /** Binds a free port on [address] only, starts receiving and returns the port. */
+    fun open(address: InetAddress): Int {
+        socket.bind(InetSocketAddress(address, 0))
         socket.soTimeout = sweepMs
         CoroutineScope(Dispatchers.IO).launch { receiveUntilClosed() }
         return socket.localPort

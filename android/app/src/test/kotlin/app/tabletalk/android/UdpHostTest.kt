@@ -24,7 +24,7 @@ class UdpHostTest {
     @Volatile
     private var nowMs = 0L
     private val host = UdpHost(clockMs = { nowMs }, sweepMs = 10)
-    private val hostPort = host.open()
+    private val hostPort = host.open(InetAddress.getLoopbackAddress())
     private val sockets = mutableListOf<DatagramSocket>()
 
     @AfterTest

@@ -29,6 +29,7 @@ internal class HotspotTransport(
     private val udp: UdpHost,
     private val pollMs: Long = ADDRESS_POLL_MS,
     private val polls: Int = ADDRESS_POLLS,
+    private val listenOn: (InetAddress) -> Int = udp::open,
 ) : HostTransport {
     constructor(context: Context) : this(
         LocalOnlyHotspot(context),
@@ -65,7 +66,9 @@ internal class HotspotTransport(
             hotspot.start(listener)
             val running = started.await()
             val address = awaitAddress(before)
-            val invite = Invite.Hotspot(running.ssid, running.password, address, udp.open())
+            // Only the hotspot's address, so nobody on another network this phone is on can take a seat.
+            val port = listenOn(address)
+            val invite = Invite.Hotspot(running.ssid, running.password, address.hostAddress.orEmpty(), port)
             isOpen = true
             return invite
         } finally {
@@ -97,7 +100,7 @@ internal class HotspotTransport(
         started.complete(running)
     }
 
-    private suspend fun awaitAddress(before: Set<InetAddress>): String {
+    private suspend fun awaitAddress(before: Set<InetAddress>): InetAddress {
         repeat(polls) {
             chooseHotspotAddress(before, localAddresses())?.let { return it }
             delay(pollMs)

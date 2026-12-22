@@ -49,6 +49,7 @@ private class FakeHotspot(
 
 class HotspotTransportTest {
     private val transports = mutableListOf<HotspotTransport>()
+    private var listenedOn: String? = null
 
     @AfterTest
     fun closeTransports() = transports.forEach { it.close() }
@@ -62,6 +63,7 @@ class HotspotTransportTest {
             val invite = transport.open() as Invite.Hotspot
 
             assertEquals(Invite.Hotspot("AndroidShare_1234", "correct horse", "192.168.43.1", invite.port), invite)
+            assertEquals(invite.hostAddress, listenedOn)
             DatagramSocket().use { guest ->
                 val to = InetSocketAddress(InetAddress.getLoopbackAddress(), invite.port)
                 guest.send(DatagramPacket(byteArrayOf(7), 1, to))
@@ -141,7 +143,12 @@ class HotspotTransportTest {
             // The address is there from the third look: the one before starting and one early poll miss it.
             if (appears && ++looks > 2) setOf(InetAddress.getByName("192.168.43.1")) else emptySet()
         }
-        return HotspotTransport(hotspot, addresses, UdpHost({ 0L }, sweepMs = 10), pollMs = 1, polls = 3)
-            .also { transports += it }
+        val udp = UdpHost({ 0L }, sweepMs = 10)
+        // The hotspot's address doesn't exist on the test machine, so the socket listens on loopback.
+        val listenOn = { address: InetAddress ->
+            listenedOn = address.hostAddress
+            udp.open(InetAddress.getLoopbackAddress())
+        }
+        return HotspotTransport(hotspot, addresses, udp, pollMs = 1, polls = 3, listenOn).also { transports += it }
     }
 }

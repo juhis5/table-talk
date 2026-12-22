@@ -11,12 +11,14 @@ class HotspotAddressTest {
         val before = addresses("10.0.0.5")
         val now = addresses("10.0.0.5", "fe80::1", "fd00::2", "8.8.8.8", "192.168.43.1")
 
-        assertEquals("192.168.43.1", chooseHotspotAddress(before, now))
+        assertEquals("192.168.43.1", chooseHotspotAddress(before, now)?.hostAddress)
     }
 
     @Test
     fun prefersTheRangeAndroidHotspotsUseWhenTwoAddressesAppear() {
-        assertEquals("192.168.43.1", chooseHotspotAddress(emptySet(), addresses("10.1.2.3", "192.168.43.1")))
+        val now = addresses("10.1.2.3", "192.168.43.1")
+
+        assertEquals("192.168.43.1", chooseHotspotAddress(emptySet(), now)?.hostAddress)
     }
 
     @Test
