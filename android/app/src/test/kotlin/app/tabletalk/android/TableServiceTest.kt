@@ -25,6 +25,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowPowerManager
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -60,6 +61,10 @@ class TableServiceTest {
     private val session = FakeSession()
     private var releases = 0
     private val hosted = hosted { TableService.start(application, it) }
+
+    // The service remembers the open table across tests.
+    @AfterTest
+    fun leaveTable() = hosted.leave()
 
     @Test
     fun startingEntersTheForegroundAndThenStartsTheSession() {
@@ -115,15 +120,27 @@ class TableServiceTest {
         hosted.start()
         val service = deliverStart()
         val second = hosted { TableService.start(application, it) }
-        second.start()
 
-        service.onStartCommand(nextStart(), 0, 2)
+        second.start()
         idle()
 
         assertEquals(SessionState.Ended(ALREADY_OPEN), second.state.value)
         assertEquals(SessionState.Connecting, hosted.state.value)
         assertEquals(1, session.starts)
         assertFalse(shadowOf(service).isStoppedBySelf)
+    }
+
+    @Test
+    fun aSecondTableIsRefusedWhileTheFirstWaitsForTheService() {
+        val second = hosted { TableService.start(application, it) }
+        hosted.start()
+
+        second.start()
+        deliverStart()
+
+        assertEquals(SessionState.Ended(ALREADY_OPEN), second.state.value)
+        assertEquals(SessionState.Connecting, hosted.state.value)
+        assertEquals(1, releases)
     }
 
     @Test

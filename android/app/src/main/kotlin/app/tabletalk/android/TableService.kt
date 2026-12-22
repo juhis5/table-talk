@@ -59,11 +59,6 @@ internal class TableService : Service() {
     // this does that even for a table that has already ended.
     private fun host(next: HostedSession?) {
         val refusal = foregroundRefusal(::enterForeground)
-        // Refused, not swapped in: Android gives an app one hotspot, and the open table holds it.
-        if (openTable != null && next !== openTable) {
-            next?.refuse(ALREADY_OPEN)
-            return
-        }
         if (refusal != null) next?.refuse(refusal)
         if (refusal != null || next == null) return finish()
         if (next !== table) watch(next)
@@ -103,13 +98,16 @@ internal class TableService : Service() {
     }
 
     companion object {
-        // The table the next start is for. Only the main thread touches it.
+        // The table that is open or about to be. Only the main thread touches it.
         private var requested: HostedSession? = null
 
         fun start(
             context: Context,
             table: HostedSession,
         ) {
+            val current = requested?.takeUnless { it.state.value is SessionState.Ended }
+            // Refused, not swapped in: Android gives an app one hotspot, and the first table holds it.
+            if (current != null && current !== table) return table.refuse(ALREADY_OPEN)
             requested = table
             context.startForegroundService(Intent(context, TableService::class.java))
         }
