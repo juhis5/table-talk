@@ -11,8 +11,9 @@ import kotlin.math.roundToInt
  *
  * A packet belongs to the stream being counted when its timestamp is within [config]'s max depth of
  * what its sequence number predicts from the highest packet. Then a late one counts as received and
- * a gap ahead, however long, as lost. Any other packet means the sender started over, and so does
- * the count.
+ * a gap ahead as lost. Any other packet means the sender started over, and so does the count. A gap
+ * of half the sequence range or more (about 5 minutes at 10 ms frames) can't be told from a restart,
+ * so it starts the count over instead of counting the outage.
  *
  * Duplicates count as received, as in the RFC. Not thread-safe.
  */
