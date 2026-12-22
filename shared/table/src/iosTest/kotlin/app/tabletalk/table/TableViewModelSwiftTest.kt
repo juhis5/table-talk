@@ -46,4 +46,23 @@ class TableViewModelSwiftTest {
 
         assertEquals(listOf(false, true), seen)
     }
+
+    @Test
+    fun currentLinkStatsFollowsJoining() {
+        viewModel.join()
+
+        assertEquals("Connected", viewModel.currentLinkStats.connectionLabel)
+    }
+
+    @Test
+    fun watchLinkStatsDeliversEachStateUntilCancelled() {
+        val seen = mutableListOf<String>()
+        val job = viewModel.watchLinkStats { seen += it.connectionLabel }
+
+        viewModel.join()
+        job.cancel()
+        viewModel.leave()
+
+        assertEquals(listOf("Not connected", "Connected"), seen)
+    }
 }
