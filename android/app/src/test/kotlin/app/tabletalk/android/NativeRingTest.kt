@@ -87,16 +87,21 @@ class NativeRingTest {
                 thread {
                     repeat(blocks) { block ->
                         val pcm = ShortArray(3) { block.toShort() }
-                        while (!ring.write(pcm)) Thread.onSpinWait()
+                        while (!ring.write(pcm) && !Thread.currentThread().isInterrupted) Thread.onSpinWait()
                     }
                 }
             val pcm = ShortArray(3)
 
-            repeat(blocks) { block ->
-                while (!ring.read(pcm)) Thread.onSpinWait()
-                assertContentEquals(ShortArray(3) { block.toShort() }, pcm)
+            try {
+                repeat(blocks) { block ->
+                    while (!ring.read(pcm)) Thread.onSpinWait()
+                    assertContentEquals(ShortArray(3) { block.toShort() }, pcm)
+                }
+            } finally {
+                // Ends the producer after a failed assertion too, before the ring is freed under it.
+                producer.interrupt()
+                producer.join()
             }
-            producer.join()
         }
 }
 
