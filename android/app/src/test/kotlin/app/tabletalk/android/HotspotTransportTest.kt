@@ -66,6 +66,7 @@ private class FakeAddresses(
 class HotspotTransportTest {
     private val transports = mutableListOf<HotspotTransport>()
     private var listenedOn: String? = null
+    private var whileListening = {}
 
     @AfterTest
     fun closeTransports() = transports.forEach { it.close() }
@@ -151,6 +152,17 @@ class HotspotTransportTest {
         }
 
     @Test
+    fun failsToOpenWhenTheHotspotStopsWhileTheSocketOpens() =
+        runBlocking {
+            val hotspot = FakeHotspot { succeed() }
+            whileListening = { hotspot.listener.onStopped() }
+
+            val failure = assertFailsWith<IOException> { transport(hotspot).open() }
+
+            assertEquals("The hotspot stopped", failure.message)
+        }
+
+    @Test
     fun hostsOnAnAddressThePhoneHadBeforeTheHotspotStarted() =
         runBlocking {
             val addresses = FakeAddresses(appearsAt = 1)
@@ -181,7 +193,7 @@ class HotspotTransportTest {
         // The hotspot's address doesn't exist on the test machine, so the socket listens on loopback.
         val listenOn = { address: InetAddress ->
             listenedOn = address.hostAddress
-            udp.open(InetAddress.getLoopbackAddress())
+            udp.open(InetAddress.getLoopbackAddress()).also { whileListening() }
         }
         return HotspotTransport(hotspot, { addresses }, udp, pollMs = 1, listenOn).also { transports += it }
     }

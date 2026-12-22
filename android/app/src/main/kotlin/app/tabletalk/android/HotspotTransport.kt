@@ -19,6 +19,8 @@ private const val ADDRESS_POLL_MS = 100L
 private const val POLLS_FOR_NEW_ADDRESS = 10
 private const val ADDRESS_POLLS = 50
 
+private const val STOPPED = "The hotspot stopped"
+
 /**
  * A table hosted over this phone's LocalOnlyHotspot, with UDP to the guests (ADR 0018).
  *
@@ -70,7 +72,9 @@ internal class HotspotTransport(
             // Only the hotspot's address, so nobody on another network this phone is on can take a seat.
             val port = listenOn(address)
             val invite = Invite.Hotspot(credentials.ssid, credentials.password, address.hostAddress.orEmpty(), port)
-            isOpen = true
+            // The hotspot can stop while the socket opens.
+            isOpen = synchronized(lock) { !isClosed }
+            if (!isOpen) throw IOException(STOPPED)
             return invite
         } finally {
             if (!isOpen) close()
@@ -88,7 +92,7 @@ internal class HotspotTransport(
             lease?.close()
             lease = null
         }
-        started.completeExceptionally(IOException("The hotspot stopped"))
+        started.completeExceptionally(IOException(STOPPED))
         udp.close()
     }
 

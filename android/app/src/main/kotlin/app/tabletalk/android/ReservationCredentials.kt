@@ -8,7 +8,8 @@ import androidx.annotation.RequiresApi
 internal fun credentials(reservation: LocalOnlyHotspotReservation): HotspotCredentials {
     val config = reservation.softApConfiguration
     // getBytes, because WifiSsid.toString() quotes a UTF-8 name and hex-encodes any other.
-    val ssid = config.wifiSsid?.bytes?.decodeToString()
+    // A name that isn't UTF-8 can't go in the invite, so it counts as missing.
+    val ssid = runCatching { config.wifiSsid?.bytes?.decodeToString(throwOnInvalidSequence = true) }.getOrNull()
     return HotspotCredentials(ssid.orEmpty(), config.passphrase.orEmpty())
 }
 

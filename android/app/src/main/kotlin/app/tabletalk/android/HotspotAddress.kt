@@ -52,6 +52,10 @@ internal class NonClientAddresses(
         // A request leaves VPNs out unless told otherwise.
         val everyNetwork = NetworkRequest.Builder().removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN).build()
         connectivity.registerNetworkCallback(everyNetwork, this)
+        // The callbacks come later, so read the network in use, usually the venue's Wi-Fi, right away.
+        connectivity.activeNetwork?.let { active ->
+            connectivity.getLinkProperties(active)?.let { onLinkPropertiesChanged(active, it) }
+        }
     }
 
     override fun onLinkPropertiesChanged(
