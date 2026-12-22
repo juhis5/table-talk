@@ -385,6 +385,18 @@ class SessionTest {
         }
 
     @Test
+    fun `a guest the host never welcomed isn't told it lost a connection`() =
+        tableTest {
+            host.start()
+            link.loses = { true }
+            val ben = seatedGuest()
+
+            link.close()
+
+            assertEquals("The host never answered", ben.session.ended()?.reason)
+        }
+
+    @Test
     fun `losing the transport ends the host's session with a reason`() =
         tableTest {
             host.start()

@@ -53,7 +53,8 @@ class GuestSession(
         }
         transport.send(hello)
         runLink(transport.received, ::onFrame, ::receive)
-        return "Lost the connection to the host"
+        // UDP connects without an answer, so a host that isn't there shows only here.
+        return if (ownId == null) "The host never answered" else "Lost the connection to the host"
     }
 
     private fun onFrame() {
