@@ -4,5 +4,11 @@
 <dict>
 	<key>SentryDSN</key>
 	<string>$(SENTRY_DSN)</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Table-talk uses the microphone so the others at your table can hear you.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 </dict>
 </plist>

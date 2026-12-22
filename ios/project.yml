@@ -42,6 +42,7 @@ targets:
         INFOPLIST_KEY_UIUserInterfaceStyle: Light
         # Xcode merges this file into the generated Info.plist; it holds keys with no INFOPLIST_KEY_.
         INFOPLIST_FILE: TableTalk/Info.plist
+        SWIFT_OBJC_BRIDGING_HEADER: TableTalk/Audio/TableTalk-Bridging-Header.h
         OTHER_LDFLAGS: [$(inherited), -framework, Shared]
     dependencies:
       - package: Sentry

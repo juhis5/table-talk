@@ -30,6 +30,9 @@ struct TableTalkApp: App {
                 .tableTalkTheme()
             }
             .tableTalkTheme()
+            #if DEBUG
+                .task { await AudioLoopback.runIfRequested() }
+            #endif
         }
     }
 

@@ -20,6 +20,7 @@ moduleGraphAssert {
             ":shared:session -> :shared:protocol",
             ":shared:session -> :shared:roster",
             ":shared:session -> :shared:transport",
+            ":shared:table -> :shared:audio",
             ":shared:table -> :shared:diagnostics",
             ":shared:table -> :shared:roster",
             ":shared:table -> :shared:session",
