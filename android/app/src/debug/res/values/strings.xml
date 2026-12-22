@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loopback_name">Table-talk loopback</string>
+    <string name="loopback_start">Start</string>
+    <string name="loopback_stop">Stop</string>
+    <string name="loopback_running">Running: speak into the earbud mic.</string>
+    <string name="loopback_stopped">Stopped.</string>
+    <string name="loopback_no_permission">The microphone permission is needed.</string>
+</resources>

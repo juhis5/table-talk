@@ -24,6 +24,8 @@ android {
     ndkVersion = "29.0.14206865"
 
     buildFeatures.buildConfig = true
+    // Oboe's native library and headers come from its AAR.
+    buildFeatures.prefab = true
 
     defaultConfig {
         applicationId = "app.tabletalk"
@@ -36,7 +38,8 @@ android {
                 .sourceDir.asFile
                 .get()
                 .path
-        externalNativeBuild.cmake.arguments += "-DOPUS_SOURCE_DIR=$opusSourcePath"
+        // Oboe's prefab package is built against the shared C++ runtime.
+        externalNativeBuild.cmake.arguments += listOf("-DOPUS_SOURCE_DIR=$opusSourcePath", "-DANDROID_STL=c++_shared")
     }
 
     externalNativeBuild.cmake {
@@ -145,6 +148,7 @@ roborazzi {
 dependencies {
     implementation(project(":shared:diagnostics"))
     implementation(project(":shared:table"))
+    implementation(libs.oboe)
     implementation(libs.sentry.android)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
