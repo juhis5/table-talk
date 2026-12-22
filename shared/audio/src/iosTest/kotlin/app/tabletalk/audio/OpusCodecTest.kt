@@ -5,6 +5,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.test.AfterTest
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -82,12 +83,17 @@ class OpusCodecTest {
         val malformed = byteArrayOf(3, 0)
         // Configuration 29 of RFC 6716 table 2: 5 ms of fullband CELT.
         val fiveMillis = byteArrayOf((29 shl 3).toByte(), 1, 2, 3)
-        val concealedLevel = rms(tone.settled()) / 2
-        for (bad in listOf(empty, malformed, fiveMillis)) {
-            frames.take(SETTLED_FRAMES).forEach(::play)
+        frames.take(SETTLED_FRAMES).forEach(::play)
 
-            assertTrue(rms(play(bad)) > concealedLevel, "played ${bad.size} bytes")
-            assertTrue(rms(conceal(nextFrame = bad)) > concealedLevel, "recovered from ${bad.size} bytes")
+        OpusDecoder().use { other ->
+            val lost = ShortArray(AudioFormat.SAMPLES_PER_FRAME)
+            frames.take(SETTLED_FRAMES).forEach { other.decode(it, lost) }
+            for (bad in listOf(empty, malformed, fiveMillis)) {
+                other.conceal(lost)
+                assertContentEquals(lost, play(bad), "played ${bad.size} bytes")
+                other.conceal(lost)
+                assertContentEquals(lost, conceal(nextFrame = bad), "recovered from ${bad.size} bytes")
+            }
         }
     }
 

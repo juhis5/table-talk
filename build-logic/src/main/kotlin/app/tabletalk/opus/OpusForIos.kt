@@ -41,6 +41,10 @@ abstract class BuildOpusForIos
         @get:Input
         abstract val minVersionFlag: Property<String>
 
+        /** Rebuilds, and keeps cached libraries apart, when Xcode changes. */
+        @get:Input
+        abstract val xcodeVersion: Property<String>
+
         /** Holds `include/opus` and `lib/libopus.a` afterwards. */
         @get:OutputDirectory
         abstract val installDir: DirectoryProperty
@@ -90,6 +94,7 @@ fun Project.registerBuildOpusForIos(
         sourceDir.set(source.flatMap { it.sourceDir })
         sdk.set(if (isDevice) "iphoneos" else "iphonesimulator")
         minVersionFlag.set("-m${if (isDevice) "iphoneos" else "ios-simulator"}-version-min=$MIN_IOS")
+        xcodeVersion.set(providers.exec { commandLine("xcodebuild", "-version") }.standardOutput.asText)
         installDir.set(layout.buildDirectory.dir("opus/${target.name}"))
     }
 }
