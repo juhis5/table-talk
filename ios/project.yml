@@ -42,6 +42,8 @@ targets:
         INFOPLIST_KEY_UIUserInterfaceStyle: Light
         # Xcode merges this file into the generated Info.plist; it holds keys with no INFOPLIST_KEY_.
         INFOPLIST_FILE: TableTalk/Info.plist
+        # Lets the app join a table's hotspot and check that it's on it.
+        CODE_SIGN_ENTITLEMENTS: TableTalk/TableTalk.entitlements
         SWIFT_OBJC_BRIDGING_HEADER: TableTalk/Audio/TableTalk-Bridging-Header.h
         OTHER_LDFLAGS: [$(inherited), -framework, Shared]
     dependencies:
