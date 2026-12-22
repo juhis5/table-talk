@@ -15,8 +15,8 @@ Shows who is at the table and lets this device open it and leave: Android hosts,
   and actions all come from the view models; a screen defines no UI strings of its own.
 - **Layout:** title on top in the primary colour, then `endReason` when set, the invite QR while
   `invite` is set, one line per participant in join order, the join button and below it the
-  settings button. The QR, the roster and the debug overlay scroll together and never push the
-  buttons off screen. Content stays inside the safe drawing area, while the background runs edge to
+  settings button. The QR, the roster and, on Android, the debug overlay scroll together and never
+  push the buttons off screen. Content stays inside the safe drawing area, while the background runs edge to
   edge. Everything is separated by `space.md` and padded by `space.md` from the edges.
 - **Notice line (iOS):** instead of `endReason` below the title, one line above the join button in
   `type.body`: `problem` when joining couldn't start, else `endReason` from the last visit.
@@ -55,7 +55,8 @@ Reads the QR code on the host's phone to join its table. `ScanScreen` with the c
   `cancelLabel`. Padding and spacing are `space.md`; background `color.surface`.
 - **Behaviour:** Join asks for the microphone, then the camera, and opens the sheet when both are
   allowed. Each scanned text goes to `scanned()`. An invite this app can use closes the sheet and
-  joins; any other code shows `problem` and keeps scanning. Cancel or swiping the sheet away
+  joins; any other code shows `problem` and keeps scanning. A camera that can't be used closes the
+  sheet and shows `problem` on the table screen. Cancel or swiping the sheet away
   closes it. The camera runs only while the sheet is open.
 - **Snapshot:** the screen with a problem line and a plain placeholder for the camera, in
   `ios/TableTalkTests/__Snapshots__/`.

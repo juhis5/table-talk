@@ -123,6 +123,16 @@ class ScanViewModelTest {
     }
 
     @Test
+    fun closesAndSaysSoWhenTheCameraFails() {
+        val scanner = opened()
+
+        scanner.cameraFailed()
+
+        assertEquals("The camera isn't available, so the code can't be scanned.", scanner.uiState.value.problem)
+        assertFalse(scanner.uiState.value.isScannerOpen)
+    }
+
+    @Test
     fun forgetsARefusalWhenTheScannerOpens() {
         viewModel.cameraRefused()
 

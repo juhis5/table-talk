@@ -7,7 +7,7 @@ import Shared
 final class TableStateObserver {
     let viewModel: TableViewModel
     private(set) var state: TableUiState
-    /// What the debug overlay shows.
+    /// What the debug overlay shows; it changes only in debug builds, which have the overlay.
     private(set) var linkStats: LinkStatsUiState
 
     init(viewModel: TableViewModel) {
@@ -18,8 +18,10 @@ final class TableStateObserver {
         _ = viewModel.watchUiState { [weak self] state in
             self?.state = state
         }
-        _ = viewModel.watchLinkStats { [weak self] stats in
-            self?.linkStats = stats
-        }
+        #if DEBUG
+            _ = viewModel.watchLinkStats { [weak self] stats in
+                self?.linkStats = stats
+            }
+        #endif
     }
 }

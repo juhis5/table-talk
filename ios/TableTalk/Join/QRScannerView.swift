@@ -9,9 +9,11 @@ private let logger = Logger(subsystem: "app.tabletalk", category: "scanner")
 /// The camera runs while the view is on screen. Ask for camera access before showing it.
 struct QRScannerView: UIViewRepresentable {
     let onScan: @MainActor (String) -> Void
+    /// Called when the camera can't be used, so no picture will come.
+    let onFailure: @MainActor () -> Void
 
     func makeCoordinator() -> QRCapture {
-        QRCapture(onScan: onScan)
+        QRCapture(onScan: onScan, onFailure: onFailure)
     }
 
     func makeUIView(context: Context) -> CameraPreview {
@@ -39,16 +41,18 @@ final class CameraPreview: UIView {
 }
 
 // Sendable is safe: after `init`, `session` is configured, started and stopped only on `queue`
-// (the preview layer is handed it before the first of those), and `onScan` never changes.
+// (the preview layer is handed it before the first of those), and the callbacks never change.
 /// The capture session behind one `QRScannerView`.
 final class QRCapture: NSObject, AVCaptureMetadataOutputObjectsDelegate, @unchecked Sendable {
     private let onScan: @MainActor (String) -> Void
+    private let onFailure: @MainActor () -> Void
     private let session = AVCaptureSession()
     // Starting and stopping block, so they stay off the main thread.
     private let queue = DispatchQueue(label: "app.tabletalk.scanner")
 
-    init(onScan: @escaping @MainActor (String) -> Void) {
+    init(onScan: @escaping @MainActor (String) -> Void, onFailure: @escaping @MainActor () -> Void) {
         self.onScan = onScan
+        self.onFailure = onFailure
     }
 
     @MainActor
@@ -56,8 +60,11 @@ final class QRCapture: NSObject, AVCaptureMetadataOutputObjectsDelegate, @unchec
         view.previewLayer?.videoGravity = .resizeAspectFill
         view.previewLayer?.session = session
         queue.async { [self] in
-            configure()
-            session.startRunning()
+            if configure() {
+                session.startRunning()
+            } else {
+                Task { @MainActor in onFailure() }
+            }
         }
     }
 
@@ -77,7 +84,8 @@ final class QRCapture: NSObject, AVCaptureMetadataOutputObjectsDelegate, @unchec
         MainActor.assumeIsolated { texts.forEach(onScan) }
     }
 
-    private func configure() {
+    /// Returns whether the camera can be used.
+    private func configure() -> Bool {
         session.beginConfiguration()
         defer { session.commitConfiguration() }
         let output = AVCaptureMetadataOutput()
@@ -88,7 +96,7 @@ final class QRCapture: NSObject, AVCaptureMetadataOutputObjectsDelegate, @unchec
             session.canAddOutput(output)
         else {
             logger.error("The camera can't be used for scanning")
-            return
+            return false
         }
         session.addInput(input)
         session.addOutput(output)
@@ -97,5 +105,6 @@ final class QRCapture: NSObject, AVCaptureMetadataOutputObjectsDelegate, @unchec
         if output.availableMetadataObjectTypes.contains(.qr) {
             output.metadataObjectTypes = [.qr]
         }
+        return true
     }
 }

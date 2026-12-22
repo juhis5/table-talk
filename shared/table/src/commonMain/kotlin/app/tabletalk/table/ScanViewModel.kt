@@ -17,8 +17,8 @@ data class ScanUiState(
     val hint: String,
     val cancelLabel: String,
     /**
-     * Why joining isn't going ahead. The scanner shows it while open; a refused permission leaves
-     * the scanner closed, so the table screen shows it then.
+     * Why joining isn't going ahead. The scanner shows it while open; without the microphone or
+     * camera the scanner is closed, so the table screen shows it then.
      */
     val problem: String?,
 )
@@ -51,6 +51,9 @@ class ScanViewModel : ViewModel() {
     }
 
     fun cameraRefused() = refuse("Allow the camera in Settings to scan the code.")
+
+    /** The camera can't be used although it is allowed. Closes the scanner. */
+    fun cameraFailed() = refuse("The camera isn't available, so the code can't be scanned.")
 
     fun microphoneRefused() = refuse("Allow the microphone in Settings to join a table.")
 
