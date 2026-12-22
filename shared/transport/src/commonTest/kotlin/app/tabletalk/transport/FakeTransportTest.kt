@@ -103,6 +103,35 @@ class FakeTransportTest {
             a.close()
 
             assertTrue(host.guests.value.isEmpty())
+            assertFalse(a.hasPending)
+        }
+
+    @Test
+    fun connectingAgainReplacesTheGuestsEarlierLink() =
+        runTest {
+            val invite = host.open()
+            val a = network.guest()
+            a.connect(invite)
+
+            a.connect(invite)
+
+            assertEquals(1, host.guests.value.size)
+        }
+
+    @Test
+    fun aClosedGuestHasNothingPending() =
+        runTest {
+            val invite = host.open()
+            val a = network.guest()
+            a.connect(invite)
+            host.send(host.guests.value.single(), byteArrayOf(1))
+            assertTrue(a.hasPending)
+
+            host.close()
+            assertTrue(a.hasPending)
+            a.received.toList()
+
+            assertFalse(a.hasPending)
         }
 
     @Test
@@ -122,4 +151,22 @@ class FakeTransportTest {
             assertTrue(host.received.toList().isEmpty())
             assertIs<ConnectResult.Failed>(network.guest().connect(invite))
         }
+
+    @Test
+    fun closingAGuestThatNeverConnectedCompletesItsReceived() =
+        runTest {
+            val guest = network.guest()
+
+            guest.close()
+
+            assertEquals(emptyList(), guest.received.toList())
+        }
+
+    @Test
+    fun hotspotToStringRedactsThePassword() {
+        val text = Invite.Hotspot("table", "s3cret-pw", "192.168.49.1", 4000).toString()
+
+        assertFalse("s3cret-pw" in text)
+        assertTrue("table" in text && "192.168.49.1" in text && "4000" in text)
+    }
 }

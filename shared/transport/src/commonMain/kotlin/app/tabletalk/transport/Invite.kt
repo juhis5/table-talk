@@ -8,7 +8,10 @@ sealed interface Invite {
         val password: String,
         val hostAddress: String,
         val port: Int,
-    ) : Invite
+    ) : Invite {
+        /** Keeps the Wi-Fi password out of logs. */
+        override fun toString(): String = "Hotspot(ssid=$ssid, password=***, hostAddress=$hostAddress, port=$port)"
+    }
 
     /** An iPhone host on Wi-Fi Aware: pair with the service named [serviceName]. */
     data class WifiAware(
