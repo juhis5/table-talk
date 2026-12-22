@@ -77,7 +77,8 @@ $0 so CI can never cost money by accident. Principles (Phase 1 designs and measu
    Every push to `main` runs it.
 3. **Aggressive, correct caching.** Gradle (build cache, configuration cache, dependencies,
    wrapper), SPM / build products, tool binaries (SwiftLint etc.), the iOS libopus
-   (in the Gradle build cache, rebuilt when its source, compiler flags or Xcode change). Cache keys
+   (in the Gradle build cache, rebuilt when its source, compiler flags or Xcode change). The
+   Android app compiles libopus from the same source, about 40 s on a clean run. Cache keys
    from lockfiles/versions; measure hit rates. Caches are also what make affected-only builds
    fast.
 4. **Fail fast and cheap first.** Format + lint (seconds) gate the expensive build/test jobs.

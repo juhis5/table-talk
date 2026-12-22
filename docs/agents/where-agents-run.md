@@ -18,7 +18,8 @@ The toolchains come from `scripts/cloud-setup.sh`, which the `SessionStart` hook
 for Linux and SwiftLint, at the versions pinned in that script. The first run in a fresh container
 took about 90 seconds when measured on 2026-11-29; later runs skip what is installed. Nothing for
 the owner to set up while the environment's network access is Full. On Limited access it also
-needs `dl.google.com`, `github.com` and `download.swift.org` allowed, with package managers (PyPI)
+needs `dl.google.com`, `github.com`, `download.swift.org`, `downloads.xiph.org` (the libopus
+source) and the mirror it redirects to, `ftp.osuosl.org`, allowed, with package managers (PyPI)
 left on.
 
 Doesn't work there:
