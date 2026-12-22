@@ -6,8 +6,8 @@ platform; tokens come from `design/tokens.json`. One entry per component, added 
 
 ## Table screen
 
-Shows who is at the table and lets this device host or join it, and leave. `TableScreen` on both:
-Compose in `android/app`, SwiftUI in `ios/TableTalk`.
+Shows who is at the table and lets this device open it and leave: Android hosts, iOS joins.
+`TableScreen` on both: Compose in `android/app`, SwiftUI in `ios/TableTalk`.
 
 - **Data:** `TableUiState` from the shared `TableViewModel`: `title`, `participantNames`,
   `isJoined`, `actionLabel`, `endReason`, `invite`; and `settingsButtonLabel` from the shared
@@ -29,7 +29,7 @@ Compose in `android/app`, SwiftUI in `ios/TableTalk`.
 - **Background:** `color.surface`.
 - **Snapshot:** joined, the host's start screen, a refused start, opening and hosting with the QR, in
   `android/app/src/test/snapshots/`; joined in `ios/TableTalkTests/__Snapshots__/`.
-- **Platforms:** iOS doesn't show `endReason` or the invite QR yet.
+- **Platforms:** iOS doesn't show `endReason`, the invite QR or the debug overlay yet.
 
 ## Invite QR
 
