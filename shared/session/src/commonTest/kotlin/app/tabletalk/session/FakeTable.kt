@@ -100,6 +100,7 @@ internal class FakeGuest(
 
     override fun close() {
         link?.let { host.detach(it) }
+        link = null
         inbox.close()
     }
 }

@@ -76,10 +76,16 @@ class GuestSession(
     // The host never moves a seated guest and always lists it, so any other welcome is not for this seat.
     private fun seated(welcome: ControlMessage.Welcome) {
         val id = welcome.guestSenderId
-        if ((ownId != null && ownId != id) || welcome.roster.none { it.senderId == id }) return
+        val state = activeState(id, welcome.roster)
+        if ((ownId != null && ownId != id) || state.ownId !in state.roster) return
         ownId = id
         pipeline.start(id)
-        pipeline.incoming.keep(welcome.roster.map { it.senderId }.toSet() - id)
-        lifecycle.activate(activeState(id, welcome.roster))
+        // Only voices the roster shows are mixed, so nobody unlisted can be heard.
+        pipeline.incoming.keep(
+            state.roster.participants
+                .map { it.id.value.toInt() }
+                .toSet() - id,
+        )
+        lifecycle.activate(state)
     }
 }

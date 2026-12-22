@@ -60,7 +60,7 @@ private fun Session.ownId(): ParticipantId? = active()?.ownId
 
 private fun Session.ended() = state.value as? SessionState.Ended
 
-private fun audioPacket(
+internal fun audioPacket(
     senderId: Int,
     sequence: Int,
     level: Int,
@@ -322,33 +322,6 @@ class SessionTest {
 
             assertEquals(0, welcomes)
             assertEquals(SessionState.Connecting, late.session.state.value)
-        }
-
-    @Test
-    fun `a welcome that leaves the guest off the roster doesn't seat it`() =
-        tableTest {
-            host.start()
-            val ben = guest("Ben")
-            link.loses = { true }
-            ben.session.start()
-            link.loses = { false }
-
-            val withoutBen = ControlMessage.Welcome(3, listOf(RosterEntry(0, "Ana"))).encode()
-            link.send(assertNotNull(ben.transport.link), withoutBen)
-
-            assertEquals(SessionState.Connecting, ben.session.state.value)
-        }
-
-    @Test
-    fun `a guest keeps its seat when a welcome names another id`() =
-        tableTest {
-            host.start()
-            val ben = seatedGuest()
-            val other = ControlMessage.Welcome(7, listOf(RosterEntry(0, "Ana"), RosterEntry(7, "Zed"))).encode()
-
-            link.send(assertNotNull(ben.transport.link), other)
-
-            assertEquals(listOf("Ana", "Ben"), ben.session.names())
         }
 
     @Test

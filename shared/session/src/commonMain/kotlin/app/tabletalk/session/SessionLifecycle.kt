@@ -51,7 +51,7 @@ internal class SessionLifecycle(
     // the user can see instead of reading as a leave and crashing the caller's scope.
     private suspend fun failureOf(link: suspend () -> String): String =
         runCatching { link() }.getOrElse { failure ->
-            if (failure is CancellationException) throw failure
+            if (failure is CancellationException || failure is Error) throw failure
             "The connection failed: ${failure.message ?: failure::class.simpleName}"
         }
 
