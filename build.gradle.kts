@@ -15,6 +15,8 @@ moduleGraphAssert {
             ":android:app -> :shared:diagnostics",
             ":android:app -> :shared:table",
             ":shared:jitter -> :shared:protocol",
+            ":shared:session -> :shared:protocol",
+            ":shared:session -> :shared:transport",
             ":shared:table -> :shared:diagnostics",
             ":shared:table -> :shared:roster",
         )

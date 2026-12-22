@@ -9,7 +9,9 @@ private const val SENDER_ID_OFFSET = 2
 private const val SEQUENCE_NUMBER_OFFSET = 3
 private const val TIMESTAMP_OFFSET = 5
 private const val MAX_FLAGS = 0xFF
-internal const val MAX_SENDER_ID = 0xFF
+
+/** The highest sender id the protocol carries: the id is one byte on the wire. */
+const val MAX_SENDER_ID = 0xFF
 private const val MAX_SEQUENCE_NUMBER = 0xFFFF
 private const val MAX_TIMESTAMP_SAMPLES = 0xFFFFFFFFL
 internal const val BYTE_MASK = 0xFF
@@ -61,23 +63,60 @@ class Packet(
 
     companion object {
         /** Reads [bytes] as one packet, or says why it can't. */
-        fun decode(bytes: ByteArray): DecodeResult {
-            if (bytes.size < HEADER_SIZE_BYTES) return DecodeResult.TooShort
+        fun decode(bytes: ByteArray): DecodeResult =
+            when (val result = decodeHeader(bytes)) {
+                HeaderResult.TooShort -> {
+                    DecodeResult.TooShort
+                }
+
+                is HeaderResult.UnknownVersion -> {
+                    DecodeResult.UnknownVersion(result.version)
+                }
+
+                is HeaderResult.Read -> {
+                    DecodeResult.Decoded(Packet(result.header, bytes.copyOfRange(HEADER_SIZE_BYTES, bytes.size)))
+                }
+            }
+
+        /**
+         * Reads only the header of [bytes] and copies nothing, for callers such as the host's relay that
+         * never need the payload. Bytes of an unknown version give [HeaderResult.UnknownVersion], so a
+         * caller drops them: tables that mix versions are out of scope.
+         */
+        fun decodeHeader(bytes: ByteArray): HeaderResult {
+            if (bytes.size < HEADER_SIZE_BYTES) return HeaderResult.TooShort
             val version = bytes[VERSION_OFFSET].toInt() and BYTE_MASK
-            return if (version == VERSION) DecodeResult.Decoded(readV1(bytes)) else DecodeResult.UnknownVersion(version)
+            return if (version == VERSION) {
+                HeaderResult.Read(readV1Header(bytes))
+            } else {
+                HeaderResult.UnknownVersion(version)
+            }
         }
 
-        private fun readV1(bytes: ByteArray): Packet {
-            val header =
-                PacketHeader(
-                    flags = bytes[FLAGS_OFFSET].toInt() and BYTE_MASK,
-                    senderId = bytes[SENDER_ID_OFFSET].toInt() and BYTE_MASK,
-                    sequenceNumber = readBigEndian(bytes, offset = SEQUENCE_NUMBER_OFFSET, size = 2).toInt(),
-                    timestampSamples = readBigEndian(bytes, offset = TIMESTAMP_OFFSET, size = 4),
-                )
-            return Packet(header, bytes.copyOfRange(HEADER_SIZE_BYTES, bytes.size))
-        }
+        private fun readV1Header(bytes: ByteArray) =
+            PacketHeader(
+                flags = bytes[FLAGS_OFFSET].toInt() and BYTE_MASK,
+                senderId = bytes[SENDER_ID_OFFSET].toInt() and BYTE_MASK,
+                sequenceNumber = readBigEndian(bytes, offset = SEQUENCE_NUMBER_OFFSET, size = 2).toInt(),
+                timestampSamples = readBigEndian(bytes, offset = TIMESTAMP_OFFSET, size = 4),
+            )
     }
+}
+
+/** What reading only a header gives: the header, or the reason it can't be read. */
+sealed interface HeaderResult {
+    /** The bytes began with a valid header. */
+    data class Read(
+        val header: PacketHeader,
+    ) : HeaderResult
+
+    /** Fewer bytes than a header. */
+    data object TooShort : HeaderResult
+
+    /** A version byte this build doesn't read. */
+    data class UnknownVersion(
+        val version: Int,
+    ) : HeaderResult
 }
 
 /** What decoding received bytes gives: a packet, or the reason it can't be read. */
