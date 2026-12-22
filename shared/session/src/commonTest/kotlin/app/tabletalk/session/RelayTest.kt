@@ -59,7 +59,8 @@ class RelayTest {
 
         relay.relay(Datagram(linkA, bytes))
 
-        assertContentEquals(expected, transport.sent.first().second)
+        assertEquals(2, transport.sent.size)
+        transport.sent.forEach { (_, sent) -> assertContentEquals(expected, sent) }
     }
 
     @Test
