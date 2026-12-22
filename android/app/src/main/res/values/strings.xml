@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Table Talk</string>
+    <!-- The notification while a table is open. -->
+    <string name="table_channel_name">Open table</string>
+    <string name="table_open">A table is open</string>
+    <string name="table_leave">Leave</string>
 </resources>
