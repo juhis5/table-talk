@@ -60,10 +60,11 @@ final class QRCapture: NSObject, AVCaptureMetadataOutputObjectsDelegate, @unchec
         view.previewLayer?.videoGravity = .resizeAspectFill
         view.previewLayer?.session = session
         queue.async { [self] in
-            if configure() {
-                session.startRunning()
-            } else {
+            if configure() { session.startRunning() }
+            guard session.isRunning else {
+                logger.error("The camera can't be used for scanning")
                 Task { @MainActor in onFailure() }
+                return
             }
         }
     }
@@ -84,7 +85,7 @@ final class QRCapture: NSObject, AVCaptureMetadataOutputObjectsDelegate, @unchec
         MainActor.assumeIsolated { texts.forEach(onScan) }
     }
 
-    /// Returns whether the camera can be used.
+    /// Returns whether the camera can scan QR codes.
     private func configure() -> Bool {
         session.beginConfiguration()
         defer { session.commitConfiguration() }
@@ -94,17 +95,13 @@ final class QRCapture: NSObject, AVCaptureMetadataOutputObjectsDelegate, @unchec
             let input = try? AVCaptureDeviceInput(device: camera),
             session.canAddInput(input),
             session.canAddOutput(output)
-        else {
-            logger.error("The camera can't be used for scanning")
-            return false
-        }
+        else { return false }
         session.addInput(input)
         session.addOutput(output)
         output.setMetadataObjectsDelegate(self, queue: .main)
         // Only after adding the output: asking for a type it doesn't offer raises an exception.
-        if output.availableMetadataObjectTypes.contains(.qr) {
-            output.metadataObjectTypes = [.qr]
-        }
+        guard output.availableMetadataObjectTypes.contains(.qr) else { return false }
+        output.metadataObjectTypes = [.qr]
         return true
     }
 }
