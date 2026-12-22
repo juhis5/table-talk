@@ -6,7 +6,11 @@ import app.tabletalk.jitter.AddResult
 import app.tabletalk.jitter.JitterBuffer
 import app.tabletalk.jitter.JitterConfig
 import app.tabletalk.jitter.PlayoutResult
+import app.tabletalk.jitter.SequenceLoss
 import app.tabletalk.protocol.Packet
+import app.tabletalk.roster.ParticipantId
+
+private const val SAMPLES_PER_MS = AudioFormat.SAMPLE_RATE_HZ / 1000
 
 // Starting values, not yet measured on devices (ADR 0015): 4 frames held, 12 at most.
 private val JITTER = JitterConfig(targetDepthMs = 40, maxDepthMs = 120, frameDurationMs = AudioFormat.FRAME_MILLIS)
@@ -19,6 +23,7 @@ internal class IncomingVoices(
         var decoder: FrameDecoder,
     ) {
         val buffer = JitterBuffer(JITTER)
+        val loss = SequenceLoss(JITTER)
         val pcm = ShortArray(AudioFormat.SAMPLES_PER_FRAME)
     }
 
@@ -36,10 +41,23 @@ internal class IncomingVoices(
         val senderId = packet.header.senderId
         if (senderId !in seated) return
         val voice = voices.getOrPut(senderId) { Voice(newDecoder()) }
+        voice.loss.add(packet)
         if (voice.buffer.add(packet) == AddResult.Restarted) {
             voice.decoder.close()
             voice.decoder = newDecoder()
         }
+    }
+
+    /** Each heard sender's stats; [outputSamples] is the audio still waiting for the speaker. */
+    fun stats(outputSamples: Int): LinkStats {
+        val captureAndOutputMs = AudioFormat.FRAME_MILLIS + outputSamples / SAMPLES_PER_MS
+        return LinkStats(
+            voices.map { (senderId, voice) ->
+                val jitterBufferMs = voice.buffer.depthMs
+                val latencyMs = captureAndOutputMs + jitterBufferMs
+                SenderStats(ParticipantId("$senderId"), voice.loss.lossPercent, jitterBufferMs, latencyMs)
+            },
+        )
     }
 
     /** Decodes this tick's frame of every sender that has one. The result is reused by the next call. */

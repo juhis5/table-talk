@@ -8,6 +8,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import app.tabletalk.roster.Participant
 import app.tabletalk.roster.ParticipantId
 import app.tabletalk.roster.Roster
+import app.tabletalk.session.LinkStats
+import app.tabletalk.session.SenderStats
 import app.tabletalk.session.Session
 import app.tabletalk.session.SessionState
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +29,7 @@ import kotlin.test.assertNull
 class TableViewModelSessionTest {
     private class FakeSession : Session {
         override val state = MutableStateFlow<SessionState>(SessionState.Idle)
+        override val stats = MutableStateFlow(LinkStats())
         var starts = 0
         var leaves = 0
 
@@ -113,6 +116,42 @@ class TableViewModelSessionTest {
         assertEquals(
             TableUiState("Table", emptyList(), false, "Join", endReason = "Lost the connection to the host"),
             viewModel.uiState.value,
+        )
+    }
+
+    @Test
+    fun labelsTheConnectionAsTheSessionMoves() {
+        val viewModel = viewModel()
+        assertEquals(LinkStatsUiState("Not connected", emptyList()), viewModel.linkStats.value)
+        viewModel.join()
+        val labels =
+            listOf(SessionState.Connecting, atTable("Ana", "Ben"), SessionState.Ended(null)).map {
+                made.single().state.value = it
+                viewModel.linkStats.value.connectionLabel
+            }
+
+        assertEquals(listOf("Connecting", "Connected", "Ended"), labels)
+    }
+
+    @Test
+    fun showsEachSendersStatsUnderItsNameOrElseItsId() {
+        val viewModel = viewModel()
+        viewModel.join()
+        made.single().state.value = atTable("Ana", "Ben")
+
+        made.single().stats.value =
+            LinkStats(
+                listOf(
+                    SenderStats(ParticipantId("0"), lossPercent = 3, jitterBufferMs = 40, latencyMs = 60),
+                    SenderStats(ParticipantId("7"), lossPercent = 0, jitterBufferMs = 50, latencyMs = 70),
+                ),
+            )
+
+        val shown = viewModel.linkStats.value
+        assertEquals("Connected", shown.connectionLabel)
+        assertEquals(
+            listOf(listOf("Ana", 3, 40, 60), listOf("7", 0, 50, 70)),
+            shown.senders.map { listOf(it.name, it.lossPercent, it.jitterBufferMs, it.latencyMs) },
         )
     }
 

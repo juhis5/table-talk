@@ -3,12 +3,14 @@ package app.tabletalk.table
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.tabletalk.roster.Roster
+import app.tabletalk.session.LinkStats
 import app.tabletalk.session.Session
 import app.tabletalk.session.SessionState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -37,6 +39,15 @@ class TableViewModel private constructor(
             .flatMapLatest { it?.state ?: flowOf(SessionState.Idle) }
             .map { it.toUiState() }
             .stateIn(viewModelScope, SharingStarted.Eagerly, currentState().toUiState())
+
+    /** The connection and how each voice is arriving, for the debug overlay. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val linkStats: StateFlow<LinkStatsUiState> =
+        session
+            .flatMapLatest { current ->
+                val state = current?.state ?: flowOf(SessionState.Idle)
+                combine(state, current?.stats ?: flowOf(LinkStats()), ::linkStatsUiState)
+            }.stateIn(viewModelScope, SharingStarted.Eagerly, linkStatsUiState(currentState(), LinkStats()))
 
     /** Starts or joins a table; does nothing while already at one. */
     fun join() {

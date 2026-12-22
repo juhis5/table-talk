@@ -41,6 +41,8 @@ class HostSession(
 
     override val state: StateFlow<SessionState> = lifecycle.state
 
+    override val stats: StateFlow<LinkStats> = pipeline.stats
+
     override fun start() = lifecycle.start(::runTable, ::release)
 
     override fun leave() = lifecycle.leave()

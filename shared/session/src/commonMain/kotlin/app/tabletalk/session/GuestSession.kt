@@ -36,6 +36,8 @@ class GuestSession(
 
     override val state: StateFlow<SessionState> = lifecycle.state
 
+    override val stats: StateFlow<LinkStats> = pipeline.stats
+
     override fun start() = lifecycle.start(::runSeat, ::release)
 
     override fun leave() = lifecycle.leave()

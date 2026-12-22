@@ -132,6 +132,16 @@ class TableViewModelTest {
     }
 
     @Test
+    fun showsALocalTableAsConnectedOnlyOnceTheDeviceIsSeated() {
+        val viewModel = viewModel()
+        assertEquals(LinkStatsUiState("Not connected", emptyList()), viewModel.linkStats.value)
+
+        viewModel.join()
+
+        assertEquals(LinkStatsUiState("Connected", emptyList()), viewModel.linkStats.value)
+    }
+
+    @Test
     fun staysOutWhenTheTableIsFull() {
         val other = Participant(ParticipantId("ben"), "Ben")
         val viewModel = viewModel(Roster(participants = listOf(other), limit = 1))

@@ -14,6 +14,9 @@ import kotlinx.coroutines.flow.StateFlow
 interface Session {
     val state: StateFlow<SessionState>
 
+    /** Refreshed every 250 ms while audio runs; empty before that and once [SessionState.Ended]. */
+    val stats: StateFlow<LinkStats>
+
     /** Starts the table (host) or joins it (guest). Does nothing while running or once ended. */
     fun start()
 
