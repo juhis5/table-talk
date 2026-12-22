@@ -20,6 +20,7 @@ rootProject.name = "table-talk"
 include(":shared:protocol")
 include(":shared:roster")
 include(":shared:audio")
+include(":shared:jitter")
 include(":shared:transport")
 include(":shared:diagnostics")
 include(":shared:table")
