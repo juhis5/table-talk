@@ -137,7 +137,10 @@ final class HotspotLink: NSObject, DatagramLink, @unchecked Sendable {
 
     // iOS reports success once it accepts the configuration, which can be before the phone is on the
     // network or, if it stays on another Wi-Fi, without it ever getting there. That other Wi-Fi can
-    // use the host's subnet too, so every check takes the name as well as the address.
+    // use the host's subnet too, so every check takes the name as well as the address, unless iOS
+    // said the phone was already on the invite's Wi-Fi.
+    // The phone can still change Wi-Fi between the check and the socket: iOS can't tie a socket to
+    // a named network.
     private func connectOnceOnNetwork(attempt id: UUID) {
         guard let attempt = joining, attempt.id == id else { return }
         if attempt.isKnownToBeOnWifi {
