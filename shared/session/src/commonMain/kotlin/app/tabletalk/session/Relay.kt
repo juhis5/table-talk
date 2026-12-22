@@ -33,9 +33,13 @@ class Relay(
         seated[senderId] = link
     }
 
-    /** Removes the guest with [senderId] from the seated guests. Does nothing when nobody holds it. */
-    fun unseat(senderId: Int) {
-        seated.remove(senderId)
+    /**
+     * Removes [link] from the seated guests. Takes the link, not the sender id, so a late cleanup for
+     * a guest that left can't unseat a newer guest given the same id. Does nothing when [link] isn't
+     * seated.
+     */
+    fun unseat(link: GuestLink) {
+        seated.values.remove(link)
     }
 
     /**

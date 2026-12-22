@@ -84,7 +84,7 @@ class RelayTest {
     @Test
     fun `drops a packet from a sender id that is not seated or was unseated`() {
         seatThree()
-        relay.unseat(senderId = 1)
+        relay.unseat(linkA)
 
         relay.relay(Datagram(linkA, packetFrom(senderId = 9)))
         relay.relay(Datagram(linkA, packetFrom(senderId = 1)))
@@ -114,11 +114,23 @@ class RelayTest {
     @Test
     fun `stops sending to a guest once unseated`() {
         seatThree()
-        relay.unseat(senderId = 3)
+        relay.unseat(linkC)
 
         relay.relay(Datagram(linkA, packetFrom(senderId = 1)))
 
         assertEquals(listOf(linkB), transport.sent.map { it.first })
+    }
+
+    @Test
+    fun `unseating a guest that left keeps the newer guest given its id`() {
+        seatThree()
+        val linkD = GuestLink(4)
+        relay.seat(senderId = 3, link = linkD)
+        relay.unseat(linkC)
+
+        relay.relay(Datagram(linkA, packetFrom(senderId = 1)))
+
+        assertEquals(setOf(linkB, linkD), transport.sent.map { it.first }.toSet())
     }
 
     @Test
