@@ -20,9 +20,10 @@ import java.io.File
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Made here, so the view model's factory doesn't hold on to this activity after a rotation.
+        val hostedTable = HostedTable(this)
         setContent {
-            val viewModel =
-                viewModel { TableViewModel(TableRole.HOST) { HostedTable(applicationContext).newSession() } }
+            val viewModel = viewModel { TableViewModel(TableRole.HOST) { hostedTable.newSession() } }
             val crashReports = viewModel { crashReportsViewModel() }
             val crashState by crashReports.uiState.collectAsStateWithLifecycle()
             var isSettingsOpen by rememberSaveable { mutableStateOf(false) }
