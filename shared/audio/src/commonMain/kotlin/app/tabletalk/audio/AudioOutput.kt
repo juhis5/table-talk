@@ -5,7 +5,11 @@ package app.tabletalk.audio
  * platform's real-time output callback reads; that callback never runs Kotlin (ADR 0014).
  */
 interface AudioOutput {
-    /** Starts the output callback reading the ring buffer. Calling it while started does nothing. */
+    /**
+     * Starts the output callback reading the ring buffer. Calling it while started does nothing.
+     * Throws when the speaker can't start; the session then ends with that reason.
+     */
+    @Throws(Exception::class)
     fun start()
 
     /** Stops the output and empties the ring buffer. Calling it while stopped does nothing. */

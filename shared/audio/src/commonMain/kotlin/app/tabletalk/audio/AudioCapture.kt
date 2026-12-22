@@ -6,7 +6,11 @@ package app.tabletalk.audio
  * [AudioFormat.FRAME_MILLIS].
  */
 interface AudioCapture {
-    /** Starts the microphone and the ring buffer filling. Calling it while started does nothing. */
+    /**
+     * Starts the microphone and the ring buffer filling. Calling it while started does nothing.
+     * Throws when the microphone can't start; the session then ends with that reason.
+     */
+    @Throws(Exception::class)
     fun start()
 
     /** Stops the microphone and empties the ring buffer. Calling it while stopped does nothing. */
