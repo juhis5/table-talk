@@ -47,7 +47,10 @@ internal class FakeHost : HostTransport {
         if (!loses(bytes)) outboxes[to]?.trySend(bytes)
     }
 
+    var closeFailure: Exception? = null
+
     override fun close() {
+        closeFailure?.let { throw it }
         isClosed = true
         isOpen = false
         outboxes.values.forEach { it.close() }
@@ -85,7 +88,7 @@ internal class FakeGuest(
         private set
 
     override suspend fun connect(invite: Invite): ConnectResult {
-        if (!host.isOpen) return ConnectResult.Failed("no open host")
+        if (!host.isOpen || invite != INVITE) return ConnectResult.Failed("no host for that invite")
         link = host.attach(inbox)
         return ConnectResult.Connected
     }
@@ -111,6 +114,7 @@ internal class FakeMicrophone : AudioCapture {
     }
 
     override fun stop() {
+        queued.clear()
         isOn = false
     }
 

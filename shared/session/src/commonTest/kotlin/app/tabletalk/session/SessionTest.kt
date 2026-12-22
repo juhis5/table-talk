@@ -325,6 +325,21 @@ class SessionTest {
         }
 
     @Test
+    fun `a welcome that leaves the guest off the roster doesn't seat it`() =
+        tableTest {
+            host.start()
+            val ben = guest("Ben")
+            link.loses = { true }
+            ben.session.start()
+            link.loses = { false }
+
+            val withoutBen = ControlMessage.Welcome(3, listOf(RosterEntry(0, "Ana"))).encode()
+            link.send(assertNotNull(ben.transport.link), withoutBen)
+
+            assertEquals(SessionState.Connecting, ben.session.state.value)
+        }
+
+    @Test
     fun `a guest keeps its seat when a welcome names another id`() =
         tableTest {
             host.start()
@@ -357,9 +372,11 @@ class SessionTest {
             ben.audio.speak(level = 1000)
             hostAudio.speak(level = 2000)
             elapse(50)
+            hostAudio.speak(level = 2000, frames = 3)
 
             host.leave()
 
+            assertTrue(hostAudio.microphone.queued.isEmpty())
             assertEquals(SessionState.Ended(null), host.state.value)
             assertTrue(link.isClosed)
             assertFalse(hostAudio.microphone.isOn)
@@ -412,6 +429,17 @@ class SessionTest {
             host.start()
 
             assertEquals("The connection failed: hotspot refused", host.ended()?.reason)
+        }
+
+    @Test
+    fun `a link that throws while closing still ends the session`() =
+        tableTest {
+            host.start()
+            link.closeFailure = IllegalStateException("socket stuck")
+
+            host.leave()
+
+            assertEquals(SessionState.Ended(null), host.state.value)
         }
 
     @Test

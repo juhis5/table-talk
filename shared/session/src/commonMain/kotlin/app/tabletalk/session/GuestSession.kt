@@ -73,10 +73,10 @@ class GuestSession(
     }
 
     // Welcomes carry no revision, so each one is applied; a stale one is put right by the next repeat.
-    // The host never moves a seated guest, so a welcome naming another id is not for this seat.
+    // The host never moves a seated guest and always lists it, so any other welcome is not for this seat.
     private fun seated(welcome: ControlMessage.Welcome) {
         val id = welcome.guestSenderId
-        if (ownId != null && ownId != id) return
+        if ((ownId != null && ownId != id) || welcome.roster.none { it.senderId == id }) return
         ownId = id
         pipeline.start(id)
         pipeline.incoming.keep(welcome.roster.map { it.senderId }.toSet() - id)

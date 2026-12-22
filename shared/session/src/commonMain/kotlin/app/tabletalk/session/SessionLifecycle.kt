@@ -40,7 +40,8 @@ internal class SessionLifecycle(
                 try {
                     reason = failureOf(link)
                 } finally {
-                    release()
+                    // A close that throws must not keep the session from ending.
+                    runCatching(release)
                     mutableState.value = SessionState.Ended(reason)
                 }
             }
