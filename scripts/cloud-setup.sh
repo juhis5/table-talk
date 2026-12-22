@@ -1,7 +1,7 @@
 #!/bin/bash
 # Installs the Linux toolchains `just check` needs in a Claude Code cloud session:
 # just, lefthook, the Codacy analysis CLI, the Android SDK (command-line tools, platform, build
-# tools), Swift for Linux and SwiftLint.
+# tools, NDK, CMake), Swift for Linux and SwiftLint.
 # Safe to run again: each tool is skipped when the pinned version is already installed.
 # Versions are pinned here; change them in a PR, not by hand in a session.
 set -euo pipefail
@@ -9,6 +9,9 @@ set -euo pipefail
 ANDROID_CMDLINE_TOOLS_BUILD=16111833
 ANDROID_PLATFORM="platforms;android-36"
 ANDROID_BUILD_TOOLS="build-tools;36.0.0"
+# The versions android/app/build.gradle.kts builds its native code with.
+ANDROID_NDK="ndk;29.0.14206865"
+ANDROID_CMAKE="cmake;4.1.2"
 SWIFT_VERSION=6.4.3
 SWIFTLINT_VERSION=0.65.1
 SWIFTLINT_SHA256=caeed6f4a679c35539ffaf124f6c4ab4a8416917f7d8796279dc52b74026059d
@@ -73,12 +76,14 @@ if [ ! -x "$sdkmanager" ] || [ "$(cat "$cmdline_marker" 2>/dev/null)" != "$ANDRO
   echo "$ANDROID_CMDLINE_TOOLS_BUILD" > "$cmdline_marker"
 fi
 if [ ! -d "$ANDROID_HOME/${ANDROID_PLATFORM//;//}" ] || [ ! -d "$ANDROID_HOME/${ANDROID_BUILD_TOOLS//;//}" ] ||
+  [ ! -d "$ANDROID_HOME/${ANDROID_NDK//;//}" ] || [ ! -d "$ANDROID_HOME/${ANDROID_CMAKE//;//}" ] ||
   [ ! -x "$ANDROID_HOME/platform-tools/adb" ]; then
   need_java
-  log "installing platform-tools, $ANDROID_PLATFORM and $ANDROID_BUILD_TOOLS"
+  log "installing platform-tools, $ANDROID_PLATFORM, $ANDROID_BUILD_TOOLS, $ANDROID_NDK and $ANDROID_CMAKE"
   # No licence step: this sdkmanager build accepts licences itself ("--licenses is no longer
   # needed"), checked with an empty licences directory.
-  "$sdkmanager" --install "platform-tools" "$ANDROID_PLATFORM" "$ANDROID_BUILD_TOOLS" >/dev/null
+  "$sdkmanager" --install "platform-tools" "$ANDROID_PLATFORM" "$ANDROID_BUILD_TOOLS" \
+    "$ANDROID_NDK" "$ANDROID_CMAKE" >/dev/null
 fi
 
 if [ ! -x "$SWIFT_DIR/usr/bin/swift" ]; then

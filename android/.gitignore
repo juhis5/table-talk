@@ -1,0 +1,2 @@
+# CMake state the Android Gradle plugin writes next to the module
+.cxx/
