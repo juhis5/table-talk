@@ -28,6 +28,44 @@ with wrap-aware arithmetic, never as plain integers.
 
 A receiver drops input shorter than 9 bytes and input with a version it doesn't read.
 
+## Control messages
+
+A control message sets up the table instead of carrying audio. Its first byte is 0x81 and byte 1 is
+the type. A receiver reads the first byte to tell the two kinds apart: 1 is an audio packet, 0x81 is
+a control message, and anything else is dropped. The audio decoder already drops a control message,
+as too short or as unknown version 0x81, and the control decoder drops anything that doesn't start
+with 0x81, so neither reads the other's bytes.
+
+Names are UTF-8, 1 to 32 bytes. Sender ids are 0 to 255.
+
+**Hello** (type 1, guest to host):
+
+| Bytes | Field | Meaning |
+|---|---|---|
+| 0 | marker | 0x81 |
+| 1 | type | 1 |
+| 2 | name length | 1 to 32, in bytes |
+| 3- | name | UTF-8 |
+
+**Welcome** (type 2, host to guest):
+
+| Bytes | Field | Meaning |
+|---|---|---|
+| 0 | marker | 0x81 |
+| 1 | type | 2 |
+| 2 | sender id | The guest's own sender id |
+| 3 | roster count | Number of entries that follow, 0 to 255 |
+| 4- | entries | Per participant: sender id (1 byte), name length (1 byte, 1 to 32), name (UTF-8) |
+
+A receiver drops a control message that is shorter than its fields say, has bytes left over, has a
+roster count that doesn't match its entries, has a name length outside 1 to 32 or a name that isn't
+valid UTF-8, or has an unknown type.
+
+### Delivery
+
+Datagrams can be lost. The guest repeats hello every 250 ms until a welcome arrives. The host sends
+each guest a fresh welcome whenever the roster changes, so there is no separate roster message.
+
 ## Invite payload
 
 The text in the invite QR code, read by `InvitePayload` in `shared/transport`. It is a URI:
