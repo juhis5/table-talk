@@ -19,6 +19,8 @@ rootProject.name = "table-talk"
 
 include(":shared:protocol")
 include(":shared:roster")
+include(":shared:audio")
+include(":shared:transport")
 include(":shared:diagnostics")
 include(":shared:table")
 include(":android:app")
