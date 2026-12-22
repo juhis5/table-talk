@@ -59,8 +59,8 @@ final class HotspotLink: NSObject, DatagramLink, @unchecked Sendable {
         let id: UUID
         let invite: InviteHotspot
         let listener: any DatagramLinkListener
-        /// Whether the phone is known to be on the invite's Wi-Fi, with or without an address yet.
-        var isOnWifi = false
+        /// Whether iOS said the phone was already on the invite's Wi-Fi, so its name isn't checked.
+        var isKnownToBeOnWifi = false
     }
 
     private let link: any DatagramLink
@@ -125,7 +125,7 @@ final class HotspotLink: NSObject, DatagramLink, @unchecked Sendable {
             break
         case .alreadyOn:
             // Known from here only: iOS hides the name of a Wi-Fi the user joined.
-            joining?.isOnWifi = true
+            joining?.isKnownToBeOnWifi = true
         }
         // Set apart from the checks, so a check that never answers can't hold up the join.
         queue.asyncAfter(deadline: .now() + joinedLimit.timeInterval) { [weak self] in
@@ -137,28 +137,25 @@ final class HotspotLink: NSObject, DatagramLink, @unchecked Sendable {
 
     // iOS reports success once it accepts the configuration, which can be before the phone is on the
     // network or, if it stays on another Wi-Fi, without it ever getting there. That other Wi-Fi can
-    // use the host's subnet too, so the name is checked before the address.
+    // use the host's subnet too, so every check takes the name as well as the address.
     private func connectOnceOnNetwork(attempt id: UUID) {
         guard let attempt = joining, attempt.id == id else { return }
-        if !attempt.isOnWifi {
-            let expected = attempt.invite.ssid
-            hotspot.currentSsid { [weak self] ssid in
-                guard let self else { return }
-                queue.async { self.checkedName(isExpected: ssid == expected, attempt: id) }
-            }
-        } else if hotspot.reaches(attempt.invite.hostAddress) {
-            joining = nil
-            link.connect(invite: attempt.invite, listener: attempt.listener)
-        } else {
-            checkAgain(attempt: id)
+        if attempt.isKnownToBeOnWifi {
+            connectOrCheckAgain(isOnWifi: true, attempt: id)
+            return
+        }
+        let expected = attempt.invite.ssid
+        hotspot.currentSsid { [weak self] ssid in
+            guard let self else { return }
+            queue.async { self.connectOrCheckAgain(isOnWifi: ssid == expected, attempt: id) }
         }
     }
 
-    private func checkedName(isExpected: Bool, attempt id: UUID) {
-        guard joining?.id == id else { return }
-        if isExpected {
-            joining?.isOnWifi = true
-            connectOnceOnNetwork(attempt: id)
+    private func connectOrCheckAgain(isOnWifi: Bool, attempt id: UUID) {
+        guard let attempt = joining, attempt.id == id else { return }
+        if isOnWifi, hotspot.reaches(attempt.invite.hostAddress) {
+            joining = nil
+            link.connect(invite: attempt.invite, listener: attempt.listener)
         } else {
             checkAgain(attempt: id)
         }

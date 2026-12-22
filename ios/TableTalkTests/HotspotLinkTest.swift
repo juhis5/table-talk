@@ -149,6 +149,30 @@ struct HotspotLinkTest {
     }
 
     @Test
+    func aPhoneThatSwitchesWifiBeforeItHasAnAddressWaitsForTheTablesWifi() async throws {
+        let socket = SocketSpy()
+        let asked = OSAllocatedUnfairLock(initialState: 0)
+        let hotspot = FakeHotspot(
+            onNetworkAtCheck: 2,
+            currentSsid: { answer in
+                let count = asked.withLock { asked in
+                    asked += 1
+                    return asked
+                }
+                answer(count == 2 ? "home" : "table")
+            }
+        )
+        let link = HotspotLink(link: socket, hotspot: hotspot.system)
+
+        link.connect(invite: invite(), listener: LinkRecorder())
+        try await hotspot.pendingJoin()(nil)
+
+        #expect(await socket.connects.next() == "192.168.49.1")
+        #expect(asked.withLock { $0 } == 3)
+        #expect(await socket.remaining() == [])
+    }
+
+    @Test
     func aNameCheckThatNeverAnswersStillLosesTheLink() async throws {
         let socket = SocketSpy()
         let hotspot = FakeHotspot(currentSsid: { _ in })
