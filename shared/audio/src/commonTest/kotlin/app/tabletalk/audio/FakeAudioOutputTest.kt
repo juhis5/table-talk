@@ -20,6 +20,15 @@ class FakeAudioOutputTest {
     }
 
     @Test
+    fun writeTakesOneFrameFromALargerBuffer() {
+        val larger = ShortArray(AudioFormat.SAMPLES_PER_FRAME + 1) { if (it == AudioFormat.SAMPLES_PER_FRAME) 2 else 1 }
+
+        output.write(larger)
+
+        assertContentEquals(block(1), output.written.single())
+    }
+
+    @Test
     fun writeReturnsFalseAndDropsTheSamplesWhenTheRingIsFull() {
         output.write(block(1))
         output.write(block(2))
@@ -36,5 +45,14 @@ class FakeAudioOutputTest {
 
         assertEquals(AudioFormat.SAMPLES_PER_FRAME, output.bufferedSamples)
         assertTrue(output.write(block(3)))
+    }
+
+    @Test
+    fun stopEmptiesTheRing() {
+        output.write(block(1))
+
+        output.stop()
+
+        assertEquals(0, output.bufferedSamples)
     }
 }

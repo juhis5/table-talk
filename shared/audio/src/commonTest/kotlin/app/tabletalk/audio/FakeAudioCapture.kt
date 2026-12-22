@@ -10,7 +10,7 @@ class FakeAudioCapture : AudioCapture {
 
     override fun start() = Unit
 
-    override fun stop() = Unit
+    override fun stop() = buffered.clear()
 
     override fun read(pcm: ShortArray): Boolean {
         if (buffered.size < AudioFormat.SAMPLES_PER_FRAME) return false

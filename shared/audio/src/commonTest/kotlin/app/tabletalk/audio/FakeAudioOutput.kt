@@ -13,12 +13,12 @@ class FakeAudioOutput(
 
     override fun start() = Unit
 
-    override fun stop() = Unit
+    override fun stop() = ring.clear()
 
     override fun write(pcm: ShortArray): Boolean {
         if (ring.size >= capacityBlocks) return false
-        ring.addLast(pcm.copyOf())
-        _written.add(pcm.copyOf())
+        ring.addLast(pcm.copyOf(AudioFormat.SAMPLES_PER_FRAME))
+        _written.add(pcm.copyOf(AudioFormat.SAMPLES_PER_FRAME))
         return true
     }
 
