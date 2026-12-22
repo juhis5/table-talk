@@ -3,7 +3,7 @@ package app.tabletalk.android
 /** The libopus calls in `opus_jni.cpp`. */
 internal object OpusNative {
     init {
-        System.loadLibrary("tabletalk")
+        NativeLibrary.load()
     }
 
     external fun createEncoder(

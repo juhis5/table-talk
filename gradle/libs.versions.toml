@@ -23,6 +23,7 @@ junit = "6.1.3"
 sentry = "8.66.0"
 # The C source both phones build their codec from. A new version needs its checksum in OpusSource.kt.
 opus = "1.6.1"
+oboe = "1.11.2"
 
 [libraries]
 # Build-logic classpath: the plugins the convention plugins apply.
@@ -49,6 +50,7 @@ androidx-compose-ui = { module = "androidx.compose.ui:ui" }
 androidx-compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
 androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
+oboe = { module = "com.google.oboe:oboe", version.ref = "oboe" }
 sentry-android = { module = "io.sentry:sentry-android", version.ref = "sentry" }
 
 kotlin-test-junit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
