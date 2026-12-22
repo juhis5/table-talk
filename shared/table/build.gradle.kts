@@ -8,6 +8,7 @@ kotlin {
             api(libs.androidx.lifecycle.viewmodel)
             api(project(":shared:diagnostics"))
             api(project(":shared:roster"))
+            api(project(":shared:session"))
             api(libs.kotlinx.coroutines.core)
         }
         commonTest.dependencies {

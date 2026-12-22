@@ -7,4 +7,6 @@ data class TableUiState(
     val isJoined: Boolean,
     /** Label of the one button: join when [isJoined] is false, leave when it is true. */
     val actionLabel: String,
+    /** Why the last visit to a table ended, unless this phone left on purpose. */
+    val endReason: String? = null,
 )

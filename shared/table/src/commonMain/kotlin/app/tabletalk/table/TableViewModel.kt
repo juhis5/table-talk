@@ -2,57 +2,72 @@ package app.tabletalk.table
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.tabletalk.roster.JoinResult
-import app.tabletalk.roster.Participant
-import app.tabletalk.roster.ParticipantId
 import app.tabletalk.roster.Roster
+import app.tabletalk.session.Session
+import app.tabletalk.session.SessionState
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 
-// Until peers arrive over the network, this device is the only participant.
-private val LOCAL_ID = ParticipantId("local")
-
-/** Joins and leaves the table as this device and exposes the result as [uiState]. */
-class TableViewModel(
-    private val deviceName: DeviceName,
-    initialRoster: Roster,
+/** Joins and leaves the table through a [Session] and exposes it as [uiState]. */
+class TableViewModel private constructor(
+    private val newSession: () -> Session,
+    firstSession: Session?,
 ) : ViewModel() {
-    /** Starts at an empty table: a constructor of its own, because Swift doesn't see default arguments. */
+    /** [newSession] makes the session for each visit to a table, when [join] is called. */
+    constructor(newSession: () -> Session) : this(newSession, null)
+
+    /** A table on this phone only. A constructor of its own: Swift doesn't see default arguments. */
     constructor(deviceName: DeviceName) : this(deviceName, Roster())
 
-    private val roster = MutableStateFlow(initialRoster)
+    constructor(deviceName: DeviceName, initialRoster: Roster) : this(LocalSession(deviceName, initialRoster))
 
+    private constructor(local: LocalSession) : this({ local }, local)
+
+    private val session = MutableStateFlow(firstSession)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<TableUiState> =
-        roster
+        session
+            .flatMapLatest { it?.state ?: flowOf(SessionState.Idle) }
             .map { it.toUiState() }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, initialRoster.toUiState())
+            .stateIn(viewModelScope, SharingStarted.Eagerly, currentState().toUiState())
 
-    /** Seats this device under its current name; does nothing if it is seated or the table is full. */
+    /** Starts or joins a table; does nothing while already at one. */
     fun join() {
-        roster.update { current ->
-            when (val result = current.join(Participant(LOCAL_ID, deviceName.current()))) {
-                is JoinResult.Joined -> result.roster
-                JoinResult.AlreadyJoined, JoinResult.TableFull -> current
-            }
-        }
+        val current = session.value?.takeUnless { it.state.value is SessionState.Ended }
+        (current ?: newSession().also { session.value = it }).start()
     }
 
-    /** Removes this device from the table. */
+    /** Leaves the table. */
     fun leave() {
-        roster.update { it.leave(LOCAL_ID) }
+        session.value?.leave()
     }
 
-    private fun Roster.toUiState(): TableUiState {
-        val isJoined = LOCAL_ID in this
+    override fun onCleared() = leave()
+
+    private fun currentState() = session.value?.state?.value ?: SessionState.Idle
+
+    private fun SessionState.toUiState(): TableUiState {
+        val active = this as? SessionState.Active
+        // While connecting the button already offers leave, the only way out of a join that hangs.
+        val isJoined = this == SessionState.Connecting || (active != null && active.ownId in active.roster)
         return TableUiState(
             title = "Table",
-            participantNames = participants.map { it.name },
+            participantNames =
+                active
+                    ?.roster
+                    ?.participants
+                    ?.map { it.name }
+                    .orEmpty(),
             isJoined = isJoined,
             actionLabel = if (isJoined) "Leave" else "Join",
+            endReason = (this as? SessionState.Ended)?.reason,
         )
     }
 }
