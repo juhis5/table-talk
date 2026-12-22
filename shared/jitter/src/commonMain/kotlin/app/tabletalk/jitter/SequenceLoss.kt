@@ -1,18 +1,27 @@
 package app.tabletalk.jitter
 
+import app.tabletalk.protocol.Packet
+import app.tabletalk.protocol.PacketHeader
 import kotlin.math.roundToInt
 
 /**
- * Counts one sender's packet loss from the sequence numbers that arrive, as RFC 3550 does:
- * expected is the highest sequence number, extended past each wrap, minus the first, plus one,
- * and lost is expected minus received, never below zero.
+ * Counts one sender's packet loss as RFC 3550 does: expected is the highest sequence number,
+ * extended past each wrap, minus the first, plus one, and lost is expected minus received, never
+ * below zero.
+ *
+ * A packet belongs to the stream being counted when its timestamp is within [config]'s max depth of
+ * what its sequence number predicts from the highest packet. Then a late one counts as received and
+ * a gap ahead, however long, as lost. Any other packet means the sender started over, and so does
+ * the count.
  *
  * Duplicates count as received, as in the RFC. Not thread-safe.
  */
-class SequenceLoss {
-    private var highest = 0
+class SequenceLoss(
+    private val config: JitterConfig,
+) {
+    private var highest: PacketHeader? = null
 
-    /** Packets given to [add] and [restartAt] since the count last started over. */
+    /** Packets given to [add] since the count last started over. */
     var received = 0L
         private set
 
@@ -24,31 +33,31 @@ class SequenceLoss {
     val lossPercent: Int
         get() = if (expected == 0L) 0 else (maxOf(expected - received, 0) * 100.0 / expected).roundToInt()
 
-    /** Counts the packet numbered [sequence], 0 to 65535. */
-    fun add(sequence: Int) {
-        if (received == 0L) {
-            highest = sequence
+    /** Counts [packet], whether or not the jitter buffer kept it. */
+    fun add(packet: Packet) {
+        val header = packet.header
+        val latest = highest
+        if (latest == null || startsOver(latest, header)) {
+            highest = header
+            received = 1
             expected = 1
-        } else {
-            val ahead = sequenceDistance(highest, sequence)
-            if (ahead > 0) {
-                highest = sequence
-                expected += ahead
-            }
+            return
+        }
+        val ahead = sequenceDistance(latest.sequenceNumber, header.sequenceNumber)
+        if (ahead > 0) {
+            highest = header
+            expected += ahead
         }
         received++
     }
 
-    /**
-     * Counts the packet at which [JitterBuffer.add] reported [AddResult.Restarted]. A long outage
-     * is reported that way too, so a jump forward counts the gap as lost. Otherwise the sender
-     * started over, and so does the count.
-     */
-    fun restartAt(sequence: Int) {
-        if (sequenceDistance(highest, sequence) <= 0) {
-            received = 0
-            expected = 0
-        }
-        add(sequence)
-    }
+    private fun startsOver(
+        latest: PacketHeader,
+        header: PacketHeader,
+    ) = config.isTimestampInconsistent(
+        latest.sequenceNumber,
+        latest.timestampSamples,
+        header.sequenceNumber,
+        header.timestampSamples,
+    )
 }

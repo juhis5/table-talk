@@ -13,11 +13,10 @@ data class SenderStats(
     /** Packets lost since this voice was first heard, or since its sender started over. */
     val lossPercent: Int,
     /** Audio held in this sender's jitter buffer. */
-    val jitterMs: Int,
+    val jitterBufferMs: Int,
     /**
-     * Estimated: only the parts this phone can see, which are one frame of capture, [jitterMs] and
-     * the audio still waiting for the speaker. Time on the network is left out, because measuring
-     * it needs the two phones' clocks synchronised.
+     * Estimated: the sender's capture frame (assumed), the jitter buffer depth and this phone's
+     * unplayed output; network transit isn't measured.
      */
     val latencyMs: Int,
 )

@@ -3,6 +3,7 @@ package app.tabletalk.session
 import app.tabletalk.roster.ParticipantId
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 
 private fun Phones.deliverFromBen(
@@ -50,7 +51,7 @@ class LinkStatsTest {
         }
 
     @Test
-    fun `jitter ms is the buffer's depth and latency adds capture and unplayed output`() =
+    fun `jitter buffer ms follows the buffer's depth and latency adds capture and unplayed output`() =
         tableTest {
             host.start()
             val ben = seatedGuest()
@@ -61,13 +62,13 @@ class LinkStatsTest {
             elapse(10)
 
             // Playout took one of the eight frames on this tick.
-            val expected = SenderStats(BEN, lossPercent = 0, jitterMs = 70, latencyMs = 10 + 70 + 20)
-            assertEquals(listOf(expected), host.stats.value.senders)
-            val ofBen =
-                host.stats.value.senders
-                    .single()
-            assertEquals(70, ofBen.jitterMs)
-            assertEquals(100, ofBen.latencyMs)
+            val filled = SenderStats(BEN, lossPercent = 0, jitterBufferMs = 70, latencyMs = 10 + 70 + 20)
+            assertEquals(listOf(filled), host.stats.value.senders)
+
+            elapse(250)
+
+            val drained = SenderStats(BEN, lossPercent = 0, jitterBufferMs = 0, latencyMs = 10 + 0 + 20)
+            assertEquals(listOf(drained), host.stats.value.senders)
         }
 
     @Test
@@ -91,11 +92,30 @@ class LinkStatsTest {
         }
 
     @Test
+    fun `one very late packet does not inflate the loss`() =
+        tableTest {
+            host.start()
+            val ben = seatedGuest()
+            deliverFromBen(ben, (0..100) - 80)
+            elapse(100)
+
+            deliverFromBen(ben, listOf(80, 101, 102))
+            elapse(150)
+
+            assertEquals(
+                0,
+                host.stats.value.senders
+                    .single()
+                    .lossPercent,
+            )
+        }
+
+    @Test
     fun `a sender that starts over is counted afresh`() =
         tableTest {
             host.start()
             val ben = seatedGuest()
-            deliverFromBen(ben, listOf(1000, 1002))
+            deliverFromBen(ben, listOf(40_000, 40_002))
             deliverFromBen(ben, 0..3)
 
             elapse(250)
@@ -136,6 +156,8 @@ class LinkStatsTest {
             hostAudio.speak(level = 2000, frames = 8)
             elapse(250)
 
+            assertNotEquals(LinkStats(), host.stats.value)
+            assertNotEquals(LinkStats(), ben.session.stats.value)
             host.leave()
 
             assertEquals(LinkStats(), host.stats.value)

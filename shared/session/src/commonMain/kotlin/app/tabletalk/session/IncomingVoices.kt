@@ -23,7 +23,7 @@ internal class IncomingVoices(
         var decoder: FrameDecoder,
     ) {
         val buffer = JitterBuffer(JITTER)
-        val loss = SequenceLoss()
+        val loss = SequenceLoss(JITTER)
         val pcm = ShortArray(AudioFormat.SAMPLES_PER_FRAME)
     }
 
@@ -41,23 +41,21 @@ internal class IncomingVoices(
         val senderId = packet.header.senderId
         if (senderId !in seated) return
         val voice = voices.getOrPut(senderId) { Voice(newDecoder()) }
-        val sequence = packet.header.sequenceNumber
+        voice.loss.add(packet)
         if (voice.buffer.add(packet) == AddResult.Restarted) {
-            voice.loss.restartAt(sequence)
             voice.decoder.close()
             voice.decoder = newDecoder()
-        } else {
-            voice.loss.add(sequence)
         }
     }
 
     /** Each heard sender's stats; [outputSamples] is the audio still waiting for the speaker. */
     fun stats(outputSamples: Int): LinkStats {
-        val ownDelayMs = AudioFormat.FRAME_MILLIS + outputSamples / SAMPLES_PER_MS
+        val captureAndOutputMs = AudioFormat.FRAME_MILLIS + outputSamples / SAMPLES_PER_MS
         return LinkStats(
             voices.map { (senderId, voice) ->
-                val jitterMs = voice.buffer.depthMs
-                SenderStats(ParticipantId("$senderId"), voice.loss.lossPercent, jitterMs, ownDelayMs + jitterMs)
+                val jitterBufferMs = voice.buffer.depthMs
+                val latencyMs = captureAndOutputMs + jitterBufferMs
+                SenderStats(ParticipantId("$senderId"), voice.loss.lossPercent, jitterBufferMs, latencyMs)
             },
         )
     }

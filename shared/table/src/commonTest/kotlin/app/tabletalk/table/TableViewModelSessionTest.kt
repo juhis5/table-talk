@@ -142,22 +142,17 @@ class TableViewModelSessionTest {
         made.single().stats.value =
             LinkStats(
                 listOf(
-                    SenderStats(ParticipantId("0"), lossPercent = 3, jitterMs = 40, latencyMs = 60),
-                    SenderStats(ParticipantId("7"), lossPercent = 0, jitterMs = 50, latencyMs = 70),
+                    SenderStats(ParticipantId("0"), lossPercent = 3, jitterBufferMs = 40, latencyMs = 60),
+                    SenderStats(ParticipantId("7"), lossPercent = 0, jitterBufferMs = 50, latencyMs = 70),
                 ),
             )
 
-        val rows =
-            listOf(
-                SenderLinkUiState("Ana", lossPercent = 3, jitterMs = 40, latencyMs = 60),
-                SenderLinkUiState("7", lossPercent = 0, jitterMs = 50, latencyMs = 70),
-            )
-        assertEquals(LinkStatsUiState("Connected", rows), viewModel.linkStats.value)
-        val ana =
-            viewModel.linkStats.value.senders
-                .first()
-        assertEquals("Ana", ana.name)
-        assertEquals(listOf(3, 40, 60), listOf(ana.lossPercent, ana.jitterMs, ana.latencyMs))
+        val shown = viewModel.linkStats.value
+        assertEquals("Connected", shown.connectionLabel)
+        assertEquals(
+            listOf(listOf("Ana", 3, 40, 60), listOf("7", 0, 50, 70)),
+            shown.senders.map { listOf(it.name, it.lossPercent, it.jitterBufferMs, it.latencyMs) },
+        )
     }
 
     @Test

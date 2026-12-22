@@ -45,6 +45,20 @@ data class JitterConfig(
     val samplesPerFrame: Long get() = frameDurationMs.toLong() * SAMPLES_PER_MS
 }
 
+/**
+ * Whether [timestamp] is more than the max depth from what [sequence] predicts, counting frame by
+ * frame from the packet numbered [fromSequence] and stamped [fromTimestamp].
+ */
+internal fun JitterConfig.isTimestampInconsistent(
+    fromSequence: Int,
+    fromTimestamp: Long,
+    sequence: Int,
+    timestamp: Long,
+): Boolean {
+    val predicted = fromTimestamp + sequenceDistance(fromSequence, sequence) * samplesPerFrame
+    return abs(timestampDistance(predicted, timestamp)) > maxDepthMs.toLong() * SAMPLES_PER_MS
+}
+
 /** What [JitterBuffer.add] did with a packet. */
 sealed interface AddResult {
     /** The packet is held for playout. */
@@ -202,7 +216,7 @@ class JitterBuffer(
     private fun isRestart(
         sequence: Int,
         timestamp: Long,
-    ): Boolean = seenAny && (isFarFromPlayout(sequence) || isTimestampInconsistent(sequence, timestamp))
+    ): Boolean = seenAny && (isFarFromPlayout(sequence) || isFarFromLastHeld(sequence, timestamp))
 
     private fun isFarFromPlayout(sequence: Int): Boolean {
         val position =
@@ -213,13 +227,10 @@ class JitterBuffer(
         return abs(sequenceDistance(position, sequence)).toLong() * config.frameDurationMs > config.maxDepthMs
     }
 
-    private fun isTimestampInconsistent(
+    private fun isFarFromLastHeld(
         sequence: Int,
         timestamp: Long,
-    ): Boolean {
-        val predicted = lastTimestamp + sequenceDistance(lastSequence, sequence) * config.samplesPerFrame
-        return abs(timestampDistance(predicted, timestamp)) > config.maxDepthMs.toLong() * SAMPLES_PER_MS
-    }
+    ) = config.isTimestampInconsistent(lastSequence, lastTimestamp, sequence, timestamp)
 
     // Skips playout ahead past the dropped frames, so a dropped slot is not also called missing.
     private fun dropEarliestPastMaxDepth() {

@@ -14,7 +14,7 @@ data class SenderLinkUiState(
     /** The participant's name, or their sender id when the roster doesn't list them. */
     val name: String,
     val lossPercent: Int,
-    val jitterMs: Int,
+    val jitterBufferMs: Int,
     /** Estimated, and without the time on the network. */
     val latencyMs: Int,
 )
@@ -33,7 +33,7 @@ internal fun linkStatsUiState(
         connectionLabel = state.connectionLabel(),
         senders =
             stats.senders.map {
-                SenderLinkUiState(names[it.id] ?: it.id.value, it.lossPercent, it.jitterMs, it.latencyMs)
+                SenderLinkUiState(names[it.id] ?: it.id.value, it.lossPercent, it.jitterBufferMs, it.latencyMs)
             },
     )
 }
