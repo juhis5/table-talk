@@ -3,6 +3,7 @@ package app.tabletalk.opus
 import org.gradle.api.DefaultTask
 import org.gradle.api.Project
 import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.FileSystemOperations
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Input
@@ -27,6 +28,7 @@ abstract class BuildOpusForIos
     @Inject
     constructor(
         private val processes: ExecOperations,
+        private val files: FileSystemOperations,
     ) : DefaultTask() {
         @get:InputDirectory
         @get:PathSensitive(PathSensitivity.RELATIVE)
@@ -45,6 +47,9 @@ abstract class BuildOpusForIos
 
         @TaskAction
         fun build() {
+            // Objects built with other compiler flags would otherwise be kept.
+            files.delete { delete(temporaryDir) }
+            temporaryDir.mkdirs()
             // configure takes the compiler as one string, so the target flags ride along in CC.
             val clang = "xcrun --sdk ${sdk.get()} clang -arch arm64 ${minVersionFlag.get()}"
             run(
@@ -59,6 +64,8 @@ abstract class BuildOpusForIos
                 "--disable-doc",
                 "--disable-extra-programs",
                 "--quiet",
+                // Unpacking gives every file a new time, which would make `make` rerun automake.
+                "--disable-maintainer-mode",
                 "CC=$clang",
                 "CFLAGS=-O2",
             )

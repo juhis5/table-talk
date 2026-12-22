@@ -23,7 +23,8 @@ kotlin.targets.withType<KotlinNativeTarget>().configureEach {
                     .dir("lib")
                     .asFile.path,
             )
-            tasks.named(interopProcessingTaskName) { dependsOn(buildOpus) }
+            // The interop task tracks the headers but not the library it embeds.
+            tasks.named(interopProcessingTaskName) { inputs.files(buildOpus) }
         }
     }
 }

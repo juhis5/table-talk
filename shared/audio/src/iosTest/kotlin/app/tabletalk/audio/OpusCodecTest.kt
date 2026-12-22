@@ -77,13 +77,17 @@ class OpusCodecTest {
     }
 
     @Test
-    fun aFrameThatIsNotOpusIsConcealed() {
+    fun aFrameThatIsNotTenMillisOfOpusIsConcealed() {
+        val empty = byteArrayOf()
+        val malformed = byteArrayOf(3, 0)
+        // Configuration 29 of RFC 6716 table 2: 5 ms of fullband CELT.
+        val fiveMillis = byteArrayOf((29 shl 3).toByte(), 1, 2, 3)
         val concealedLevel = rms(tone.settled()) / 2
-        for (notOpus in listOf(byteArrayOf(), byteArrayOf(3, 0))) {
+        for (bad in listOf(empty, malformed, fiveMillis)) {
             frames.take(SETTLED_FRAMES).forEach(::play)
 
-            assertTrue(rms(play(notOpus)) > concealedLevel, "played ${notOpus.size} bytes")
-            assertTrue(rms(conceal(nextFrame = notOpus)) > concealedLevel, "recovered from ${notOpus.size} bytes")
+            assertTrue(rms(play(bad)) > concealedLevel, "played ${bad.size} bytes")
+            assertTrue(rms(conceal(nextFrame = bad)) > concealedLevel, "recovered from ${bad.size} bytes")
         }
     }
 

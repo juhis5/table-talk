@@ -18,12 +18,6 @@ import opus.opus_encoder_create
 import opus.opus_encoder_ctl
 import opus.opus_encoder_destroy
 
-private const val BITRATE_BPS = 24_000
-
-// Opus spends bits on forward error correction only when it expects loss. A guess until the first
-// device measurements.
-private const val EXPECTED_LOSS_PERCENT = 10
-
 // The largest Opus packet for one frame (RFC 6716 §3.2.1: 1275 bytes plus the TOC byte).
 private const val MAX_FRAME_BYTES = 1276
 
@@ -47,10 +41,10 @@ class OpusEncoder : FrameEncoder {
     private var isClosed = false
 
     init {
-        set(OPUS_SET_BITRATE_REQUEST, BITRATE_BPS)
+        set(OPUS_SET_BITRATE_REQUEST, OpusSettings.BITRATE_BPS)
         set(OPUS_SET_SIGNAL_REQUEST, OPUS_SIGNAL_VOICE)
         set(OPUS_SET_INBAND_FEC_REQUEST, 1)
-        set(OPUS_SET_PACKET_LOSS_PERC_REQUEST, EXPECTED_LOSS_PERCENT)
+        set(OPUS_SET_PACKET_LOSS_PERC_REQUEST, OpusSettings.EXPECTED_LOSS_PERCENT)
     }
 
     private fun set(
