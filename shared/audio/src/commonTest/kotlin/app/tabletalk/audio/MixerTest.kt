@@ -47,6 +47,13 @@ class MixerTest {
     }
 
     @Test
+    fun theSumIsClippedOnceAtTheEndNotAfterEachVoice() {
+        mixer.mix(mapOf(1 to voice(30_000), 2 to voice(30_000), 3 to voice(-30_000)), out)
+
+        assertContentEquals(voice(30_000), out)
+    }
+
+    @Test
     fun aloneAtTheTableTheMixIsSilence() {
         out.fill(9)
 
