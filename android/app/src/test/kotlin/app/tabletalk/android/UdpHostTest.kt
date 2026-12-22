@@ -94,6 +94,9 @@ class UdpHostTest {
         repeat(100) { guest.say(byteArrayOf(it.toByte())) }
         guest().say(byteArrayOf(100))
         awaitGuests { it.size == 2 }
+        // The host drops silent guests only after it has stored the datagram it just received.
+        nowMs = 5_000
+        awaitGuests { it.isEmpty() }
         host.close()
         val kept = runBlocking { withTimeout(TIMEOUT_MS) { host.received.toList() } }
 

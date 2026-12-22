@@ -116,6 +116,7 @@ internal class HotspotTransport(
         before: Set<InetAddress>,
     ): InetAddress {
         repeat(ADDRESS_POLLS) { poll ->
+            if (synchronized(lock) { isClosed }) throw IOException(STOPPED)
             val allowExisting = poll >= POLLS_FOR_NEW_ADDRESS
             chooseHotspotAddress(before, addresses.current(), allowExisting)?.let { return it }
             delay(pollMs)

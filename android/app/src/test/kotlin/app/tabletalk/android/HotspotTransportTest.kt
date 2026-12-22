@@ -163,6 +163,21 @@ class HotspotTransportTest {
         }
 
     @Test
+    fun failsToOpenWithTheReasonWhenTheHotspotStopsBeforeItHasAnAddress() =
+        runBlocking {
+            val hotspot =
+                FakeHotspot {
+                    succeed()
+                    listener.onStopped()
+                }
+
+            val failure =
+                assertFailsWith<IOException> { transport(hotspot, FakeAddresses(appearsAt = Int.MAX_VALUE)).open() }
+
+            assertEquals("The hotspot stopped", failure.message)
+        }
+
+    @Test
     fun hostsOnAnAddressThePhoneHadBeforeTheHotspotStarted() =
         runBlocking {
             val addresses = FakeAddresses(appearsAt = 1)
