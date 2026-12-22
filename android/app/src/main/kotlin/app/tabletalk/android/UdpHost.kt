@@ -4,6 +4,7 @@ import app.tabletalk.transport.Datagram
 import app.tabletalk.transport.GuestLink
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -44,6 +45,7 @@ internal class UdpHost(
         var heardAtMs: Long,
     )
 
+    private val scope = CoroutineScope(Dispatchers.IO)
     private val socket = DatagramSocket(null)
     private val incoming = Channel<Datagram>(BUFFERED_DATAGRAMS, BufferOverflow.DROP_OLDEST)
 
@@ -64,8 +66,9 @@ internal class UdpHost(
     fun open(address: InetAddress): Int {
         socket.bind(InetSocketAddress(address, 0))
         socket.soTimeout = sweepMs
-        CoroutineScope(Dispatchers.IO).launch { receiveUntilClosed() }
-        return socket.localPort
+        val port = socket.localPort
+        scope.launch { receiveUntilClosed() }
+        return port
     }
 
     /** Sends [bytes] to [to]; does nothing when it has left. Cheap enough for the audio thread. */
@@ -88,6 +91,7 @@ internal class UdpHost(
             publish()
         }
         incoming.close()
+        scope.cancel()
     }
 
     private fun receiveUntilClosed() {

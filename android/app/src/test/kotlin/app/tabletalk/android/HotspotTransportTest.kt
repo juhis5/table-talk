@@ -22,8 +22,7 @@ import kotlin.test.assertTrue
 private const val TIMEOUT_MS = 5_000L
 
 private class FakeLease : HotspotLease {
-    override val ssid = "AndroidShare_1234"
-    override val password = "correct horse"
+    override val credentials = HotspotCredentials("AndroidShare_1234", "correct horse")
     var isClosed = false
 
     override fun close() {
@@ -45,6 +44,23 @@ private class FakeHotspot(
     }
 
     fun succeed() = listener.onStarted(lease)
+}
+
+/** Has the hotspot's address from look number [appearsAt] on: the first look is before it starts. */
+private class FakeAddresses(
+    private val appearsAt: Int,
+) : HostAddresses {
+    private var looks = 0
+    var isClosed = false
+
+    override fun current(): Set<InetAddress> {
+        looks++
+        return if (looks < appearsAt) emptySet() else setOf(InetAddress.getByName("192.168.43.1"))
+    }
+
+    override fun close() {
+        isClosed = true
+    }
 }
 
 class HotspotTransportTest {
@@ -85,7 +101,7 @@ class HotspotTransportTest {
     fun releasesTheHotspotWhenNoNewAddressAppears() =
         runBlocking {
             val hotspot = FakeHotspot { succeed() }
-            val transport = transport(hotspot, appears = false)
+            val transport = transport(hotspot, FakeAddresses(appearsAt = Int.MAX_VALUE))
 
             val failure = assertFailsWith<IOException> { transport.open() }
 
@@ -122,6 +138,29 @@ class HotspotTransportTest {
         }
 
     @Test
+    fun endsReceivedWhenTetheringTakesTheRunningHotspot() =
+        runBlocking {
+            val hotspot = FakeHotspot { succeed() }
+            val transport = transport(hotspot)
+            transport.open()
+
+            hotspot.listener.onFailed("Tethering started")
+
+            withTimeout(TIMEOUT_MS) { transport.received.collect() }
+            assertTrue(hotspot.lease.isClosed)
+        }
+
+    @Test
+    fun hostsOnAnAddressThePhoneHadBeforeTheHotspotStarted() =
+        runBlocking {
+            val addresses = FakeAddresses(appearsAt = 1)
+            val transport = transport(FakeHotspot { succeed() }, addresses)
+
+            assertEquals("192.168.43.1", (transport.open() as Invite.Hotspot).hostAddress)
+            assertTrue(addresses.isClosed)
+        }
+
+    @Test
     fun staysClosedWhenClosedBeforeOpening() =
         runBlocking {
             val hotspot = FakeHotspot()
@@ -136,19 +175,14 @@ class HotspotTransportTest {
 
     private fun transport(
         hotspot: Hotspot,
-        appears: Boolean = true,
+        addresses: HostAddresses = FakeAddresses(appearsAt = 3),
     ): HotspotTransport {
-        var looks = 0
-        val addresses = {
-            // The address is there from the third look: the one before starting and one early poll miss it.
-            if (appears && ++looks > 2) setOf(InetAddress.getByName("192.168.43.1")) else emptySet()
-        }
         val udp = UdpHost({ 0L }, sweepMs = 10)
         // The hotspot's address doesn't exist on the test machine, so the socket listens on loopback.
         val listenOn = { address: InetAddress ->
             listenedOn = address.hostAddress
             udp.open(InetAddress.getLoopbackAddress())
         }
-        return HotspotTransport(hotspot, addresses, udp, pollMs = 1, polls = 3, listenOn).also { transports += it }
+        return HotspotTransport(hotspot, { addresses }, udp, pollMs = 1, listenOn).also { transports += it }
     }
 }

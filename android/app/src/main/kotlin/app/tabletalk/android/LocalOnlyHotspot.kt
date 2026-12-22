@@ -16,7 +16,7 @@ internal class LocalOnlyHotspot(
         try {
             wifi.startLocalOnlyHotspot(callback(listener), null)
         } catch (_: SecurityException) {
-            listener.onFailed("Allow Table-talk to find nearby devices and turn location on, then try again")
+            listener.onFailed(permissionText())
         } catch (_: IllegalStateException) {
             listener.onFailed("A hotspot is already being started; try again in a moment")
         }
@@ -24,7 +24,15 @@ internal class LocalOnlyHotspot(
 
     private fun callback(listener: HotspotListener) =
         object : LocalOnlyHotspotCallback() {
-            override fun onStarted(reservation: LocalOnlyHotspotReservation) = listener.onStarted(lease(reservation))
+            override fun onStarted(reservation: LocalOnlyHotspotReservation) {
+                val credentials = credentialsOf(reservation)
+                if (credentials.ssid.isEmpty()) {
+                    reservation.close()
+                    listener.onFailed("The phone didn't say what its hotspot is called")
+                } else {
+                    listener.onStarted(lease(reservation, credentials))
+                }
+            }
 
             override fun onFailed(reason: Int) = listener.onFailed(failureText(reason))
 
@@ -38,7 +46,7 @@ internal class LocalOnlyHotspot(
             }
 
             LocalOnlyHotspotCallback.ERROR_INCOMPATIBLE_MODE -> {
-                "Turn off your phone's hotspot or tethering, then try again"
+                "Turn off tethering, keep Table-talk open and try again"
             }
 
             LocalOnlyHotspotCallback.ERROR_TETHERING_DISALLOWED -> {
@@ -50,18 +58,26 @@ internal class LocalOnlyHotspot(
             }
         }
 
-    private fun lease(reservation: LocalOnlyHotspotReservation): HotspotLease {
-        val (name, passphrase) =
-            when {
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> credentials(reservation)
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> credentialsBeforeAndroid13(reservation)
-                else -> credentialsOnAndroid10(reservation)
-            }
-        return object : HotspotLease {
-            override val ssid = name
-            override val password = passphrase
-
-            override fun close() = reservation.close()
+    private fun permissionText(): String =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            "Allow Table-talk to find nearby devices, then try again"
+        } else {
+            "Allow Table-talk to use location, turn location on, then try again"
         }
+
+    private fun credentialsOf(reservation: LocalOnlyHotspotReservation): HotspotCredentials =
+        when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> credentials(reservation)
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> credentialsBeforeAndroid13(reservation)
+            else -> credentialsOnAndroid10(reservation)
+        }
+
+    private fun lease(
+        reservation: LocalOnlyHotspotReservation,
+        joinWith: HotspotCredentials,
+    ) = object : HotspotLease {
+        override val credentials = joinWith
+
+        override fun close() = reservation.close()
     }
 }

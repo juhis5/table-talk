@@ -13,8 +13,10 @@ import kotlinx.coroutines.flow.StateFlow
 import java.io.IOException
 import java.net.InetAddress
 
-// The address usually appears right after the hotspot starts; give up after 5 s (50 x 100 ms).
+// The address usually appears right after the hotspot starts. After 1 s (10 x 100 ms) an address the
+// phone already had will do, and after 5 s open() gives up.
 private const val ADDRESS_POLL_MS = 100L
+private const val POLLS_FOR_NEW_ADDRESS = 10
 private const val ADDRESS_POLLS = 50
 
 /**
@@ -25,21 +27,21 @@ private const val ADDRESS_POLLS = 50
  */
 internal class HotspotTransport(
     private val hotspot: Hotspot,
-    private val localAddresses: () -> Set<InetAddress>,
+    private val watchAddresses: () -> HostAddresses,
     private val udp: UdpHost,
     private val pollMs: Long = ADDRESS_POLL_MS,
-    private val polls: Int = ADDRESS_POLLS,
     private val listenOn: (InetAddress) -> Int = udp::open,
 ) : HostTransport {
     constructor(context: Context) : this(
         LocalOnlyHotspot(context),
-        ::localAddresses,
+        { NonClientAddresses(context) },
         UdpHost(SystemClock::elapsedRealtime),
     )
 
     private val started = CompletableDeferred<HotspotLease>()
 
-    // Guarded by started: the hotspot's callbacks and close() come from different threads.
+    // Guards the two below: the hotspot's callbacks and close() come from different threads.
+    private val lock = Any()
     private var lease: HotspotLease? = null
     private var isClosed = false
 
@@ -53,6 +55,8 @@ internal class HotspotTransport(
 
             override fun onFailed(reason: String) {
                 started.completeExceptionally(IOException(reason))
+                // Android also reports a running hotspot lost to tethering this way.
+                close()
             }
 
             override fun onStopped() = close()
@@ -61,14 +65,11 @@ internal class HotspotTransport(
     override suspend fun open(): Invite {
         var isOpen = false
         try {
-            if (synchronized(started) { isClosed }) throw IOException("The connection is already closed")
-            val before = localAddresses()
-            hotspot.start(listener)
-            val running = started.await()
-            val address = awaitAddress(before)
+            if (synchronized(lock) { isClosed }) throw IOException("The connection is already closed")
+            val (credentials, address) = watchAddresses().use { startHotspot(it) }
             // Only the hotspot's address, so nobody on another network this phone is on can take a seat.
             val port = listenOn(address)
-            val invite = Invite.Hotspot(running.ssid, running.password, address.hostAddress.orEmpty(), port)
+            val invite = Invite.Hotspot(credentials.ssid, credentials.password, address.hostAddress.orEmpty(), port)
             isOpen = true
             return invite
         } finally {
@@ -82,7 +83,7 @@ internal class HotspotTransport(
     ) = udp.send(to, bytes)
 
     override fun close() {
-        synchronized(started) {
+        synchronized(lock) {
             isClosed = true
             lease?.close()
             lease = null
@@ -93,16 +94,26 @@ internal class HotspotTransport(
 
     // A hotspot can start after open() was cancelled; it must not stay up.
     private fun keep(running: HotspotLease) {
-        synchronized(started) {
+        synchronized(lock) {
             if (isClosed) return running.close()
             lease = running
         }
         started.complete(running)
     }
 
-    private suspend fun awaitAddress(before: Set<InetAddress>): InetAddress {
-        repeat(polls) {
-            chooseHotspotAddress(before, localAddresses())?.let { return it }
+    private suspend fun startHotspot(addresses: HostAddresses): Pair<HotspotCredentials, InetAddress> {
+        val before = addresses.current()
+        hotspot.start(listener)
+        return started.await().credentials to awaitAddress(addresses, before)
+    }
+
+    private suspend fun awaitAddress(
+        addresses: HostAddresses,
+        before: Set<InetAddress>,
+    ): InetAddress {
+        repeat(ADDRESS_POLLS) { poll ->
+            val allowExisting = poll >= POLLS_FOR_NEW_ADDRESS
+            chooseHotspotAddress(before, addresses.current(), allowExisting)?.let { return it }
             delay(pollMs)
         }
         throw IOException("The hotspot started but has no network address")
