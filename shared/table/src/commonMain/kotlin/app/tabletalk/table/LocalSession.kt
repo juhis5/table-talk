@@ -4,6 +4,7 @@ import app.tabletalk.roster.JoinResult
 import app.tabletalk.roster.Participant
 import app.tabletalk.roster.ParticipantId
 import app.tabletalk.roster.Roster
+import app.tabletalk.session.LinkStats
 import app.tabletalk.session.Session
 import app.tabletalk.session.SessionState
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +22,9 @@ internal class LocalSession(
     initialRoster: Roster,
 ) : Session {
     override val state = MutableStateFlow(SessionState.Active(initialRoster, LOCAL_ID))
+
+    // Nothing is sent or received, so there is never anything to count.
+    override val stats = MutableStateFlow(LinkStats())
 
     /** Seats this phone under its current name; does nothing if it is seated or the table is full. */
     override fun start() {

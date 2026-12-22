@@ -130,7 +130,7 @@ internal class FakeSpeaker : AudioOutput {
     val played = mutableListOf<Int>()
     var isOn = false
         private set
-    override val bufferedSamples: Int get() = error("not used by a session")
+    override var bufferedSamples = 0
 
     override fun start() {
         isOn = true
