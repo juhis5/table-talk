@@ -2,7 +2,6 @@ package app.tabletalk.android
 
 import app.tabletalk.session.Session
 import app.tabletalk.session.SessionState
-import app.tabletalk.transport.Invite
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,8 +34,6 @@ internal fun foregroundRefusal(enterForeground: () -> Unit): String? =
  */
 class HostedSession internal constructor(
     private val session: Session,
-    /** What guests need to join, while the table is open. */
-    val invite: StateFlow<Invite?>,
     private val scope: CoroutineScope,
     private val startService: (HostedSession) -> Unit,
     private val release: () -> Unit,

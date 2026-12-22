@@ -36,8 +36,7 @@ class HostSession(
     private var frames = 0
     private val mutableInvite = MutableStateFlow<Invite?>(null)
 
-    /** What guests need to join, while the table is open. */
-    val invite: StateFlow<Invite?> = mutableInvite.asStateFlow()
+    override val invite: StateFlow<Invite?> = mutableInvite.asStateFlow()
 
     override val state: StateFlow<SessionState> = lifecycle.state
 

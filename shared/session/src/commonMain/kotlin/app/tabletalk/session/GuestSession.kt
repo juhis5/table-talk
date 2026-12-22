@@ -9,13 +9,15 @@ import app.tabletalk.transport.ConnectResult
 import app.tabletalk.transport.GuestTransport
 import app.tabletalk.transport.Invite
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 // docs/PROTOCOL.md, Delivery: every 250 ms.
 private const val FRAMES_PER_HELLO_REPEAT = 250 / AudioFormat.FRAME_MILLIS
 
 /**
- * A guest's [Session]: connects to the host that issued [invite] and takes part in its table.
+ * A guest's [Session]: connects to the host that issued [hostInvite] and takes part in its table.
  * Leaving closes [transport], which is how the host learns of it.
  *
  * [scope] does all the work and must run on a single thread; it is the audio-processing thread of
@@ -23,7 +25,7 @@ private const val FRAMES_PER_HELLO_REPEAT = 250 / AudioFormat.FRAME_MILLIS
  */
 class GuestSession(
     name: String,
-    private val invite: Invite,
+    private val hostInvite: Invite,
     private val transport: GuestTransport,
     audio: SessionAudio,
     scope: CoroutineScope,
@@ -36,6 +38,8 @@ class GuestSession(
 
     override val state: StateFlow<SessionState> = lifecycle.state
 
+    override val invite: StateFlow<Invite?> = MutableStateFlow<Invite?>(null).asStateFlow()
+
     override val stats: StateFlow<LinkStats> = pipeline.stats
 
     override fun start() = lifecycle.start(::runSeat, ::release)
@@ -43,7 +47,7 @@ class GuestSession(
     override fun leave() = lifecycle.leave()
 
     private suspend fun runSeat(): String {
-        if (transport.connect(invite) != ConnectResult.Connected) return "Couldn't reach the host"
+        if (transport.connect(hostInvite) != ConnectResult.Connected) return "Couldn't reach the host"
         transport.send(hello)
         runLink(transport.received, ::onFrame, ::receive)
         return "Lost the connection to the host"

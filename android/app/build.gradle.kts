@@ -150,6 +150,7 @@ dependencies {
     implementation(project(":shared:table"))
     implementation(libs.oboe)
     implementation(libs.sentry.android)
+    implementation(libs.zxing.core)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)

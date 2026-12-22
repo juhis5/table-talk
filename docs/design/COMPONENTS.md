@@ -6,25 +6,47 @@ platform; tokens come from `design/tokens.json`. One entry per component, added 
 
 ## Table screen
 
-Shows who is at the table and lets this device join or leave. `TableScreen` on both: Compose in
-`android/app`, SwiftUI in `ios/TableTalk`.
+Shows who is at the table and lets this device host or join it, and leave. `TableScreen` on both:
+Compose in `android/app`, SwiftUI in `ios/TableTalk`.
 
 - **Data:** `TableUiState` from the shared `TableViewModel`: `title`, `participantNames`,
-  `isJoined`, `actionLabel`; and `settingsButtonLabel` from the shared `CrashReportsViewModel`.
-  State, strings and actions all come from the view models; a screen defines no UI strings of its
-  own.
-- **Layout:** title on top in the primary colour, one line per participant in join order, then the
-  join button and below it the settings button. A long list scrolls and never pushes the buttons
-  off screen. Content stays inside the safe drawing area, while the background runs edge to edge.
-  Everything is separated by `space.md` and padded by `space.md` from the edges.
-- **Join button:** its text is `actionLabel` ("Join" when `isJoined` is false, "Leave" when it is
-  true) and it calls the view model's `join()` or `leave()` to match. Corner radius `radius.md`,
-  primary colour, text in `type.body`.
+  `isJoined`, `actionLabel`, `endReason`, `invite`; and `settingsButtonLabel` from the shared
+  `CrashReportsViewModel`. State, strings and actions all come from the view models; a screen
+  defines no UI strings of its own.
+- **Layout:** title on top in the primary colour, then `endReason` when set, the invite QR while
+  `invite` is set, one line per participant in join order, the join button and below it the
+  settings button. The QR, the roster and the debug overlay scroll together and never push the
+  buttons off screen. Content stays inside the safe drawing area, while the background runs edge to
+  edge. Everything is separated by `space.md` and padded by `space.md` from the edges.
+- **Join button:** its text is `actionLabel` ("Host a table" or "Join" when `isJoined` is false,
+  "Leave" when it is true) and it calls the view model's `join()` or `leave()` to match. Corner
+  radius `radius.md`, primary colour, text in `type.body`.
 - **Settings button:** a text button labelled `settingsButtonLabel` from `CrashReportsUiState`; it
   opens the settings screen.
+- **Hosting permissions (Android):** tapping "Host a table" first asks for the missing ones:
+  microphone, nearby devices and notifications (before Android 13: microphone and location). The
+  table starts whatever the answer, and a refusal it can't run without ends it with `endReason`.
 - **Background:** `color.surface`.
-- **Snapshot:** the approved image of the joined state, in `android/app/src/test/snapshots/` and
-  `ios/TableTalkTests/__Snapshots__/`.
+- **Snapshot:** joined, the host's start screen, a refused start, opening and hosting with the QR, in
+  `android/app/src/test/snapshots/`; joined in `ios/TableTalkTests/__Snapshots__/`.
+- **Platforms:** iOS doesn't show `endReason` or the invite QR yet.
+
+## Invite QR
+
+`invite` as a QR code, on the table screen. `InviteQr` on Android.
+
+- **Data:** `InviteUiState`: `text`, and `description` for screen readers.
+- **Layout:** black modules on a white square with a 4-module quiet zone, whatever the theme. As
+  large as the screen's width allows, and smaller where the height would cut it off.
+
+## Debug overlay
+
+How each voice is arriving, below the roster while at a table, in debug builds only.
+`DebugOverlay` on Android.
+
+- **Data:** `LinkStatsUiState` from `TableViewModel.linkStats`: `connectionLabel`, then
+  `name: summary` for each sender. Text in `type.body`.
+- **Snapshot:** hosting with the overlay, in `android/app/src/test/snapshots/`.
 
 ## Crash report question
 

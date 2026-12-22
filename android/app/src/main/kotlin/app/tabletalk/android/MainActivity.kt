@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -12,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.tabletalk.diagnostics.CrashReportsViewModel
+import app.tabletalk.table.TableRole
 import app.tabletalk.table.TableViewModel
 import java.io.File
 
@@ -19,9 +21,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            val viewModel = viewModel { TableViewModel(AndroidDeviceName(applicationContext.contentResolver)) }
+            val viewModel =
+                viewModel { TableViewModel(TableRole.HOST) { HostedTable(applicationContext).newSession() } }
             val crashReports = viewModel { crashReportsViewModel() }
-            val state by viewModel.uiState.collectAsStateWithLifecycle()
             val crashState by crashReports.uiState.collectAsStateWithLifecycle()
             var isSettingsOpen by rememberSaveable { mutableStateOf(false) }
             TableTalkTheme {
@@ -29,13 +31,7 @@ class MainActivity : ComponentActivity() {
                     BackHandler { isSettingsOpen = false }
                     SettingsScreen(crashState, onAllow = crashReports::allow, onDecline = crashReports::decline)
                 } else {
-                    TableScreen(
-                        state,
-                        settingsLabel = crashState.settingsButtonLabel,
-                        onJoin = viewModel::join,
-                        onLeave = viewModel::leave,
-                        onOpenSettings = { isSettingsOpen = true },
-                    )
+                    Table(viewModel, crashState.settingsButtonLabel, onOpenSettings = { isSettingsOpen = true })
                     if (crashState.showFirstLaunchQuestion) {
                         FirstLaunchQuestion(
                             crashState,
@@ -46,6 +42,24 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    @Composable
+    private fun Table(
+        viewModel: TableViewModel,
+        settingsLabel: String,
+        onOpenSettings: () -> Unit,
+    ) {
+        val state by viewModel.uiState.collectAsStateWithLifecycle()
+        val linkStats by viewModel.linkStats.collectAsStateWithLifecycle()
+        TableScreen(
+            state,
+            settingsLabel,
+            onJoin = hostAction(viewModel::join),
+            onLeave = viewModel::leave,
+            onOpenSettings = onOpenSettings,
+            linkStats = linkStats.takeIf { BuildConfig.DEBUG && state.isJoined },
+        )
     }
 
     private fun crashReportsViewModel() =
