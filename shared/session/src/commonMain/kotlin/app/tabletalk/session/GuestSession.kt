@@ -31,7 +31,7 @@ class GuestSession(
     private val lifecycle = SessionLifecycle(scope)
     private val pipeline = AudioPipeline(audio)
     private val hello = ControlMessage.Hello(wireName(name)).encode()
-    private var isWelcomed = false
+    private var ownId: Int? = null
     private var frames = 0
 
     override val state: StateFlow<SessionState> = lifecycle.state
@@ -50,7 +50,7 @@ class GuestSession(
     private fun onFrame() {
         if (++frames == FRAMES_PER_HELLO_REPEAT) {
             frames = 0
-            if (!isWelcomed) transport.send(hello)
+            if (ownId == null) transport.send(hello)
         }
         pipeline.tick(transport::send)
     }
@@ -73,10 +73,13 @@ class GuestSession(
     }
 
     // Welcomes carry no revision, so each one is applied; a stale one is put right by the next repeat.
+    // The host never moves a seated guest, so a welcome naming another id is not for this seat.
     private fun seated(welcome: ControlMessage.Welcome) {
-        isWelcomed = true
-        pipeline.start(welcome.guestSenderId)
-        pipeline.incoming.keep(welcome.roster.map { it.senderId }.toSet())
-        lifecycle.activate(activeState(welcome.guestSenderId, welcome.roster))
+        val id = welcome.guestSenderId
+        if (ownId != null && ownId != id) return
+        ownId = id
+        pipeline.start(id)
+        pipeline.incoming.keep(welcome.roster.map { it.senderId }.toSet() - id)
+        lifecycle.activate(activeState(id, welcome.roster))
     }
 }

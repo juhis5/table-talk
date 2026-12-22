@@ -1,6 +1,7 @@
 package app.tabletalk.session
 
 import app.tabletalk.audio.AudioFormat
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -37,13 +38,21 @@ internal class SessionLifecycle(
             scope.launch(start = CoroutineStart.ATOMIC) {
                 var reason: String? = null
                 try {
-                    reason = link()
+                    reason = failureOf(link)
                 } finally {
                     release()
                     mutableState.value = SessionState.Ended(reason)
                 }
             }
     }
+
+    // An adapter that throws, such as a hotspot that won't start, ends the session with a reason
+    // the user can see instead of reading as a leave and crashing the caller's scope.
+    private suspend fun failureOf(link: suspend () -> String): String =
+        runCatching { link() }.getOrElse { failure ->
+            if (failure is CancellationException) throw failure
+            "The connection failed: ${failure.message ?: failure::class.simpleName}"
+        }
 
     fun activate(state: SessionState.Active) {
         mutableState.value = state

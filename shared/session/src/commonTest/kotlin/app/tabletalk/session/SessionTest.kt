@@ -292,15 +292,48 @@ class SessionTest {
     fun `an unchanged table is only welcomed once a second`() =
         tableTest {
             host.start()
+            repeat(2) { seatedGuest("Guest $it") }
             var welcomes = 0
-            link.loses = { welcomes++ < 0 }
-            repeat(7) { seatedGuest("Guest $it") }
-            welcomes = 0
+            link.loses = { bytes ->
+                val decoded = ControlMessage.decode(bytes) as? ControlDecodeResult.Decoded
+                if (decoded?.message is ControlMessage.Welcome) welcomes++
+                false
+            }
 
-            seatedGuest("Late")
             elapse(2000)
 
-            assertEquals(14, welcomes)
+            assertEquals(4, welcomes)
+        }
+
+    @Test
+    fun `a hello at a full table changes nothing for the seated guests`() =
+        tableTest {
+            host.start()
+            repeat(7) { seatedGuest("Guest $it") }
+            var welcomes = 0
+            link.loses = { bytes ->
+                val decoded = ControlMessage.decode(bytes) as? ControlDecodeResult.Decoded
+                if (decoded?.message is ControlMessage.Welcome) welcomes++
+                false
+            }
+
+            val late = seatedGuest("Late")
+            elapse(500)
+
+            assertEquals(0, welcomes)
+            assertEquals(SessionState.Connecting, late.session.state.value)
+        }
+
+    @Test
+    fun `a guest keeps its seat when a welcome names another id`() =
+        tableTest {
+            host.start()
+            val ben = seatedGuest()
+            val other = ControlMessage.Welcome(7, listOf(RosterEntry(0, "Ana"), RosterEntry(7, "Zed"))).encode()
+
+            link.send(assertNotNull(ben.transport.link), other)
+
+            assertEquals(listOf("Ana", "Ben"), ben.session.names())
         }
 
     @Test
@@ -369,6 +402,16 @@ class SessionTest {
             link.close()
 
             assertEquals("The table's connection was lost", host.ended()?.reason)
+        }
+
+    @Test
+    fun `a link that throws ends the session with its reason`() =
+        tableTest {
+            link.openFailure = IllegalStateException("hotspot refused")
+
+            host.start()
+
+            assertEquals("The connection failed: hotspot refused", host.ended()?.reason)
         }
 
     @Test

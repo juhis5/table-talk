@@ -33,7 +33,12 @@ internal class FakeHost : HostTransport {
     /** Datagrams to a guest that this returns true for are lost. */
     var loses: (ByteArray) -> Boolean = { false }
 
-    override suspend fun open(): Invite = INVITE.also { isOpen = true }
+    var openFailure: Exception? = null
+
+    override suspend fun open(): Invite {
+        openFailure?.let { throw it }
+        return INVITE.also { isOpen = true }
+    }
 
     override fun send(
         to: GuestLink,

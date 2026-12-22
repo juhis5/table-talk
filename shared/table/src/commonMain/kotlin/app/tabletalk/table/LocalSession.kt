@@ -13,7 +13,8 @@ private val LOCAL_ID = ParticipantId("local")
 
 /**
  * A table that exists only on this phone, for the apps until they have a transport and audio
- * adapter. Unlike a network session it never ends, so it can be joined again after leaving.
+ * adapter. A stand-in that bends the [Session] contract: it is never Idle or Ended, it is Active
+ * with an empty seat before [start], and it can be started again after [leave].
  */
 internal class LocalSession(
     private val deviceName: DeviceName,
