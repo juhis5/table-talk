@@ -1,7 +1,8 @@
 # Protocol
 
-The wire format of a packet between participants at a table. The code is in `shared/protocol`; the
-golden fixtures in its `commonTest` pin the exact bytes.
+The wire formats between participants at a table: the packet, and the invite payload in the QR
+code. The packet code is in `shared/protocol`; the golden fixtures in its `commonTest` pin the exact
+bytes. The invite payload code is in `shared/transport`.
 
 A packet is a 9-byte header followed by the payload, one Opus frame. Version 1:
 
@@ -69,7 +70,28 @@ also arrive out of order and a welcome has no revision, so a guest applies every
 the next repeat corrects a stale one. There is no leave message: a guest leaves by closing its
 transport.
 
+## Invite payload
+
+The text in the invite QR code, read by `InvitePayload` in `shared/transport`. It is a URI:
+`tabletalk:join?v=1&t=<transport>&<field>=<value>&...&end=1`.
+
+| `t` | Transport | Fields |
+|---|---|---|
+| `hotspot` | Android LocalOnlyHotspot | `ssid` (1-32 bytes of UTF-8), `pw` (may be empty), `ip` (not empty), `port` (1-65535) |
+| `aware` | Wi-Fi Aware | `svc`, the service name (not empty) |
+| `p2p` | Apple peer-to-peer Wi-Fi | `svc`, the service name (not empty) |
+
+Values are UTF-8, percent-encoded: every byte except `A-Z a-z 0-9 - . _ ~` is written as `%XX`.
+A reader rejects text with another scheme, a `v` other than 1, an unknown `t`, a missing field,
+an SSID over 32 bytes, a bad port, a field without `key=`, a bad escape or a raw non-ASCII
+character, and ignores fields it doesn't know. If a key appears twice, the first one wins.
+
+The last field is always `end=1`. A reader rejects text that doesn't end with it as truncated, so a
+cut inside the last value can't read as a different invite. Example:
+`tabletalk:join?v=1&t=aware&svc=table-talk&end=1`.
+
 ## Changing the format
 
-A change to the layout bumps the version byte and adds new fixtures. Keep the old fixtures for as
-long as old versions must still be read.
+A change to the packet layout bumps its version byte and adds new fixtures. A change to the invite
+payload bumps its `v` field and adds test cases for the new version. Keep the old fixtures and cases
+for as long as old versions must still be read.
