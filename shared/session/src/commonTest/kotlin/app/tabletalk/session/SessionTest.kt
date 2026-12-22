@@ -405,11 +405,11 @@ class SessionTest {
         }
 
     @Test
-    fun `a guest that can't reach the host ends with a reason`() =
+    fun `a guest that can't reach the host ends with the transport's reason`() =
         tableTest {
             val ben = seatedGuest()
 
-            assertEquals("Couldn't reach the host", ben.session.ended()?.reason)
+            assertEquals("no host for that invite", ben.session.ended()?.reason)
             assertTrue(ben.audio.isEncoderClosed)
         }
 

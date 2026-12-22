@@ -25,8 +25,7 @@ private val audioThread by lazy { newSingleThreadContext("audio-processing") }
  * The session for one visit to the hotspot table that issued [invite], with libopus as the codec.
  * [name] is how the others see this phone.
  *
- * [link] must be this session's own; [capture] and [output] may share an engine with earlier
- * sessions.
+ * [link], [capture] and [output] may be shared with earlier sessions, once those have ended.
  */
 fun hotspotGuestSession(
     name: String,
@@ -37,7 +36,7 @@ fun hotspotGuestSession(
 ): Session =
     GuestSession(
         name = name,
-        invite = invite,
+        hostInvite = invite,
         transport = LinkGuestTransport(link),
         audio = SessionAudio(capture, output, OpusEncoder(), ::OpusDecoder),
         scope = CoroutineScope(audioThread + SupervisorJob()),

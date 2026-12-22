@@ -68,7 +68,7 @@ class HotspotGuestSessionTest {
             withTimeout(5_000) {
                 assertEquals(invite, link.connectedTo.await())
                 val ended = session.state.first { it is SessionState.Ended }
-                assertEquals(SessionState.Ended("Couldn't reach the host"), ended)
+                assertEquals(SessionState.Ended("unreachable"), ended)
             }
         }
     }

@@ -7,7 +7,7 @@ sealed interface ConnectResult {
     /** The link to the host is up; collect [GuestTransport.received] now. */
     data object Connected : ConnectResult
 
-    /** The host couldn't be reached. [reason] is for logs and the debug overlay, not for branching. */
+    /** The host couldn't be reached. [reason] is text to show the user, not for branching. */
     data class Failed(
         val reason: String,
     ) : ConnectResult

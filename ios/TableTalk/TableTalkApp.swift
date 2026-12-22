@@ -12,14 +12,14 @@ struct TableTalkApp: App {
             TableScreen(
                 state: join.table.state,
                 settingsLabel: crashReports.state.settingsButtonLabel,
-                joinProblem: join.scan.problem,
+                joinProblem: join.problem,
                 onJoin: { Task { await join.start() } },
                 onLeave: join.table.viewModel.leave,
                 onOpenSettings: { isSettingsOpen = true }
             )
             #if DEBUG
-                // At the bottom, which the table's content leaves free.
-                .overlay(alignment: .bottomLeading) {
+                // An inset, so it never covers the buttons under a long list.
+                .safeAreaInset(edge: .bottom, alignment: .leading) {
                     LinkStatsOverlay(state: join.table.linkStats)
                     .padding(Tokens.spaceMd)
                     .allowsHitTesting(false)

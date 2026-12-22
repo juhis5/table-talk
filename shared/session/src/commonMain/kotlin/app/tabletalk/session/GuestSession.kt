@@ -47,7 +47,10 @@ class GuestSession(
     override fun leave() = lifecycle.leave()
 
     private suspend fun runSeat(): String {
-        if (transport.connect(hostInvite) != ConnectResult.Connected) return "Couldn't reach the host"
+        when (val result = transport.connect(hostInvite)) {
+            ConnectResult.Connected -> Unit
+            is ConnectResult.Failed -> return result.reason
+        }
         transport.send(hello)
         runLink(transport.received, ::onFrame, ::receive)
         return "Lost the connection to the host"

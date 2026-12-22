@@ -72,9 +72,9 @@ final class QRCapture: NSObject, AVCaptureMetadataOutputObjectsDelegate, @unchec
         didOutput metadataObjects: [AVMetadataObject],
         from connection: AVCaptureConnection
     ) {
-        guard let text = (metadataObjects.first as? AVMetadataMachineReadableCodeObject)?.stringValue else { return }
+        let texts = metadataObjects.compactMap { ($0 as? AVMetadataMachineReadableCodeObject)?.stringValue }
         // The delegate is set to run on the main queue.
-        MainActor.assumeIsolated { onScan(text) }
+        MainActor.assumeIsolated { texts.forEach(onScan) }
     }
 
     private func configure() {

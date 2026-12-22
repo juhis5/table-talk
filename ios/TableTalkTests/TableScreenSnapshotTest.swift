@@ -33,7 +33,7 @@ struct TableScreenSnapshotTest {
     }
 
     @Test
-    func tableSayingWhyTheLastVisitEnded() {
+    func tableSayingWhyJoiningCouldNotStart() {
         let state = TableUiState(
             title: "Table",
             participantNames: [],
@@ -45,7 +45,7 @@ struct TableScreenSnapshotTest {
         let screen = TableScreen(
             state: state,
             settingsLabel: "Settings",
-            joinProblem: nil,
+            joinProblem: "Allow the microphone in Settings to join a table.",
             onJoin: {},
             onLeave: {},
             onOpenSettings: {}

@@ -46,6 +46,6 @@ interface DatagramLinkListener {
         count: Int,
     )
 
-    /** The connection failed or ended; [reason] is for logs. */
+    /** The connection failed or ended; [reason] is text to show the user. */
     fun onLost(reason: String)
 }

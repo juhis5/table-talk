@@ -18,10 +18,17 @@ final class JoinFlow {
     private(set) var scan: ScanUiState
     private let invite: ScannedInvite
 
+    /// Why joining couldn't start, for the table screen; the scanner shows its own problems.
+    var problem: String? {
+        scan.isScannerOpen ? nil : scan.problem
+    }
+
     init() {
         let invite = ScannedInvite()
         // One engine for the app; each session takes its own capture and output over it.
         let engine = VoiceEngine()
+        // One link too, so a Wi-Fi join left over from the last visit can't undo the next one's.
+        let link = HotspotLink()
         self.invite = invite
         table = TableStateObserver(
             viewModel: TableViewModel(newSession: {
@@ -30,7 +37,7 @@ final class JoinFlow {
                 return HotspotGuestSessionKt.hotspotGuestSession(
                     name: IOSDeviceName().current(),
                     invite: hotspot,
-                    link: HotspotLink(),
+                    link: link,
                     capture: engine.makeCapture(),
                     output: engine.makeOutput()
                 )
