@@ -173,7 +173,10 @@ internal class FakeAudio : FrameEncoder {
 
     override fun encode(pcm: ShortArray): ByteArray = byteArrayOf(pcm[0].toByte(), (pcm[0].toInt() shr 8).toByte())
 
+    var encoderCloseFailure: Exception? = null
+
     override fun close() {
+        encoderCloseFailure?.let { throw it }
         isEncoderClosed = true
     }
 }

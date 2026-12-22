@@ -56,8 +56,12 @@ class GuestSession(
     }
 
     private fun release() {
-        pipeline.close()
-        transport.close()
+        // The link closes even when releasing the audio throws.
+        try {
+            pipeline.close()
+        } finally {
+            transport.close()
+        }
     }
 
     private fun receive(bytes: ByteArray) {
