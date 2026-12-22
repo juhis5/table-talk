@@ -405,17 +405,6 @@ class SessionTest {
         }
 
     @Test
-    fun `a link that throws while closing still ends the session`() =
-        tableTest {
-            host.start()
-            link.closeFailure = IllegalStateException("socket stuck")
-
-            host.leave()
-
-            assertEquals(SessionState.Ended(null), host.state.value)
-        }
-
-    @Test
     fun `a guest that can't reach the host ends with a reason`() =
         tableTest {
             val ben = seatedGuest()

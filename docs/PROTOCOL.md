@@ -66,8 +66,8 @@ valid UTF-8, or has an unknown type.
 Datagrams can be lost. The guest repeats hello every 250 ms until a welcome arrives. The host sends
 each guest a fresh welcome whenever the roster changes, so there is no separate roster message, and
 repeats the current one every second so a lost welcome doesn't leave a guest stale. Datagrams can
-also arrive out of order and a welcome has no revision, so a guest applies every welcome it reads;
-a later repeat corrects a stale one, as long as one gets through. There is no leave message: a guest leaves by closing its
+also arrive out of order and a welcome has no revision, so a guest applies every welcome that keeps
+its sender id and lists it; a later repeat corrects a stale one, as long as one gets through. There is no leave message: a guest leaves by closing its
 transport.
 
 ## Invite payload

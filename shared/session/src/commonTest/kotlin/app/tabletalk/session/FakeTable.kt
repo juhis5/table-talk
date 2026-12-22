@@ -53,7 +53,7 @@ internal class FakeHost : HostTransport {
         closeFailure?.let { throw it }
         isClosed = true
         isOpen = false
-        outboxes.values.forEach { it.close() }
+        outboxes.values.toList().forEach { it.close() }
         inbox.close()
     }
 

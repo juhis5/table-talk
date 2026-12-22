@@ -29,7 +29,7 @@ internal class IncomingVoices(
     /** Accepts packets only from [senderIds] from now on, and closes the decoders of everyone else. */
     fun keep(senderIds: Set<Int>) {
         seated = senderIds
-        (voices.keys - senderIds).forEach { voices.remove(it)?.decoder?.close() }
+        (voices.keys - senderIds).releaseEach { voices.remove(it)?.decoder?.close() }
     }
 
     fun add(packet: Packet) {

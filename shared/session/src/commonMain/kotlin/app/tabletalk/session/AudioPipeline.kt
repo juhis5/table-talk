@@ -33,10 +33,5 @@ internal class AudioPipeline(
         audio.output.write(mix)
     }
 
-    fun close() {
-        audio.capture.stop()
-        audio.output.stop()
-        audio.encoder.close()
-        incoming.close()
-    }
+    fun close() = releaseAll(audio.capture::stop, audio.output::stop, audio.encoder::close, incoming::close)
 }

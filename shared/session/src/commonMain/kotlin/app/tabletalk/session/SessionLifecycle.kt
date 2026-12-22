@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+internal const val RELEASE_FAILED = "The microphone, speaker or connection didn't close cleanly"
+
 /** Moves a [Session] through its states and releases what it holds, however it ends. */
 internal class SessionLifecycle(
     private val scope: CoroutineScope,
@@ -40,9 +42,7 @@ internal class SessionLifecycle(
                 try {
                     reason = failureOf(link)
                 } finally {
-                    // A close that throws must not keep the session from ending.
-                    runCatching(release)
-                    mutableState.value = SessionState.Ended(reason)
+                    end(reason, release)
                 }
             }
     }
@@ -54,6 +54,16 @@ internal class SessionLifecycle(
             if (failure is CancellationException || failure is Error) throw failure
             "The connection failed: ${failure.message ?: failure::class.simpleName}"
         }
+
+    // A close that throws still ends the session, and says so when nothing else went wrong.
+    private fun end(
+        reason: String?,
+        release: () -> Unit,
+    ) {
+        val failure = runCatching(release).exceptionOrNull()
+        mutableState.value = SessionState.Ended(reason ?: failure?.let { RELEASE_FAILED })
+        if (failure is Error) throw failure
+    }
 
     fun activate(state: SessionState.Active) {
         mutableState.value = state

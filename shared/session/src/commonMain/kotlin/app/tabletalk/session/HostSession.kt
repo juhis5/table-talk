@@ -65,12 +65,7 @@ class HostSession(
 
     private fun release() {
         mutableInvite.value = null
-        // The link closes even when releasing the audio throws.
-        try {
-            pipeline.close()
-        } finally {
-            transport.close()
-        }
+        releaseAll(pipeline::close, transport::close)
     }
 
     private fun receive(datagram: Datagram) {
