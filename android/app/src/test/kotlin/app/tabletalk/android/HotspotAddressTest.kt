@@ -1,0 +1,31 @@
+package app.tabletalk.android
+
+import java.net.InetAddress
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class HotspotAddressTest {
+    @Test
+    fun picksTheSiteLocalIpv4AddressThatAppeared() {
+        val before = addresses("10.0.0.5")
+        val now = addresses("10.0.0.5", "fe80::1", "fd00::2", "8.8.8.8", "192.168.43.1")
+
+        assertEquals("192.168.43.1", chooseHotspotAddress(before, now))
+    }
+
+    @Test
+    fun prefersTheRangeAndroidHotspotsUseWhenTwoAddressesAppear() {
+        assertEquals("192.168.43.1", chooseHotspotAddress(emptySet(), addresses("10.1.2.3", "192.168.43.1")))
+    }
+
+    @Test
+    fun findsNothingWhenNoAddressAppeared() {
+        val before = addresses("192.168.1.20")
+
+        assertNull(chooseHotspotAddress(before, before))
+    }
+
+    // Address literals only, so nothing is looked up.
+    private fun addresses(vararg literals: String) = literals.map { InetAddress.getByName(it) }.toSet()
+}

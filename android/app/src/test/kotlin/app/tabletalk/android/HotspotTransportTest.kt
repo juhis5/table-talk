@@ -1,0 +1,147 @@
+package app.tabletalk.android
+
+import app.tabletalk.transport.Invite
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.yield
+import java.io.IOException
+import java.net.DatagramPacket
+import java.net.DatagramSocket
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
+
+private const val TIMEOUT_MS = 5_000L
+
+private class FakeLease : HotspotLease {
+    override val ssid = "AndroidShare_1234"
+    override val password = "correct horse"
+    var isClosed = false
+
+    override fun close() {
+        isClosed = true
+    }
+}
+
+private class FakeHotspot(
+    private val onStart: FakeHotspot.() -> Unit = {},
+) : Hotspot {
+    val lease = FakeLease()
+    lateinit var listener: HotspotListener
+    var isStarted = false
+
+    override fun start(listener: HotspotListener) {
+        this.listener = listener
+        isStarted = true
+        onStart()
+    }
+
+    fun succeed() = listener.onStarted(lease)
+}
+
+class HotspotTransportTest {
+    private val transports = mutableListOf<HotspotTransport>()
+
+    @AfterTest
+    fun closeTransports() = transports.forEach { it.close() }
+
+    @Test
+    fun invitesGuestsToTheHotspotAndThePortItListensOn() =
+        runBlocking {
+            val hotspot = FakeHotspot { succeed() }
+            val transport = transport(hotspot)
+
+            val invite = transport.open() as Invite.Hotspot
+
+            assertEquals(Invite.Hotspot("AndroidShare_1234", "correct horse", "192.168.43.1", invite.port), invite)
+            DatagramSocket().use { guest ->
+                val to = InetSocketAddress(InetAddress.getLoopbackAddress(), invite.port)
+                guest.send(DatagramPacket(byteArrayOf(7), 1, to))
+                assertContentEquals(byteArrayOf(7), withTimeout(TIMEOUT_MS) { transport.received.first() }.bytes)
+            }
+        }
+
+    @Test
+    fun failsToOpenWithTheHotspotsReason() =
+        runBlocking {
+            val transport = transport(FakeHotspot { listener.onFailed("No free Wi-Fi channel") })
+
+            val failure = assertFailsWith<IOException> { transport.open() }
+
+            assertEquals("No free Wi-Fi channel", failure.message)
+        }
+
+    @Test
+    fun releasesTheHotspotWhenNoNewAddressAppears() =
+        runBlocking {
+            val hotspot = FakeHotspot { succeed() }
+            val transport = transport(hotspot, appears = false)
+
+            val failure = assertFailsWith<IOException> { transport.open() }
+
+            assertEquals("The hotspot started but has no network address", failure.message)
+            assertTrue(hotspot.lease.isClosed)
+        }
+
+    @Test
+    fun releasesAHotspotThatStartsAfterOpenWasCancelled() =
+        runBlocking {
+            val hotspot = FakeHotspot()
+            val transport = transport(hotspot)
+            val opening = async { transport.open() }
+            yield()
+
+            opening.cancel()
+            opening.join()
+            hotspot.succeed()
+
+            assertTrue(hotspot.lease.isClosed)
+        }
+
+    @Test
+    fun endsReceivedAndReleasesTheHotspotWhenItStops() =
+        runBlocking {
+            val hotspot = FakeHotspot { succeed() }
+            val transport = transport(hotspot)
+            transport.open()
+
+            hotspot.listener.onStopped()
+
+            withTimeout(TIMEOUT_MS) { transport.received.collect() }
+            assertTrue(hotspot.lease.isClosed)
+        }
+
+    @Test
+    fun staysClosedWhenClosedBeforeOpening() =
+        runBlocking {
+            val hotspot = FakeHotspot()
+            val transport = transport(hotspot)
+
+            transport.close()
+            transport.close()
+
+            assertFailsWith<IOException> { transport.open() }
+            assertEquals(false, hotspot.isStarted)
+        }
+
+    private fun transport(
+        hotspot: Hotspot,
+        appears: Boolean = true,
+    ): HotspotTransport {
+        var looks = 0
+        val addresses = {
+            // The address is there from the third look: the one before starting and one early poll miss it.
+            if (appears && ++looks > 2) setOf(InetAddress.getByName("192.168.43.1")) else emptySet()
+        }
+        return HotspotTransport(hotspot, addresses, UdpHost({ 0L }, sweepMs = 10), pollMs = 1, polls = 3)
+            .also { transports += it }
+    }
+}
