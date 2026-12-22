@@ -37,7 +37,7 @@ private final class EngineCapture: NSObject, AudioCapture {
         self.engine = engine
     }
 
-    func start() throws {
+    func startAudio() throws {
         try engine.start(.capture)
         isStarted = true
     }
@@ -67,7 +67,7 @@ private final class EngineOutput: NSObject, AudioOutput {
         Int32(engine.outputRing.bufferedCount)
     }
 
-    func start() throws {
+    func startAudio() throws {
         try engine.start(.output)
     }
 

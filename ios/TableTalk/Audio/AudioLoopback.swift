@@ -20,8 +20,8 @@
                 output.stop()
             }
             do {
-                try capture.start()
-                try output.start()
+                try capture.startAudio()
+                try output.startAudio()
             } catch {
                 Logger(subsystem: "app.tabletalk", category: "audio")
                     .error("The loopback didn't start: \(error.localizedDescription, privacy: .public)")
