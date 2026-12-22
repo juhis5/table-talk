@@ -64,8 +64,9 @@ class ArchitectureTest {
     }
 
     @Test
-    fun sharedCodeImportsNoAndroidOrComposeApis() {
-        sharedSources.imports.assertFalse { it.name.startsWith("android.") || it.name.startsWith("androidx.compose.") }
+    fun sharedCodeImportsNoPlatformApis() {
+        val platformPrefixes = listOf("android.", "androidx.compose.", "platform.", "java.", "javax.")
+        sharedSources.imports.assertFalse { import -> platformPrefixes.any { import.name.startsWith(it) } }
     }
 }
 
