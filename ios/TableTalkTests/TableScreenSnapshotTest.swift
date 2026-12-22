@@ -16,7 +16,8 @@ struct TableScreenSnapshotTest {
             title: "Table",
             participantNames: ["Ben's iPhone", "Ana's Pixel"],
             isJoined: true,
-            actionLabel: "Leave"
+            actionLabel: "Leave",
+            endReason: nil
         )
         let screen = TableScreen(
             state: state,

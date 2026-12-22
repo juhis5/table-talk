@@ -189,5 +189,5 @@ class RealBuildTest(unittest.TestCase):
         modules = kotlin_modules(["shared/roster/src/commonMain/kotlin/app/tabletalk/roster/Roster.kt"], self.graph)
 
         self.assertEqual(
-            modules, [":android:app", ":architecture", ":shared:roster", ":shared:table"]
+            modules, [":android:app", ":architecture", ":shared:roster", ":shared:session", ":shared:table"]
         )
