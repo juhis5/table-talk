@@ -1,5 +1,6 @@
 import Foundation
 import NetworkExtension
+import OSLog
 import Shared
 import Testing
 
@@ -31,25 +32,29 @@ private final class SocketSpy: NSObject, DatagramLink, Sendable {
     }
 }
 
-/// A hotspot system that answers when the test says so. The phone is on the host's network
-/// `onNetworkAfter` later.
+/// A hotspot system that answers when the test says so. The phone is on the host's network from
+/// check number `onNetworkAtCheck` on.
 private struct FakeHotspot: Sendable {
     let joins: AsyncStream<HotspotSystem.Completion>
     let removals: AsyncStream<String>
-    let onNetwork: ContinuousClock.Instant
+    let checks = OSAllocatedUnfairLock(initialState: 0)
     let system: HotspotSystem
 
-    init(onNetworkAfter delay: Duration = .zero) {
-        let onNetwork = ContinuousClock.now + delay
+    init(onNetworkAtCheck firstReached: Int = 1) {
+        let counter = checks
         let (joins, joined) = AsyncStream.makeStream(of: HotspotSystem.Completion.self)
         let (removals, removed) = AsyncStream.makeStream(of: String.self)
         self.joins = joins
         self.removals = removals
-        self.onNetwork = onNetwork
         system = HotspotSystem(
             join: { _, _, completion in joined.yield(completion) },
             remove: { removed.yield($0) },
-            reaches: { _ in ContinuousClock.now >= onNetwork }
+            reaches: { _ in
+                counter.withLock { count in
+                    count += 1
+                    return count >= firstReached
+                }
+            }
         )
     }
 
@@ -79,21 +84,21 @@ struct HotspotLinkTest {
     @Test
     func theSocketWaitsUntilThePhoneIsOnTheNetwork() async throws {
         let socket = SocketSpy()
-        let hotspot = FakeHotspot(onNetworkAfter: .milliseconds(400))
+        let hotspot = FakeHotspot(onNetworkAtCheck: 3)
         let link = HotspotLink(link: socket, hotspot: hotspot.system)
 
         link.connect(invite: invite(), listener: LinkRecorder())
         try await hotspot.pendingJoin()(nil)
 
         #expect(await socket.connects.next() == "192.168.49.1")
-        #expect(ContinuousClock.now >= hotspot.onNetwork)
+        #expect(hotspot.checks.withLock { $0 } == 3)
         #expect(await socket.remaining() == [])
     }
 
     @Test
     func aPhoneThatStaysOnAnotherWifiLosesTheLinkWithoutASocket() async throws {
         let socket = SocketSpy()
-        let hotspot = FakeHotspot(onNetworkAfter: .seconds(3600))
+        let hotspot = FakeHotspot(onNetworkAtCheck: .max)
         let link = HotspotLink(link: socket, hotspot: hotspot.system, joinedLimit: .milliseconds(300))
         let recorder = LinkRecorder()
 
