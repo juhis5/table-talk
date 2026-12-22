@@ -6,6 +6,7 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.readBytes
 import kotlinx.cinterop.usePinned
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.toList
@@ -136,5 +137,20 @@ class LinkGuestTransportTest {
             runCurrent()
 
             assertEquals(true, link.isClosed)
+        }
+
+    @Test
+    fun `cancelling a connect that was replaced leaves the new one open`() =
+        runTest {
+            val replaced = async { transport.connect(HOTSPOT) }
+            runCurrent()
+            val second = async(start = CoroutineStart.UNDISPATCHED) { transport.connect(HOTSPOT) }
+
+            replaced.cancel()
+            runCurrent()
+
+            assertEquals(false, link.isClosed)
+            link.listeners.last().onConnected()
+            assertEquals(ConnectResult.Connected, second.await())
         }
 }

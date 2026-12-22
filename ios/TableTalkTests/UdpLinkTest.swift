@@ -19,7 +19,11 @@ private final class HostSocket: Sendable {
         listener.newConnectionHandler = { connection in
             connection.start(queue: queue)
             connection.receiveMessage { data, _, _, _ in
-                if let data { received.yield((data, connection)) }
+                if let data {
+                    received.yield((data, connection))
+                } else {
+                    received.finish()
+                }
             }
         }
         listener.stateUpdateHandler = { [weak listener] state in
@@ -60,7 +64,7 @@ private func greet(
 ) async throws -> NWConnection {
     let invite = try await host.invite()
     link.connect(invite: invite, listener: recorder)
-    #expect(await recorder.next() == .connected)
+    try #require(await recorder.next() == .connected)
     send([1, 2, 3], over: link)
     let (data, guest) = try #require(await host.datagrams.next())
     #expect(data == Data([1, 2, 3]))

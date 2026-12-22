@@ -36,6 +36,7 @@ private final class SocketSpy: NSObject, DatagramLink, Sendable {
 private struct FakeHotspot: Sendable {
     let joins: AsyncStream<HotspotSystem.Completion>
     let removals: AsyncStream<String>
+    let onNetwork: ContinuousClock.Instant
     let system: HotspotSystem
 
     init(onNetworkAfter delay: Duration = .zero) {
@@ -44,6 +45,7 @@ private struct FakeHotspot: Sendable {
         let (removals, removed) = AsyncStream.makeStream(of: String.self)
         self.joins = joins
         self.removals = removals
+        self.onNetwork = onNetwork
         system = HotspotSystem(
             join: { _, _, completion in joined.yield(completion) },
             remove: { removed.yield($0) },
@@ -84,6 +86,8 @@ struct HotspotLinkTest {
         try await hotspot.pendingJoin()(nil)
 
         #expect(await socket.connects.next() == "192.168.49.1")
+        #expect(ContinuousClock.now >= hotspot.onNetwork)
+        #expect(await socket.remaining() == [])
     }
 
     @Test

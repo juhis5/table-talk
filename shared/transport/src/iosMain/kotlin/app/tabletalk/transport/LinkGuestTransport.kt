@@ -37,7 +37,7 @@ class LinkGuestTransport(
         return try {
             connection.result.await()
         } catch (cancellation: CancellationException) {
-            close()
+            if (current === connection) close()
             throw cancellation
         }
     }
