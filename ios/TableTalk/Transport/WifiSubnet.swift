@@ -4,8 +4,8 @@ import Network
 
 /// Whether this phone's Wi-Fi has an IPv4 address in the same subnet as `hostAddress`.
 ///
-/// iOS doesn't report whether a requested hotspot was really joined, and reading the network's name
-/// takes another entitlement. The host's own subnet answers it without one.
+/// iOS doesn't report whether a requested hotspot was really joined, or when the phone got its
+/// address there; this answers the second.
 func wifiReaches(_ hostAddress: String) -> Bool {
     guard let host = IPv4Address(hostAddress) else { return false }
     var interfaces: UnsafeMutablePointer<ifaddrs>?

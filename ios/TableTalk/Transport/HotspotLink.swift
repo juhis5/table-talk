@@ -12,8 +12,10 @@ struct HotspotSystem: Sendable {
     let join: @Sendable (_ ssid: String, _ password: String, _ completion: @escaping Completion) -> Void
     /// Forgets the network, so the phone leaves it and doesn't rejoin later.
     let remove: @Sendable (_ ssid: String) -> Void
-    /// Whether the phone's Wi-Fi is on the host's network.
+    /// Whether the phone's Wi-Fi has an address in the host's subnet.
     let reaches: @Sendable (_ hostAddress: String) -> Bool
+    /// Reports the name of the Wi-Fi the phone is on, or `nil` for one this app didn't set up.
+    let currentSsid: @Sendable (_ completion: @escaping @Sendable (String?) -> Void) -> Void
 
     static let device = HotspotSystem(
         join: { ssid, password, completion in
@@ -29,7 +31,10 @@ struct HotspotSystem: Sendable {
         remove: { ssid in
             NEHotspotConfigurationManager.shared.removeConfiguration(forSSID: ssid)
         },
-        reaches: wifiReaches
+        reaches: wifiReaches,
+        currentSsid: { completion in
+            NEHotspotNetwork.fetchCurrent { completion($0?.ssid) }
+        }
     )
 }
 
@@ -40,10 +45,22 @@ final class HotspotLink: NSObject, DatagramLink, @unchecked Sendable {
     // Long enough for the phone to leave another Wi-Fi and get an address from the table's.
     static let networkLimit = Duration.seconds(30)
 
+    private enum JoinOutcome {
+        case accepted
+        case alreadyOn
+        case failed(String)
+
+        var isFailure: Bool {
+            if case .failed = self { true } else { false }
+        }
+    }
+
     private struct Attempt {
         let id: UUID
         let invite: InviteHotspot
         let listener: any DatagramLinkListener
+        /// Whether the phone is known to be on the invite's Wi-Fi, with or without an address yet.
+        var isOnWifi = false
     }
 
     private let link: any DatagramLink
@@ -76,8 +93,8 @@ final class HotspotLink: NSObject, DatagramLink, @unchecked Sendable {
             let ssid = invite.ssid
             hotspot.join(ssid, invite.password) { [weak self] error in
                 guard let self else { return }
-                let failure = Self.failure(of: error)
-                queue.async { self.joined(ssid, attempt: id, failure: failure) }
+                let outcome = Self.outcome(of: error)
+                queue.async { self.joined(ssid, attempt: id, outcome: outcome) }
             }
         }
     }
@@ -94,35 +111,69 @@ final class HotspotLink: NSObject, DatagramLink, @unchecked Sendable {
         }
     }
 
-    private func joined(_ ssid: String, attempt id: UUID, failure: String?) {
-        guard let attempt = joining, attempt.id == id else {
+    private func joined(_ ssid: String, attempt id: UUID, outcome: JoinOutcome) {
+        guard joining?.id == id else {
             // A join that succeeds after close() would otherwise stay configured.
-            if failure == nil, ssid != configuredSsid { hotspot.remove(ssid) }
+            if !outcome.isFailure, ssid != configuredSsid { hotspot.remove(ssid) }
             return
         }
-        if let failure {
-            joining = nil
-            attempt.listener.onLost(reason: "Couldn't join the table's Wi-Fi: \(failure)")
-        } else {
-            connectOnceOnNetwork(attempt: id, until: ContinuousClock.now + joinedLimit)
+        switch outcome {
+        case .failed(let reason):
+            lose("Couldn't join the table's Wi-Fi: \(reason)")
+            return
+        case .accepted:
+            break
+        case .alreadyOn:
+            // Known from here only: iOS hides the name of a Wi-Fi the user joined.
+            joining?.isOnWifi = true
         }
+        // Set apart from the checks, so a check that never answers can't hold up the join.
+        queue.asyncAfter(deadline: .now() + joinedLimit.timeInterval) { [weak self] in
+            guard let self, joining?.id == id else { return }
+            lose("The phone never got onto the table's Wi-Fi")
+        }
+        connectOnceOnNetwork(attempt: id)
     }
 
     // iOS reports success once it accepts the configuration, which can be before the phone is on the
-    // network or, if it stays on another Wi-Fi, without it ever getting there.
-    private func connectOnceOnNetwork(attempt id: UUID, until limit: ContinuousClock.Instant) {
+    // network or, if it stays on another Wi-Fi, without it ever getting there. That other Wi-Fi can
+    // use the host's subnet too, so the name is checked before the address.
+    private func connectOnceOnNetwork(attempt id: UUID) {
         guard let attempt = joining, attempt.id == id else { return }
-        if hotspot.reaches(attempt.invite.hostAddress) {
+        if !attempt.isOnWifi {
+            let expected = attempt.invite.ssid
+            hotspot.currentSsid { [weak self] ssid in
+                guard let self else { return }
+                queue.async { self.checkedName(isExpected: ssid == expected, attempt: id) }
+            }
+        } else if hotspot.reaches(attempt.invite.hostAddress) {
             joining = nil
             link.connect(invite: attempt.invite, listener: attempt.listener)
-        } else if ContinuousClock.now >= limit {
-            joining = nil
-            attempt.listener.onLost(reason: "The phone never got onto the table's Wi-Fi")
         } else {
-            queue.asyncAfter(deadline: .now() + joinedCheckInterval) { [weak self] in
-                self?.connectOnceOnNetwork(attempt: id, until: limit)
-            }
+            checkAgain(attempt: id)
         }
+    }
+
+    private func checkedName(isExpected: Bool, attempt id: UUID) {
+        guard joining?.id == id else { return }
+        if isExpected {
+            joining?.isOnWifi = true
+            connectOnceOnNetwork(attempt: id)
+        } else {
+            checkAgain(attempt: id)
+        }
+    }
+
+    private func checkAgain(attempt id: UUID) {
+        queue.asyncAfter(deadline: .now() + joinedCheckInterval) { [weak self] in
+            self?.connectOnceOnNetwork(attempt: id)
+        }
+    }
+
+    private func lose(_ reason: String) {
+        let listener = joining?.listener
+        joining = nil
+        listener?.onLost(reason: reason)
     }
 
     private func removeConfiguration() {
@@ -131,12 +182,12 @@ final class HotspotLink: NSObject, DatagramLink, @unchecked Sendable {
         hotspot.remove(ssid)
     }
 
-    private static func failure(of error: (any Error)?) -> String? {
-        guard let error else { return nil }
+    private static func outcome(of error: (any Error)?) -> JoinOutcome {
+        guard let error else { return .accepted }
         let details = error as NSError
-        let isAlreadyJoined =
+        let isAlreadyOn =
             details.domain == NEHotspotConfigurationErrorDomain
             && details.code == NEHotspotConfigurationError.alreadyAssociated.rawValue
-        return isAlreadyJoined ? nil : error.localizedDescription
+        return isAlreadyOn ? .alreadyOn : .failed(error.localizedDescription)
     }
 }

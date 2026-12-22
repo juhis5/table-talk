@@ -155,7 +155,7 @@ final class UdpLink: NSObject, DatagramLink, @unchecked Sendable {
 }
 
 extension Duration {
-    fileprivate var timeInterval: TimeInterval {
+    var timeInterval: TimeInterval {
         let (seconds, attoseconds) = components
         return TimeInterval(seconds) + TimeInterval(attoseconds) * 1e-18
     }

@@ -33,14 +33,17 @@ private final class SocketSpy: NSObject, DatagramLink, Sendable {
 }
 
 /// A hotspot system that answers when the test says so. The phone is on the host's network from
-/// check number `onNetworkAtCheck` on.
+/// check number `onNetworkAtCheck` on; `currentSsid` names the Wi-Fi it's on.
 private struct FakeHotspot: Sendable {
     let joins: AsyncStream<HotspotSystem.Completion>
     let removals: AsyncStream<String>
     let checks = OSAllocatedUnfairLock(initialState: 0)
     let system: HotspotSystem
 
-    init(onNetworkAtCheck firstReached: Int = 1) {
+    init(
+        onNetworkAtCheck firstReached: Int = 1,
+        currentSsid: @escaping @Sendable (@escaping @Sendable (String?) -> Void) -> Void = { $0("table") }
+    ) {
         let counter = checks
         let (joins, joined) = AsyncStream.makeStream(of: HotspotSystem.Completion.self)
         let (removals, removed) = AsyncStream.makeStream(of: String.self)
@@ -54,7 +57,8 @@ private struct FakeHotspot: Sendable {
                     count += 1
                     return count >= firstReached
                 }
-            }
+            },
+            currentSsid: currentSsid
         )
     }
 
@@ -110,9 +114,77 @@ struct HotspotLinkTest {
     }
 
     @Test
+    func anotherWifiInTheSameSubnetLosesTheLinkWithoutASocket() async throws {
+        let socket = SocketSpy()
+        let hotspot = FakeHotspot(currentSsid: { $0("home") })
+        let link = HotspotLink(link: socket, hotspot: hotspot.system, joinedLimit: .milliseconds(300))
+        let recorder = LinkRecorder()
+
+        link.connect(invite: invite(), listener: recorder)
+        try await hotspot.pendingJoin()(nil)
+
+        #expect(await recorder.next() == .lost("The phone never got onto the table's Wi-Fi"))
+        #expect(await socket.remaining() == [])
+    }
+
+    @Test
+    func theSocketWaitsUntilThePhoneLeavesAnotherWifi() async throws {
+        let socket = SocketSpy()
+        let asked = OSAllocatedUnfairLock(initialState: 0)
+        let hotspot = FakeHotspot(currentSsid: { answer in
+            let count = asked.withLock { asked in
+                asked += 1
+                return asked
+            }
+            answer(count < 3 ? "home" : "table")
+        })
+        let link = HotspotLink(link: socket, hotspot: hotspot.system)
+
+        link.connect(invite: invite(), listener: LinkRecorder())
+        try await hotspot.pendingJoin()(nil)
+
+        #expect(await socket.connects.next() == "192.168.49.1")
+        #expect(asked.withLock { $0 } == 3)
+        #expect(await socket.remaining() == [])
+    }
+
+    @Test
+    func aNameCheckThatNeverAnswersStillLosesTheLink() async throws {
+        let socket = SocketSpy()
+        let hotspot = FakeHotspot(currentSsid: { _ in })
+        let link = HotspotLink(link: socket, hotspot: hotspot.system, joinedLimit: .milliseconds(300))
+        let recorder = LinkRecorder()
+
+        link.connect(invite: invite(), listener: recorder)
+        try await hotspot.pendingJoin()(nil)
+
+        #expect(await recorder.next() == .lost("The phone never got onto the table's Wi-Fi"))
+        #expect(await socket.remaining() == [])
+    }
+
+    @Test
+    func closingDuringANameCheckMakesNoSocket() async throws {
+        let socket = SocketSpy()
+        let (checks, asked) = AsyncStream.makeStream(of: (@Sendable (String?) -> Void).self)
+        let hotspot = FakeHotspot(currentSsid: { asked.yield($0) })
+        let link = HotspotLink(link: socket, hotspot: hotspot.system)
+
+        link.connect(invite: invite(), listener: LinkRecorder())
+        try await hotspot.pendingJoin()(nil)
+        let answer = try #require(await checks.next())
+        link.close()
+        answer("table")
+        // Waits until the link has handled the answer.
+        link.close()
+
+        #expect(await socket.remaining() == [])
+    }
+
+    @Test
     func aWifiThePhoneIsAlreadyOnCountsAsJoined() async throws {
         let socket = SocketSpy()
-        let hotspot = FakeHotspot()
+        // iOS doesn't tell the name of a Wi-Fi the user joined.
+        let hotspot = FakeHotspot(currentSsid: { $0(nil) })
         let link = HotspotLink(link: socket, hotspot: hotspot.system)
 
         link.connect(invite: invite(), listener: LinkRecorder())
