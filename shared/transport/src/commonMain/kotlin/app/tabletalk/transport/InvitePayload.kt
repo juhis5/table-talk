@@ -23,7 +23,10 @@ enum class InviteRejection {
     /** `ssid` is longer than the 32 bytes of UTF-8 that a Wi-Fi network name can hold. */
     BAD_SSID,
 
-    /** A value has a malformed or truncated percent escape, escapes that aren't UTF-8, or a raw non-ASCII character. */
+    /**
+     * A field has no `key=`, or a value has a malformed or truncated percent escape, escapes that aren't
+     * UTF-8, or a raw non-ASCII character.
+     */
     BAD_ENCODING,
 }
 
@@ -114,12 +117,13 @@ object InvitePayload {
             else -> reject(InviteRejection.UNKNOWN_TRANSPORT)
         }
 
-    /** Maps each key to its first value, or returns null when a value has a bad encoding. */
+    /** Maps each key to its first value, or returns null for a field without `key=` or with a bad encoding. */
     private fun parseFields(parts: List<String>): Map<String, String>? {
         val fields = HashMap<String, String>()
         for (part in parts) {
-            val value = unescape(part.substringAfter('=', "")) ?: return null
-            fields.getOrPut(part.substringBefore('=')) { value }
+            val separator = part.indexOf('=')
+            val value = unescape(part.substring(separator + 1)).takeIf { separator > 0 } ?: return null
+            fields.getOrPut(part.substring(0, separator)) { value }
         }
         return fields
     }
