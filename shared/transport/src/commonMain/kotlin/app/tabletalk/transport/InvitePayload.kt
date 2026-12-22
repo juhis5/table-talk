@@ -20,6 +20,9 @@ enum class InviteRejection {
     /** `port` isn't a number from 1 to 65535. */
     BAD_PORT,
 
+    /** `ssid` is longer than the 32 bytes of UTF-8 that a Wi-Fi network name can hold. */
+    BAD_SSID,
+
     /** A value has a malformed or truncated percent escape, escapes that aren't UTF-8, or a raw non-ASCII character. */
     BAD_ENCODING,
 }
@@ -49,6 +52,7 @@ object InvitePayload {
     private const val P2P = "p2p"
     private const val MIN_PORT = 1
     private const val MAX_PORT = 65535
+    private const val MAX_SSID_BYTES = 32
     private const val HEX_DIGITS = 2
     private const val RADIX = 16
     private const val ASCII_LIMIT = 0x80
@@ -56,7 +60,8 @@ object InvitePayload {
 
     /**
      * Writes [invite] as the text for a QR code. Throws [IllegalArgumentException] for an invite that
-     * [decode] would refuse: an empty SSID, host address or service name, or a port outside 1-65535.
+     * wouldn't scan back unchanged: one [decode] would refuse (an empty SSID, host address or service
+     * name, an SSID over 32 bytes, or a port outside 1-65535), or one with a value that isn't valid UTF-16.
      */
     fun encode(invite: Invite): String {
         val fields =
@@ -82,7 +87,7 @@ object InvitePayload {
         val query = (listOf("v" to VERSION) + fields).joinToString("&") { (key, value) -> "$key=${escape(value)}" }
         val text = "$PREFIX$query&$END"
         val decoded = decode(text)
-        require(decoded is InviteDecoding.Decoded) { "Invite would be refused when scanned: $decoded" }
+        require(decoded == InviteDecoding.Decoded(invite)) { "Invite wouldn't scan back unchanged: $decoded" }
         return text
     }
 
@@ -126,6 +131,7 @@ object InvitePayload {
         val portText = fields["port"]
         return when {
             ssid.isEmpty() || address.isEmpty() -> reject(InviteRejection.MISSING_FIELD)
+            ssid.encodeToByteArray().size > MAX_SSID_BYTES -> reject(InviteRejection.BAD_SSID)
             password == null || portText == null -> reject(InviteRejection.MISSING_FIELD)
             else -> hotspotAt(ssid, password, address, portText)
         }

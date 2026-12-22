@@ -14,6 +14,8 @@ class InvitePayloadTest {
                 hotspot,
                 Invite.Hotspot("a&b=c;d%e +f", "p@ss=w&rd%41;\u00e9\uD83C\uDFA7", "192.168.49.1", 65535),
                 Invite.Hotspot("s", "", "h", 1),
+                Invite.Hotspot("s".repeat(32), "pw", "h", 1),
+                Invite.Hotspot("\uD83C\uDFA7".repeat(8), "pw", "h", 1),
                 Invite.WifiAware("table-talk-\u00fc"),
                 Invite.PeerToPeer("_tt._udp & more"),
             )
@@ -55,6 +57,8 @@ class InvitePayloadTest {
                 "$hs&port=65536&end=1" to InviteRejection.BAD_PORT,
                 "$hs&port=-1&end=1" to InviteRejection.BAD_PORT,
                 "$hs&port=80a&end=1" to InviteRejection.BAD_PORT,
+                "$hs&port=5004&end=1".replace("ssid=s", "ssid=${"s".repeat(33)}") to InviteRejection.BAD_SSID,
+                "$hs&port=5004&end=1".replace("ssid=s", "ssid=${"%F0%9F%8E%A7".repeat(9)}") to InviteRejection.BAD_SSID,
                 "tabletalk:join?v=1&t=aware&svc=%&end=1" to InviteRejection.BAD_ENCODING,
                 "tabletalk:join?v=1&t=aware&svc=%4&end=1" to InviteRejection.BAD_ENCODING,
                 "tabletalk:join?v=1&t=aware&svc=%zz&end=1" to InviteRejection.BAD_ENCODING,
@@ -102,6 +106,9 @@ class InvitePayloadTest {
                 Invite.Hotspot("s", "pw", "", 5004),
                 Invite.Hotspot("s", "pw", "10.0.0.1", 0),
                 Invite.Hotspot("s", "pw", "10.0.0.1", 65536),
+                Invite.Hotspot("s".repeat(33), "pw", "10.0.0.1", 5004),
+                Invite.Hotspot("s", "pw\uD83C", "10.0.0.1", 5004),
+                Invite.WifiAware("lone \uDFA7 surrogate"),
                 Invite.WifiAware(""),
                 Invite.PeerToPeer(""),
             )
