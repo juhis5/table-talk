@@ -24,6 +24,7 @@ moduleGraphAssert {
             ":shared:table -> :shared:diagnostics",
             ":shared:table -> :shared:roster",
             ":shared:table -> :shared:session",
+            ":shared:table -> :shared:transport",
         )
 }
 
