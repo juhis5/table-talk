@@ -1,0 +1,4 @@
+package = opus
+headers = opus.h
+headerFilter = opus*.h
+staticLibraries = libopus.a

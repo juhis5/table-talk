@@ -298,12 +298,12 @@ dependencies are `status:needs-owner`.
 
 | Platform | Choice                                                                                                                                                                                                                         |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Both     | **libopus 1.6.1** (Jan 2026) [D], vendored as a git submodule at a tag, behind our own `OpusCodec` interface.                                                                                                                  |
-| iOS      | Built as a C target in a local package (`Packages/Platform/Sources/COpus`). Existing wrappers (sbooth/opus-binary-xcframework, msdrigg/swift-opus) have unclear licence or Opus version [D] — used as reference only. |
+| Both     | **libopus 1.6.1** (Jan 2026) [D], behind the shared `FrameEncoder` and `FrameDecoder` interfaces. Gradle fetches the release tarball and checks its sha256 (`OpusSource.kt` in `build-logic`), which replaced the git submodule planned here: a git checkout has no `configure` script.                                                                                                                  |
+| iOS      | Built with `configure` and Xcode's clang, called from Kotlin through cinterop in `shared/audio`. Existing wrappers (sbooth/opus-binary-xcframework, msdrigg/swift-opus) have unclear licence or Opus version [D] — used as reference only. |
 | Android  | NDK + CMake from the same source. MediaCodec's Opus encoder (API 29+) lacks frame-size and FEC control [D] → fallback only.                                                                                                     |
 | Audio    | **Oboe 1.11** [S] on Android (still Google's recommended path; OpenSL ES deprecated [D]).                                                                                                                                       |
 
-Prebuilt libopus per platform is cached in CI keyed on the submodule commit.
+Prebuilt libopus per platform is cached in CI by the Gradle build cache.
 
 ---
 
@@ -369,7 +369,7 @@ release tier (base = main): same jobs with full=true, plus release builds, mutat
   draft PRs. Fail fast: format/lint steps run before builds.
 - Caching: Gradle via `gradle/actions/setup-gradle` (dependencies, build cache, configuration
   cache) [U], SwiftPM `.build` keyed on `Package.resolved`, tool binaries keyed on version,
-  prebuilt libopus keyed on submodule SHA. A step prints cache hit/miss for the usage report.
+  prebuilt libopus from the Gradle build cache. A step prints cache hit/miss for the usage report.
 - **"Branch must be up to date" is NOT required** on `develop`: without a merge queue every
   `develop` move would re-run CI on every open PR. The trade-off (rare semantic conflicts) is
   caught by the next PR's run and at the latest by the release PR's full run.
