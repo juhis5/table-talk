@@ -1,5 +1,6 @@
 package app.tabletalk.android
 
+import android.Manifest
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -69,6 +70,8 @@ internal class TableService : Service() {
     private fun enterForeground() {
         val notification = tableNotification(this, Intent(this, TableService::class.java).setAction(ACTION_LEAVE))
         startForeground(NOTIFICATION_ID, notification)
+        // Android 14 checks this itself; before that the table would open and only then fail.
+        enforceCallingOrSelfPermission(Manifest.permission.RECORD_AUDIO, null)
     }
 
     private fun watch(next: HostedSession) {

@@ -24,6 +24,8 @@ sentry = "8.66.0"
 # The C source both phones build their codec from. A new version needs its checksum in OpusSource.kt.
 opus = "1.6.1"
 oboe = "1.11.2"
+# Draws the invite QR; only its encoder is used in the app.
+zxing = "3.6.0"
 
 [libraries]
 # Build-logic classpath: the plugins the convention plugins apply.
@@ -52,6 +54,7 @@ androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-mani
 androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
 oboe = { module = "com.google.oboe:oboe", version.ref = "oboe" }
 sentry-android = { module = "io.sentry:sentry-android", version.ref = "sentry" }
+zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 
 kotlin-test-junit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit" }

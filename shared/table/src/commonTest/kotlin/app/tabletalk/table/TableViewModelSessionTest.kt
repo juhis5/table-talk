@@ -12,6 +12,9 @@ import app.tabletalk.session.LinkStats
 import app.tabletalk.session.SenderStats
 import app.tabletalk.session.Session
 import app.tabletalk.session.SessionState
+import app.tabletalk.transport.Invite
+import app.tabletalk.transport.InviteDecoding
+import app.tabletalk.transport.InvitePayload
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +33,7 @@ class TableViewModelSessionTest {
     private class FakeSession : Session {
         override val state = MutableStateFlow<SessionState>(SessionState.Idle)
         override val stats = MutableStateFlow(LinkStats())
+        override val invite = MutableStateFlow<Invite?>(null)
         var starts = 0
         var leaves = 0
 
@@ -120,6 +124,37 @@ class TableViewModelSessionTest {
     }
 
     @Test
+    fun aHostIsOfferedToHostAndThenToLeave() {
+        val viewModel = TableViewModel(TableRole.HOST) { FakeSession().also { made += it } }
+        assertEquals("Host a table", viewModel.uiState.value.actionLabel)
+        viewModel.join()
+
+        made.single().state.value = atTable("Ana", "Ben")
+        assertEquals("Leave", viewModel.uiState.value.actionLabel)
+        made.single().state.value = SessionState.Ended(null)
+
+        assertEquals("Host a table", viewModel.uiState.value.actionLabel)
+    }
+
+    @Test
+    fun showsTheInviteAsQrTextWhileTheSessionHasOne() {
+        val viewModel = viewModel()
+        viewModel.join()
+        made.single().state.value = atTable("Ana", "Ben")
+        val invite = Invite.Hotspot("AndroidShare_1234", "secret", "192.168.49.1", 50000)
+
+        made.single().invite.value = invite
+
+        val shown = viewModel.uiState.value
+        assertEquals(InviteDecoding.Decoded(invite), InvitePayload.decode(shown.invite?.text.orEmpty()))
+        assertEquals("QR code to join this table", shown.invite?.description)
+
+        made.single().invite.value = null
+
+        assertNull(viewModel.uiState.value.invite)
+    }
+
+    @Test
     fun labelsTheConnectionAsTheSessionMoves() {
         val viewModel = viewModel()
         assertEquals(LinkStatsUiState("Not connected", emptyList()), viewModel.linkStats.value)
@@ -153,6 +188,7 @@ class TableViewModelSessionTest {
             listOf(listOf("Ana", 3, 40, 60), listOf("7", 0, 50, 70)),
             shown.senders.map { listOf(it.name, it.lossPercent, it.jitterBufferMs, it.latencyMs) },
         )
+        assertEquals("Loss 3% · Buffer 40 ms · Latency about 60 ms", shown.senders.first().summary)
     }
 
     @Test

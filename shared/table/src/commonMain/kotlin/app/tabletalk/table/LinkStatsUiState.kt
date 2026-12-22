@@ -17,7 +17,11 @@ data class SenderLinkUiState(
     val jitterBufferMs: Int,
     /** Estimated, and without the time on the network. */
     val latencyMs: Int,
-)
+) {
+    /** The numbers as the overlay's one line of text. */
+    val summary: String
+        get() = "Loss $lossPercent% · Buffer $jitterBufferMs ms · Latency about $latencyMs ms"
+}
 
 internal fun linkStatsUiState(
     state: SessionState,

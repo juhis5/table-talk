@@ -7,6 +7,7 @@ import app.tabletalk.roster.Roster
 import app.tabletalk.session.LinkStats
 import app.tabletalk.session.Session
 import app.tabletalk.session.SessionState
+import app.tabletalk.transport.Invite
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
@@ -25,6 +26,9 @@ internal class LocalSession(
 
     // Nothing is sent or received, so there is never anything to count.
     override val stats = MutableStateFlow(LinkStats())
+
+    // No guest can reach this table.
+    override val invite = MutableStateFlow<Invite?>(null)
 
     /** Seats this phone under its current name; does nothing if it is seated or the table is full. */
     override fun start() {

@@ -1,5 +1,6 @@
 package app.tabletalk.android
 
+import android.Manifest.permission.RECORD_AUDIO
 import android.app.Notification
 import android.app.Service
 import android.content.Intent
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import org.junit.Before
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
@@ -34,9 +36,10 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** A session that connects when started and is at the table once [activate] is called. */
-private class FakeSession : Session {
+internal class FakeSession : Session {
     override val state = MutableStateFlow<SessionState>(SessionState.Idle)
     override val stats = MutableStateFlow(LinkStats())
+    override val invite = MutableStateFlow<Invite?>(null)
     var starts = 0
 
     override fun start() {
@@ -51,6 +54,7 @@ private class FakeSession : Session {
     }
 
     fun end(reason: String?) {
+        invite.value = null
         state.value = SessionState.Ended(reason)
     }
 }
@@ -62,9 +66,24 @@ class TableServiceTest {
     private var releases = 0
     private val hosted = hosted { TableService.start(application, it) }
 
+    @Before
+    fun allowTheMicrophone() = shadowOf(application).grantPermissions(RECORD_AUDIO)
+
     // The service remembers the open table across tests.
     @AfterTest
     fun leaveTable() = hosted.leave()
+
+    @Test
+    fun aRefusedMicrophoneEndsTheTableBeforeItOpens() {
+        shadowOf(application).denyPermissions(RECORD_AUDIO)
+        hosted.start()
+
+        val service = deliverStart()
+
+        assertEquals(SessionState.Ended(NOT_ALLOWED), hosted.state.value)
+        assertEquals(0, session.starts)
+        assertTrue(shadowOf(service).isStoppedBySelf)
+    }
 
     @Test
     fun startingEntersTheForegroundAndThenStartsTheSession() {
@@ -159,7 +178,7 @@ class TableServiceTest {
     fun releasingMayCloseTheThreadItRunsOn() {
         val thread = Executors.newSingleThreadExecutor()
         val dispatcher = thread.asCoroutineDispatcher()
-        val table = HostedSession(session, MutableStateFlow(null), CoroutineScope(dispatcher), {}, dispatcher::close)
+        val table = HostedSession(session, CoroutineScope(dispatcher), {}, dispatcher::close)
         table.run()
 
         session.end("The hotspot stopped")
@@ -223,7 +242,6 @@ class TableServiceTest {
     private fun hosted(startService: (HostedSession) -> Unit) =
         HostedSession(
             session,
-            invite = MutableStateFlow<Invite?>(null),
             scope = CoroutineScope(Dispatchers.Unconfined),
             startService = startService,
             release = { releases++ },

@@ -31,7 +31,6 @@ class HostedTable(
             )
         return HostedSession(
             host,
-            host.invite,
             scope,
             startService = { TableService.start(appContext, it) },
             // A table left before it started never closed the transport and the encoder itself.

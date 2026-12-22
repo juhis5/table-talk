@@ -2,6 +2,7 @@ package app.tabletalk.session
 
 import app.tabletalk.roster.ParticipantId
 import app.tabletalk.roster.Roster
+import app.tabletalk.transport.Invite
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -16,6 +17,9 @@ interface Session {
 
     /** Refreshed every 250 ms while audio runs; empty before that and once [SessionState.Ended]. */
     val stats: StateFlow<LinkStats>
+
+    /** What guests need to join, while this phone hosts an open table; always null for a guest. */
+    val invite: StateFlow<Invite?>
 
     /** Starts the table (host) or joins it (guest). Does nothing while running or once ended. */
     fun start()
