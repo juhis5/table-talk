@@ -6,6 +6,8 @@
 	<string>$(SENTRY_DSN)</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Table-talk uses the microphone so the others at your table can hear you.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Table-talk uses the camera to scan the code that lets you join a table.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Table-talk uses the local network to reach the others at your table.</string>
 	<key>UIBackgroundModes</key>

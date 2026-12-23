@@ -3,19 +3,34 @@ import SwiftUI
 
 @main
 struct TableTalkApp: App {
-    @State private var table = TableStateObserver(viewModel: TableViewModel(deviceName: IOSDeviceName()))
+    @State private var join = JoinFlow()
     @State private var crashReports = CrashReportsStateObserver(viewModel: Self.crashReportsViewModel())
     @State private var isSettingsOpen = false
 
     var body: some Scene {
         WindowGroup {
             TableScreen(
-                state: table.state,
+                state: join.table.state,
                 settingsLabel: crashReports.state.settingsButtonLabel,
-                onJoin: table.viewModel.join,
-                onLeave: table.viewModel.leave,
+                joinProblem: join.problem,
+                onJoin: { Task { await join.start() } },
+                onLeave: join.table.viewModel.leave,
                 onOpenSettings: { isSettingsOpen = true }
             )
+            #if DEBUG
+                // An inset, so it never covers the buttons under a long list.
+                .safeAreaInset(edge: .bottom, alignment: .leading) {
+                    LinkStatsOverlay(state: join.table.linkStats)
+                    .padding(Tokens.spaceMd)
+                    .allowsHitTesting(false)
+                }
+            #endif
+            .sheet(isPresented: isScannerOpen) {
+                ScanScreen(state: join.scan, onCancel: join.scanner.closeScanner) {
+                    QRScannerView(onScan: join.scanned, onFailure: join.cameraFailed)
+                }
+                .tableTalkTheme()
+            }
             .firstLaunchQuestion(
                 crashReports.state,
                 onAllow: crashReports.viewModel.allow,
@@ -34,6 +49,14 @@ struct TableTalkApp: App {
                 .task { await AudioLoopback.runIfRequested() }
             #endif
         }
+    }
+
+    // Swiping the sheet away closes the scanner too.
+    private var isScannerOpen: Binding<Bool> {
+        Binding(
+            get: { join.scan.isScannerOpen },
+            set: { if !$0 { join.scanner.closeScanner() } }
+        )
     }
 
     private static func crashReportsViewModel() -> CrashReportsViewModel {

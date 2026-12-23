@@ -7,7 +7,7 @@ import UIKit
 /// entitlement.
 final class IOSDeviceName: NSObject, DeviceName {
     func current() -> String {
-        // The shared view model asks only when the user taps join, which is on the main thread.
+        // The app asks only when the user joins a table, which is on the main thread.
         MainActor.assumeIsolated { UIDevice.current.name }
     }
 }

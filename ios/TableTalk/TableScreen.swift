@@ -1,10 +1,13 @@
 import Shared
 import SwiftUI
 
-/// The table: its title, who is at it, one button that joins or leaves, and a button for settings.
+/// The table: its title, who is at it, why it isn't joined, one button that joins or leaves, and a
+/// button for settings.
 struct TableScreen: View {
     let state: TableUiState
     let settingsLabel: String
+    /// Why joining couldn't start; shown instead of the reason the last visit ended.
+    let joinProblem: String?
     let onJoin: () -> Void
     let onLeave: () -> Void
     let onOpenSettings: () -> Void
@@ -18,6 +21,9 @@ struct TableScreen: View {
             ViewThatFits(in: .vertical) {
                 participants
                 ScrollView { participants }
+            }
+            if let notice = joinProblem ?? state.endReason {
+                Text(notice).typeBody()
             }
             Button(action: state.isJoined ? onLeave : onJoin) {
                 Text(state.actionLabel).typeBody()

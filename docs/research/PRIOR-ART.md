@@ -176,7 +176,8 @@ Mostly **[D]**, from Apple and Android developer documentation and Apple develop
    because `true` drops the network when the phone sleeps or the app stays in the background for 15 s
    ([Apple docs](https://developer.apple.com/documentation/networkextension/nehotspotconfiguration/joinonce)),
    and checks that the phone reached the host's subnet and, unless iOS says it was already on that
-   Wi-Fi, the Wi-Fi's name; whether iOS keeps the no-internet network needs a device test. 5 GHz/DFS channel
+   Wi-Fi ([`alreadyAssociated`](https://developer.apple.com/documentation/networkextension/nehotspotconfigurationerror/alreadyassociated)),
+   the Wi-Fi's name; whether iOS keeps the no-internet network needs a device test. 5 GHz/DFS channel
    visibility must be tested. Use **unicast UDP**: multicast needs an Apple-approved
    entitlement and breaks on Android Soft AP.
 3. **≤150 ms mouth-to-ear with Bluetooth earbuds is unproven and probably optimistic.**

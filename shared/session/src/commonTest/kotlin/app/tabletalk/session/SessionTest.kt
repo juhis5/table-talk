@@ -385,6 +385,18 @@ class SessionTest {
         }
 
     @Test
+    fun `a guest the host never welcomed isn't told it lost a connection`() =
+        tableTest {
+            host.start()
+            link.loses = { true }
+            val ben = seatedGuest()
+
+            link.close()
+
+            assertEquals("The host never answered", ben.session.ended()?.reason)
+        }
+
+    @Test
     fun `losing the transport ends the host's session with a reason`() =
         tableTest {
             host.start()
@@ -405,11 +417,11 @@ class SessionTest {
         }
 
     @Test
-    fun `a guest that can't reach the host ends with a reason`() =
+    fun `a guest that can't reach the host ends with the transport's reason`() =
         tableTest {
             val ben = seatedGuest()
 
-            assertEquals("Couldn't reach the host", ben.session.ended()?.reason)
+            assertEquals("no host for that invite", ben.session.ended()?.reason)
             assertTrue(ben.audio.isEncoderClosed)
         }
 

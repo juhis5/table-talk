@@ -47,10 +47,14 @@ class GuestSession(
     override fun leave() = lifecycle.leave()
 
     private suspend fun runSeat(): String {
-        if (transport.connect(hostInvite) != ConnectResult.Connected) return "Couldn't reach the host"
+        when (val result = transport.connect(hostInvite)) {
+            ConnectResult.Connected -> Unit
+            is ConnectResult.Failed -> return result.reason
+        }
         transport.send(hello)
         runLink(transport.received, ::onFrame, ::receive)
-        return "Lost the connection to the host"
+        // UDP connects without an answer, so a host that isn't there shows only here.
+        return if (ownId == null) "The host never answered" else "Lost the connection to the host"
     }
 
     private fun onFrame() {
