@@ -27,7 +27,7 @@ struct TableTalkApp: App {
             #endif
             .sheet(isPresented: isScannerOpen) {
                 ScanScreen(state: join.scan, onCancel: join.scanner.closeScanner) {
-                    QRScannerView(onScan: join.scanned, onFailure: join.scanner.cameraFailed)
+                    QRScannerView(onScan: join.scanned, onFailure: join.cameraFailed)
                 }
                 .tableTalkTheme()
             }

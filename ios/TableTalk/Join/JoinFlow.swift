@@ -70,4 +70,9 @@ final class JoinFlow {
         invite.value = hotspot
         table.viewModel.join()
     }
+
+    /// Closes the scanner and says that the camera can't be used.
+    func cameraFailed() {
+        scanner.cameraFailed()
+    }
 }

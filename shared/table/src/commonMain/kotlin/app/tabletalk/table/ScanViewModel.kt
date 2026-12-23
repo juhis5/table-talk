@@ -52,8 +52,10 @@ class ScanViewModel : ViewModel() {
 
     fun cameraRefused() = refuse("Allow the camera in Settings to scan the code.")
 
-    /** The camera can't be used although it is allowed. Closes the scanner. */
-    fun cameraFailed() = refuse("The camera isn't available, so the code can't be scanned.")
+    /** The camera can't be used although it is allowed. Closes the scanner; ignored once it is closed. */
+    fun cameraFailed() {
+        if (state.value.isScannerOpen) refuse("The camera isn't available, so the code can't be scanned.")
+    }
 
     fun microphoneRefused() = refuse("Allow the microphone in Settings to join a table.")
 

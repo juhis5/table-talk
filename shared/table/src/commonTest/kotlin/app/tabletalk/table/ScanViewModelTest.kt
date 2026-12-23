@@ -133,6 +133,13 @@ class ScanViewModelTest {
     }
 
     @Test
+    fun ignoresACameraFailureAfterClosing() {
+        viewModel.cameraFailed()
+
+        assertNull(viewModel.uiState.value.problem)
+    }
+
+    @Test
     fun forgetsARefusalWhenTheScannerOpens() {
         viewModel.cameraRefused()
 
